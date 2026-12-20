@@ -30,7 +30,7 @@ Copy `.env.example` and populate only verified IDs:
 - `VITE_GOOGLE_ADS_PHONE_LABEL`
 - `VITE_META_PIXEL_ID`
 
-The consent banner activates automatically when at least one tracking ID is set. The tracking helper never sends names, phone numbers, or medical information to analytics or advertising platforms.
+The AmroDent GTM and GA4 IDs are configured. The published Google tag showed automatic user-provided data collection enabled; turn it off in Google tag settings and GA4 Admin > Data collection, review enhanced measurement and disable form interaction collection, and verify no form fields, query strings with personal information, or health-related data are transmitted. Only after that review, set `VITE_TRACKING_PRIVACY_VERIFIED=true` and rebuild. Until then, third-party tracking is off. Once enabled, the consent banner appears before tag loading, advertising data and personalization consent remain denied, and the Google tag handles automatic page views. Custom event payloads omit patient form fields. Test events in Google Tag Assistant and GA4 DebugView before production launch. Never install trackers in the owner-private CRM.
 
 ## 5. Pending Items Before Replacing `amrodent.co.il`
 1. Upload the official logo converted from `AMRODENT_German_Colony.pdf` to `public/media/amrodent-logo.svg` (or `.png`).

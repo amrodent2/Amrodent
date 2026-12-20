@@ -7,7 +7,7 @@ interface ConsentBannerProps {
 }
 
 export function ConsentBanner({onNavigate}: ConsentBannerProps) {
-  const hasAnyTracking = Boolean(
+  const hasAnyTracking = SITE_CONFIG.tracking.enabled && Boolean(
     SITE_CONFIG.tracking.ga4Id ||
       SITE_CONFIG.tracking.gtmId ||
       SITE_CONFIG.tracking.googleAdsId ||

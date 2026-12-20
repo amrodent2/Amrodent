@@ -43,6 +43,8 @@ export function setConsentState(state: 'granted' | 'denied'): void {
   }
   if (state === 'granted') {
     initTrackingScriptsIfConfigured();
+  } else if (window.gtag) {
+    window.gtag('consent', 'update', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
   }
 }
 
@@ -92,15 +94,19 @@ let trackingInitialized = false;
 
 export function initTrackingScriptsIfConfigured(): void {
   if (typeof window === 'undefined' || trackingInitialized) return;
-  if (getConsentState() !== 'granted') return;
+  if (!SITE_CONFIG.tracking.enabled || getConsentState() !== 'granted') return;
 
   const {ga4Id, gtmId, googleAdsId, metaPixelId} = SITE_CONFIG.tracking;
   if (!ga4Id && !gtmId && !googleAdsId && !metaPixelId) return;
 
   trackingInitialized = true;
   window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function gtag(...args: unknown[]) { window.dataLayer?.push(arguments); };
+  window.gtag('consent', 'update', {analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+  const usesGtm = Boolean(gtmId && /^GTM-[A-Z0-9]+$/.test(gtmId));
 
-  if (gtmId && /^GTM-[A-Z0-9]+$/.test(gtmId)) {
+  if (usesGtm) {
+    window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
     const script = document.createElement('script');
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
@@ -108,14 +114,14 @@ export function initTrackingScriptsIfConfigured(): void {
   }
 
   const primaryGtagId = ga4Id || googleAdsId;
-  if (primaryGtagId && /^(G|AW)-[A-Z0-9]+$/.test(primaryGtagId)) {
+  if (!usesGtm && primaryGtagId && /^(G|AW)-[A-Z0-9]+$/.test(primaryGtagId)) {
     const script = document.createElement('script');
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(primaryGtagId)}`;
     document.head.appendChild(script);
 
     window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args);
+      window.dataLayer?.push(arguments);
     };
     window.gtag('js', new Date());
     if (ga4Id && /^G-[A-Z0-9]+$/.test(ga4Id)) {
@@ -149,14 +155,16 @@ export function trackNonPiiEvent(
   eventName: 'page_view' | 'phone_click' | 'whatsapp_click' | 'maps_click' | 'waze_click' | 'appointment_submitted',
   safeContext?: {pagePath?: string; placement?: string}
 ): void {
-  if (typeof window === 'undefined' || getConsentState() !== 'granted') return;
+  if (typeof window === 'undefined' || !SITE_CONFIG.tracking.enabled || getConsentState() !== 'granted') return;
 
   const payload: Record<string, string> = {};
   if (safeContext?.pagePath) payload.page_path = safeContext.pagePath;
   if (safeContext?.placement) payload.placement = safeContext.placement;
 
   if (window.gtag) {
-    window.gtag('event', eventName, payload);
+    const usesGtm = /^GTM-[A-Z0-9]+$/.test(SITE_CONFIG.tracking.gtmId);
+    // The GTM-managed Google tag is responsible for automatic page views.
+    if (eventName !== 'page_view' || !usesGtm) window.gtag('event', eventName, payload);
     const {googleAdsId, googleAdsLeadLabel, googleAdsPhoneLabel} = SITE_CONFIG.tracking;
     if (eventName === 'appointment_submitted' && googleAdsId && googleAdsLeadLabel) {
       window.gtag('event', 'conversion', {send_to: `${googleAdsId}/${googleAdsLeadLabel}`});
