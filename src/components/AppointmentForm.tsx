@@ -4,14 +4,11 @@ import {
   CheckCircle2,
   AlertCircle,
   Phone,
-  User,
-  MapPin,
-  Clock,
-  Sparkles,
-  ShieldCheck,
   ArrowLeft,
   Loader2
 } from 'lucide-react';
+
+import {OfficialLogo} from './OfficialLogo';
 
 import {
   CALLBACK_WINDOWS,
@@ -93,14 +90,14 @@ export function AppointmentForm({
 
     if (!/^(\+972|0)[2-9]\d{7,8}$/.test(cleanPhone)) {
       setErrorMessage(
-        'אנא הזינו מספר טלפון ישראלי תקין (לדוגמה 050-0000000 או 02-6510251).'
+        'אנא הזינו מספר טלפון ישראלי תקין.'
       );
       return;
     }
 
     if (!form.consent) {
       setErrorMessage(
-        'יש לאשר את תנאי יצירת הקשר ומדיניות הפרטיות לפני השליחה.'
+        'יש לאשר את מדיניות הפרטיות לפני השליחה.'
       );
       return;
     }
@@ -153,7 +150,7 @@ export function AppointmentForm({
 
     } catch {
       setErrorMessage(
-        'אירעה שגיאת תקשורת בעת שליחת הטופס. אנא התקשרו אלינו ישירות למספר 02-6510251.'
+        'אירעה שגיאת תקשורת. אנא התקשרו אלינו במספר 02-6510251.'
       );
 
     } finally {
@@ -177,209 +174,191 @@ export function AppointmentForm({
   }
 
   const inputBase =
-    'amrodent-glass-input w-full rounded-xl border px-4 py-4 text-[16px] outline-none transition-all duration-300';
+    'amro-ivory-input w-full min-w-0 rounded-lg px-3 py-3 text-[16px] outline-none transition-all';
 
   const labelBase =
-    'flex items-center gap-2 text-[13px] font-medium text-[#E6C7AD] mb-2';
+    'block text-[12px] font-medium text-[#66503F] mb-1.5';
 
   return (
     <section
       dir="rtl"
       data-theme={theme}
-      className="amrodent-luxury-form relative isolate w-full max-w-4xl mx-auto"
+      className="w-full max-w-3xl mx-auto"
     >
 
       <style>{`
 
-        @keyframes amroGlassEntrance {
-          from {
-            opacity: 0;
-            transform: translateY(14px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes amroCopperGlow {
+        @keyframes amroIvoryGlow {
           0%, 100% {
             box-shadow:
-              0 0 12px rgba(184,115,69,.16),
-              0 24px 55px rgba(0,0,0,.3),
-              inset 0 1px 0 rgba(255,255,255,.1);
+              0 12px 30px rgba(104,75,48,.13),
+              0 0 5px rgba(184,115,69,.15),
+              inset 0 1px 2px rgba(255,255,255,.95);
           }
+
           50% {
             box-shadow:
-              0 0 30px rgba(184,115,69,.35),
-              0 24px 55px rgba(0,0,0,.3),
-              inset 0 1px 0 rgba(255,255,255,.16);
+              0 12px 30px rgba(104,75,48,.13),
+              0 0 22px rgba(184,115,69,.35),
+              inset 0 1px 2px rgba(255,255,255,.95);
           }
         }
 
-        @keyframes amroButtonPulse {
+        @keyframes amroIvoryButton {
           0%, 100% {
             box-shadow:
-              0 5px 0 #754628,
-              0 8px 18px rgba(184,115,69,.25);
+              0 4px 0 #855331,
+              0 5px 12px rgba(184,115,69,.25);
           }
+
           50% {
             box-shadow:
-              0 5px 0 #754628,
-              0 8px 28px rgba(218,162,112,.65);
+              0 4px 0 #855331,
+              0 5px 24px rgba(184,115,69,.65);
           }
         }
 
-        @keyframes amroButtonShine {
+        @keyframes amroIvoryShine {
           0% {
             transform: translateX(-150%) skewX(-20deg);
           }
-          60%, 100% {
+
+          65%, 100% {
             transform: translateX(450%) skewX(-20deg);
           }
         }
 
-        .amrodent-glass-card {
+        .amro-ivory-card {
           background:
             radial-gradient(
               ellipse at top right,
-              rgba(184,115,69,.23),
-              transparent 55%
-            ),
-            radial-gradient(
-              ellipse at bottom left,
-              rgba(184,115,69,.10),
-              transparent 50%
+              rgba(255,255,255,.95),
+              transparent 60%
             ),
             linear-gradient(
               145deg,
-              #29231f,
-              #141210 65%,
-              #1e1814
+              rgba(255,255,255,.82),
+              rgba(239,228,214,.88)
             );
 
-          border: 1px solid rgba(209,157,114,.5);
+          border: 1px solid #C39A79;
+
+          -webkit-backdrop-filter: blur(20px);
+          backdrop-filter: blur(20px);
 
           animation:
-            amroGlassEntrance .65s ease-out,
-            amroCopperGlow 4s ease-in-out infinite;
-
-          -webkit-backdrop-filter: blur(18px);
-          backdrop-filter: blur(18px);
+            amroIvoryGlow 4s ease-in-out infinite;
         }
 
-        .amrodent-glass-input {
-          background: linear-gradient(
-            145deg,
-            rgba(255,255,255,.075),
-            rgba(255,255,255,.025)
-          );
+        .amro-ivory-input {
+          background:
+            linear-gradient(
+              145deg,
+              rgba(255,255,255,.9),
+              rgba(255,255,255,.45)
+            );
 
-          border-color: rgba(209,157,114,.3);
-          color: #F7F4EE;
+          border: 1px solid #CDB8A3;
+          color: #28211B;
+          min-height: 46px;
 
           box-shadow:
-            inset 0 2px 5px rgba(0,0,0,.16),
-            0 1px 0 rgba(255,255,255,.04);
+            inset 0 2px 5px rgba(99,73,48,.06),
+            0 1px 1px rgba(255,255,255,.9);
 
-          color-scheme: dark;
+          color-scheme: light;
         }
 
-        .amrodent-glass-input::placeholder {
-          color: #B5A79B;
+        .amro-ivory-input::placeholder {
+          color: #897D72;
         }
 
-        .amrodent-glass-input:hover {
-          border-color: rgba(209,157,114,.6);
-        }
-
-        .amrodent-glass-input:focus {
-          border-color: #DDA77B;
-          background-color: rgba(255,255,255,.07);
+        .amro-ivory-input:focus {
+          border-color: #B87345;
 
           box-shadow:
-            0 0 0 3px rgba(184,115,69,.12),
-            0 0 15px rgba(184,115,69,.2);
+            0 0 0 3px rgba(184,115,69,.14),
+            0 0 12px rgba(184,115,69,.16);
         }
 
-        .amrodent-glass-input option {
-          background: #211B17;
-          color: #F7F4EE;
+        .amro-ivory-input option {
+          background: #FFFFFF;
+          color: #28211B;
         }
 
-        .amrodent-glass-input:-webkit-autofill {
-          -webkit-text-fill-color: #F7F4EE;
+        .amro-ivory-input:-webkit-autofill {
+          -webkit-text-fill-color: #28211B;
+
           -webkit-box-shadow:
-            0 0 0 1000px #30251e inset;
+            0 0 0 1000px #FAF6EF inset;
         }
 
-        .amrodent-gold-submit {
+        .amro-ivory-submit {
           position: relative;
           overflow: hidden;
 
-          background: linear-gradient(
-            115deg,
-            #B77A4F 0%,
-            #E8BE98 48%,
-            #C18A5F 100%
-          );
+          background:
+            linear-gradient(
+              115deg,
+              #925832,
+              #B67C50 50%,
+              #925832
+            );
 
-          color: #21150E;
+          color: #FFFFFF;
 
           animation:
-            amroButtonPulse 2.8s ease-in-out infinite;
+            amroIvoryButton 2.8s ease-in-out infinite;
         }
 
-        .amrodent-gold-submit::after {
+        .amro-ivory-submit::after {
           content: '';
           position: absolute;
           pointer-events: none;
           top: 0;
           bottom: 0;
           left: 0;
-          width: 35%;
+          width: 30%;
 
-          background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255,255,255,.38),
-            transparent
-          );
+          background:
+            linear-gradient(
+              90deg,
+              transparent,
+              rgba(255,255,255,.35),
+              transparent
+            );
 
           animation:
-            amroButtonShine 4s ease-in-out infinite;
+            amroIvoryShine 4s ease-in-out infinite;
         }
 
-        .amrodent-gold-submit:hover {
-          filter: brightness(1.1);
-          transform: translateY(-2px);
+        .amro-ivory-submit:hover {
+          filter: brightness(1.08);
         }
 
-        .amrodent-gold-submit:active {
-          transform: translateY(3px);
+        .amro-ivory-submit:active {
+          transform: translateY(2px);
         }
 
-        .amrodent-gold-submit:disabled {
-          animation: none;
-          cursor: wait;
-          opacity: .75;
-          transform: none;
-        }
-
-        .amrodent-gold-submit:disabled::after {
-          animation: none;
-          display: none;
-        }
-
-        .amrodent-gold-submit:focus-visible {
-          outline: 3px solid #F7F4EE;
+        .amro-ivory-submit:focus-visible {
+          outline: 3px solid #805331;
           outline-offset: 4px;
         }
 
+        .amro-ivory-submit:disabled {
+          opacity: .7;
+          cursor: wait;
+          animation: none;
+        }
+
+        .amro-ivory-submit:disabled::after {
+          display: none;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          .amrodent-glass-card,
-          .amrodent-gold-submit,
-          .amrodent-gold-submit::after {
+          .amro-ivory-card,
+          .amro-ivory-submit,
+          .amro-ivory-submit::after {
             animation: none !important;
             transition: none !important;
           }
@@ -387,48 +366,38 @@ export function AppointmentForm({
 
       `}</style>
 
-      <div className="amrodent-glass-card relative overflow-hidden rounded-[24px] md:rounded-[32px] p-5 sm:p-8 md:p-10 text-[#F7F4EE]">
+      <div className="amro-ivory-card relative rounded-[20px] md:rounded-[28px] p-4 sm:p-7 md:p-8 text-[#28211B]">
 
-        {/* Copper decorative line */}
+        {/* Official AmroDent Logo */}
 
-        <div
-          aria-hidden="true"
-          className="absolute top-0 left-[15%] right-[15%] h-px bg-gradient-to-r from-transparent via-[#E8BE98] to-transparent"
-        />
+        <div className="flex justify-center items-center mb-4">
 
-        {/* Premium header */}
+          <OfficialLogo tone="dark" />
 
-        <div className="text-center mb-9">
+        </div>
 
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl border border-[#B87345]/50 bg-[#B87345]/10 mb-5 shadow-lg">
+        {/* Compact Header */}
 
-            <Sparkles
-              className="w-7 h-7 text-[#E8BE98]"
-              aria-hidden="true"
-            />
+        <div className="text-center mb-5">
 
-          </div>
-
-          <p
-            dir="ltr"
-            className="text-[#D6A47B] text-xs tracking-[0.35em] font-medium mb-3"
+          <h2
+            style={{
+              fontFamily: 'Arial, sans-serif'
+            }}
+            className="text-[23px] sm:text-3xl font-semibold leading-tight text-[#28211B]"
           >
-            AMRODENT
-          </p>
-
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-medium leading-tight text-[#F7F4EE]">
 
             לתיאום פגישת ייעוץ
 
           </h2>
 
-          <p className="text-[#D6A47B] text-base mt-3">
+          <p className="text-[13px] text-[#94623F] mt-2">
 
             הצעד הראשון לחיוך חדש
 
           </p>
 
-          <div className="h-px w-24 mx-auto mt-6 bg-gradient-to-r from-transparent via-[#B87345] to-transparent" />
+          <div className="h-px w-20 mx-auto mt-4 bg-gradient-to-r from-transparent via-[#B87345] to-transparent" />
 
         </div>
 
@@ -437,28 +406,23 @@ export function AppointmentForm({
           <div
             role="status"
             aria-live="polite"
-            className="text-center py-8 space-y-5"
+            className="text-center py-6 space-y-4"
           >
 
-            <div className="w-20 h-20 rounded-full mx-auto bg-[#B87345]/15 border border-[#D6A47B]/50 flex items-center justify-center">
+            <CheckCircle2
+              className="w-12 h-12 mx-auto text-[#A66B43]"
+              aria-hidden="true"
+            />
 
-              <CheckCircle2
-                className="w-10 h-10 text-[#E8BE98]"
-                aria-hidden="true"
-              />
-
-            </div>
-
-            <h3 className="font-display text-3xl text-[#F7F4EE]">
+            <h3 className="text-2xl font-semibold">
 
               פנייתכם נקלטה בהצלחה
 
             </h3>
 
-            <p className="text-[#E6D4C5] leading-relaxed">
+            <p className="text-sm text-[#66503F]">
 
               תודה, {form.fullName.trim()}.
-
               נחזור אליכם טלפונית{' '}
 
               {form.callbackWindow
@@ -469,7 +433,7 @@ export function AppointmentForm({
 
             {successInfo.referenceId && (
 
-              <p className="text-sm text-[#D6A47B]">
+              <p className="text-xs text-[#66503F]">
 
                 מספר פנייה: {successInfo.referenceId}
 
@@ -485,10 +449,13 @@ export function AppointmentForm({
                   placement: 'form_success'
                 })
               }
-              className="inline-flex items-center gap-2 text-[#E8BE98] underline underline-offset-4"
+              className="inline-flex items-center gap-2 text-[#93562E] underline"
             >
 
-              <Phone className="w-4 h-4" />
+              <Phone
+                className="w-4 h-4"
+                aria-hidden="true"
+              />
 
               <span dir="ltr">
                 {SITE_CONFIG.phoneDisplay}
@@ -501,7 +468,7 @@ export function AppointmentForm({
               <button
                 type="button"
                 onClick={resetForm}
-                className="text-sm text-[#D6A47B] underline underline-offset-4 cursor-pointer"
+                className="text-sm text-[#93562E] underline cursor-pointer"
               >
 
                 שליחת פנייה נוספת
@@ -517,10 +484,10 @@ export function AppointmentForm({
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="space-y-6"
+            className="space-y-4"
           >
 
-            {/* Anti-spam honeypot */}
+            {/* Anti-spam field */}
 
             <div className="hidden" aria-hidden="true">
 
@@ -544,21 +511,16 @@ export function AppointmentForm({
 
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Compact mobile grid */}
 
-              {/* Full name */}
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-x-3 gap-y-4">
 
-              <div>
+              <div className="min-w-0">
 
                 <label
                   htmlFor={`${formId}-name`}
                   className={labelBase}
                 >
-
-                  <User
-                    className="w-4 h-4 text-[#D6A47B]"
-                    aria-hidden="true"
-                  />
 
                   שם מלא *
 
@@ -569,7 +531,7 @@ export function AppointmentForm({
                   type="text"
                   required
                   autoComplete="name"
-                  placeholder="ישראל ישראלי"
+                  placeholder="שם מלא"
                   value={form.fullName}
                   onChange={(e) =>
                     setForm((s) => ({
@@ -582,19 +544,12 @@ export function AppointmentForm({
 
               </div>
 
-              {/* Phone */}
-
-              <div>
+              <div className="min-w-0">
 
                 <label
                   htmlFor={`${formId}-phone`}
                   className={labelBase}
                 >
-
-                  <Phone
-                    className="w-4 h-4 text-[#D6A47B]"
-                    aria-hidden="true"
-                  />
 
                   מספר טלפון *
 
@@ -615,24 +570,17 @@ export function AppointmentForm({
                       phone: e.target.value
                     }))
                   }
-                  className={`${inputBase} text-right tabular-nums`}
+                  className={`${inputBase} tabular-nums`}
                 />
 
               </div>
 
-              {/* City */}
-
-              <div>
+              <div className="min-w-0">
 
                 <label
                   htmlFor={`${formId}-city`}
                   className={labelBase}
                 >
-
-                  <MapPin
-                    className="w-4 h-4 text-[#D6A47B]"
-                    aria-hidden="true"
-                  />
 
                   עיר מגורים
 
@@ -655,19 +603,12 @@ export function AppointmentForm({
 
               </div>
 
-              {/* Callback time */}
-
-              <div>
+              <div className="min-w-0">
 
                 <label
                   htmlFor={`${formId}-callback`}
                   className={labelBase}
                 >
-
-                  <Clock
-                    className="w-4 h-4 text-[#D6A47B]"
-                    aria-hidden="true"
-                  />
 
                   זמן נוח לחזרה
 
@@ -699,7 +640,7 @@ export function AppointmentForm({
 
             </div>
 
-            {/* Treatment */}
+            {/* Treatment Selection */}
 
             <div>
 
@@ -707,11 +648,6 @@ export function AppointmentForm({
                 htmlFor={`${formId}-treatment`}
                 className={labelBase}
               >
-
-                <Sparkles
-                  className="w-4 h-4 text-[#D6A47B]"
-                  aria-hidden="true"
-                />
 
                 סוג הטיפול המבוקש
 
@@ -741,11 +677,11 @@ export function AppointmentForm({
 
             </div>
 
-            {/* Privacy consent */}
+            {/* Privacy Consent */}
 
-            <div className="rounded-xl border border-[#B87345]/25 bg-white/[0.035] p-4">
+            <div className="rounded-lg border border-[#CDB8A3]/70 bg-white/35 p-3">
 
-              <label className="flex items-start gap-3 cursor-pointer text-xs leading-relaxed">
+              <label className="flex items-start gap-2.5 text-[11px] leading-relaxed cursor-pointer">
 
                 <input
                   type="checkbox"
@@ -756,10 +692,10 @@ export function AppointmentForm({
                       consent: e.target.checked
                     }))
                   }
-                  className="mt-1 w-5 h-5 shrink-0 accent-[#B87345]"
+                  className="mt-0.5 w-4 h-4 shrink-0 accent-[#A66B43]"
                 />
 
-                <span className="text-[#D9C9BC]">
+                <span className="text-[#66503F]">
 
                   אני מאשר/ת למרפאת AmroDent לחזור אליי
                   טלפונית לצורך תיאום ייעוץ, ומסכים/ה ל
@@ -772,7 +708,7 @@ export function AppointmentForm({
                         onNavigate('/privacy');
                       }
                     }}
-                    className="text-[#E8BE98] underline underline-offset-4"
+                    className="text-[#805331] underline underline-offset-2"
                   >
 
                     מדיניות הפרטיות
@@ -787,17 +723,17 @@ export function AppointmentForm({
 
             </div>
 
-            {/* Error message */}
+            {/* Error Message */}
 
             {errorMessage && (
 
               <div
                 role="alert"
-                className="flex items-start gap-3 rounded-xl border border-red-400/40 bg-red-500/10 p-4 text-sm text-[#FFD2C9]"
+                className="flex items-start gap-2 rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-900"
               >
 
                 <AlertCircle
-                  className="w-5 h-5 shrink-0 mt-0.5"
+                  className="w-4 h-4 shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
 
@@ -807,13 +743,13 @@ export function AppointmentForm({
 
             )}
 
-            {/* Premium 3D submit button */}
+            {/* 3D Copper Submit Button */}
 
             <button
               type="submit"
               disabled={submitting}
               aria-busy={submitting}
-              className="amrodent-gold-submit w-full rounded-xl px-5 py-5 text-base sm:text-lg font-bold flex items-center justify-center gap-3 transition-transform duration-200 cursor-pointer"
+              className="amro-ivory-submit w-full rounded-xl px-4 py-4 text-[15px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all"
             >
 
               {submitting ? (
@@ -846,28 +782,9 @@ export function AppointmentForm({
 
             </button>
 
-            {/* Privacy note */}
+            {/* Direct Phone */}
 
-            <div className="flex items-center justify-center gap-2 text-[#C8B5A4] text-[11px] pt-1">
-
-              <ShieldCheck
-                className="w-4 h-4 text-[#D6A47B]"
-                aria-hidden="true"
-              />
-
-              הפרטים מיועדים לתיאום פגישת ייעוץ
-
-            </div>
-
-            {/* Direct call */}
-
-            <div className="text-center pt-5 border-t border-[#B87345]/20">
-
-              <p className="text-xs text-[#B9AA9D] mb-2">
-
-                מעדיפים לדבר איתנו ישירות?
-
-              </p>
+            <div className="text-center pt-2">
 
               <a
                 href={SITE_CONFIG.phoneHref}
@@ -877,13 +794,15 @@ export function AppointmentForm({
                     placement: 'form_inline'
                   })
                 }
-                className="inline-flex items-center justify-center gap-2 text-[#E8BE98] text-xl font-medium hover:text-white transition-colors"
+                className="inline-flex items-center gap-2 text-[#805331] text-sm font-medium hover:underline"
               >
 
                 <Phone
-                  className="w-5 h-5"
+                  className="w-4 h-4"
                   aria-hidden="true"
                 />
+
+                <span>או חייגו</span>
 
                 <span dir="ltr" className="tabular-nums">
 
@@ -892,12 +811,6 @@ export function AppointmentForm({
                 </span>
 
               </a>
-
-              <p className="mt-4 text-[11px] tracking-wide text-[#B9AA9D]">
-
-                עמק רפאים 43 · המושבה הגרמנית · ירושלים
-
-              </p>
 
             </div>
 
