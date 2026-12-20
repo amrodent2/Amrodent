@@ -92,9 +92,15 @@ export function getStoredUtmParams(): UtmPayload {
 
 let trackingInitialized = false;
 
+// Prevent private CRM, dev and preview origins from loading clinic trackers.
+export function trackingEnabledForOrigin(): boolean {
+  return typeof window !== 'undefined' && SITE_CONFIG.tracking.enabled &&
+    ['amrodent.co.il', 'www.amrodent.co.il'].includes(window.location.hostname);
+}
+
 export function initTrackingScriptsIfConfigured(): void {
   if (typeof window === 'undefined' || trackingInitialized) return;
-  if (!SITE_CONFIG.tracking.enabled || getConsentState() !== 'granted') return;
+  if (!trackingEnabledForOrigin() || getConsentState() !== 'granted') return;
 
   const {ga4Id, gtmId, googleAdsId, metaPixelId} = SITE_CONFIG.tracking;
   if (!ga4Id && !gtmId && !googleAdsId && !metaPixelId) return;
@@ -103,10 +109,14 @@ export function initTrackingScriptsIfConfigured(): void {
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function gtag(...args: unknown[]) { window.dataLayer?.push(arguments); };
   window.gtag('consent', 'update', {analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+  window.gtag('set', 'allow_google_signals', false);
+  window.gtag('set', 'allow_ad_personalization_signals', false);
   const usesGtm = Boolean(gtmId && /^GTM-[A-Z0-9]+$/.test(gtmId));
 
   if (usesGtm) {
     window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+    // Exactly matches the published GTM custom-event trigger for the GA4 destination.
+    window.dataLayer.push({event: 'amrodent_analytics_consent'});
     const script = document.createElement('script');
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
@@ -155,7 +165,7 @@ export function trackNonPiiEvent(
   eventName: 'page_view' | 'phone_click' | 'whatsapp_click' | 'maps_click' | 'waze_click' | 'appointment_submitted',
   safeContext?: {pagePath?: string; placement?: string}
 ): void {
-  if (typeof window === 'undefined' || !SITE_CONFIG.tracking.enabled || getConsentState() !== 'granted') return;
+  if (!trackingEnabledForOrigin() || getConsentState() !== 'granted') return;
 
   const payload: Record<string, string> = {};
   if (safeContext?.pagePath) payload.page_path = safeContext.pagePath;
@@ -163,6 +173,7 @@ export function trackNonPiiEvent(
 
   if (window.gtag) {
     const usesGtm = /^GTM-[A-Z0-9]+$/.test(SITE_CONFIG.tracking.gtmId);
+    if (/^G-[A-Z0-9]+$/.test(SITE_CONFIG.tracking.ga4Id)) payload.send_to = SITE_CONFIG.tracking.ga4Id;
     // The GTM-managed Google tag is responsible for automatic page views.
     if (eventName !== 'page_view' || !usesGtm) window.gtag('event', eventName, payload);
     const {googleAdsId, googleAdsLeadLabel, googleAdsPhoneLabel} = SITE_CONFIG.tracking;

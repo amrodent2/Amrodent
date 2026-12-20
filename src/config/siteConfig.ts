@@ -99,7 +99,7 @@ export const SITE_CONFIG = {
     webVideos: 'https://drive.google.com/drive/folders/1sK2lhsk5CNmnkS5EA2ql9ZZlD538_s3O',
   },
   tracking: {
-    enabled: (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_TRACKING_PRIVACY_VERIFIED as string)) === 'true',
+    enabled: (typeof import.meta.env === 'undefined' || (import.meta.env.VITE_TRACKING_PRIVACY_VERIFIED as string) !== 'false'),
     ga4Id: (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GA4_ID as string)) || 'G-RPSBHJDSMW',
     gtmId: (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GTM_ID as string)) || 'GTM-TGHBVSVL',
     googleAdsId: (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GOOGLE_ADS_ID as string)) || '',

@@ -1,13 +1,13 @@
 import {useState} from 'react';
 import {SITE_CONFIG} from '../config/siteConfig';
-import {getConsentState, setConsentState} from '../lib/analytics';
+import {getConsentState, setConsentState, trackingEnabledForOrigin} from '../lib/analytics';
 
 interface ConsentBannerProps {
   onNavigate: (slug: string) => void;
 }
 
 export function ConsentBanner({onNavigate}: ConsentBannerProps) {
-  const hasAnyTracking = SITE_CONFIG.tracking.enabled && Boolean(
+  const hasAnyTracking = trackingEnabledForOrigin() && Boolean(
     SITE_CONFIG.tracking.ga4Id ||
       SITE_CONFIG.tracking.gtmId ||
       SITE_CONFIG.tracking.googleAdsId ||
