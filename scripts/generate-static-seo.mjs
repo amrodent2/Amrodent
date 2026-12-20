@@ -1,0 +1,311 @@
+import fs from 'fs';
+import path from 'path';
+import {ALL_PAGES} from '../src/data/allPages';
+import {SITE_CONFIG} from '../src/config/siteConfig';
+import {CLINIC_VIDEOS} from '../src/config/mediaManifest';
+import {JERUSALEM_AREAS, SEO_KEYWORDS_HE, SEO_KEYWORDS_STRING, getRouteOgImagePath} from '../src/config/seoAssets';
+
+const distDir = path.resolve(process.cwd(), 'dist');
+const baseHtmlPath = path.resolve(distDir, 'index.html');
+
+if (!fs.existsSync(baseHtmlPath)) {
+  console.error('dist/index.html not found. Run vite build first.');
+  process.exit(1);
+}
+
+const SITE_URL = (process.env.SITE_URL || SITE_CONFIG.siteUrl).replace(/\/+$/, '');
+const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
+
+const esc = (s) =>
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const today = new Date().toISOString().split('T')[0];
+const verifiedSameAs = SITE_CONFIG.profiles
+  .filter((p) => p.verified && p.url)
+  .map((p) => p.url);
+
+function buildStaticJsonLd(page, canonical, ogImg) {
+  const graph = [
+    {
+      '@type': ['Dentist', 'MedicalBusiness', 'LocalBusiness'],
+      '@id': `${SITE_URL}/#clinic`,
+      name: `${SITE_CONFIG.brandEn} — ${SITE_CONFIG.brandHe}`,
+      alternateName: ['AmroDent Jerusalem', 'עמרודנט ירושלים', 'מרפאת ד״ר סעדאללה עמרו'],
+      description:
+        'מרפאת שיניים פרטית במושבה הגרמנית, ירושלים. השתלות שיניים, השתלות שיניים ביום אחד בירושלים, שיקום הפה, All-on-4, All-on-6, השתלות עצם, הרמות סינוס, סדציה עמוקה ורפואת שיניים דיגיטלית. ד״ר סעדאללה עמרו — מורשה שתלים בירושלים בהסדר מנורה מבטחים, הראל והפניקס.',
+      keywords: SEO_KEYWORDS_STRING,
+      paymentAccepted: 'ביטוחי שיניים בהסדר: מנורה מבטחים, הראל, הפניקס (בכפוף לתנאי הפוליסה)',
+      knowsAbout: SEO_KEYWORDS_HE,
+      url: SITE_URL,
+      logo: `${SITE_URL}/media/brand/amrodent-logo-official.png`,
+      image: [
+        `${SITE_URL}/media/images/clinic-12.jpg`,
+        `${SITE_URL}/media/images/clinic-4.jpg`,
+        `${SITE_URL}/media/images/dr-amro-portrait-2.jpg`,
+      ],
+      telephone: '+972-2-6510251',
+      medicalSpecialty: 'Dentistry',
+      isAcceptingNewPatients: true,
+      knowsLanguage: ['he', 'ar', 'en'],
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'עמק רפאים 43, כניסה ב׳, קומה 2',
+        addressLocality: 'Jerusalem',
+        addressRegion: 'Jerusalem District',
+        addressCountry: 'IL',
+      },
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: 31.7632,
+        longitude: 35.2191,
+      },
+      areaServed: JERUSALEM_AREAS.map((area) => ({
+        '@type': area === 'ירושלים' ? 'City' : 'AdministrativeArea',
+        name: area,
+      })),
+      contactPoint: [
+        {
+          '@type': 'ContactPoint',
+          telephone: '+972-2-6510251',
+          contactType: 'appointments',
+          areaServed: 'IL',
+          availableLanguage: ['Hebrew', 'Arabic', 'English'],
+        },
+        {
+          '@type': 'ContactPoint',
+          telephone: '+972-52-8932004',
+          contactType: 'customer service',
+          areaServed: 'IL',
+          availableLanguage: ['Hebrew', 'Arabic', 'English'],
+        },
+      ],
+      hasMap: SITE_CONFIG.googleMapsUrl,
+      sameAs: verifiedSameAs,
+      amenityFeature: [
+        {
+          '@type': 'LocationFeatureSpecification',
+          name: SITE_CONFIG.parkingHe,
+          value: true,
+        },
+      ],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'שירותי רפואת שיניים — AmroDent ירושלים',
+        itemListElement: [
+          'השתלות שיניים בירושלים',
+          'השתלות שיניים ביום אחד בירושלים',
+          'שיקום הפה בירושלים',
+          'All-on-4 / All-on-6',
+          'השתלת עצם והרמת סינוס',
+          'טיפולי שיניים בסדציה עמוקה',
+          'כתרי זירקוניה וציפויי חרסינה',
+          'יישור שיניים שקוף',
+          'רפואת שיניים דיגיטלית',
+          'השתלות שיניים בהסדר מנורה מבטחים בירושלים — מורשה שתלים',
+          'השתלות שיניים בהסדר הראל ביטוח ופיננסים בירושלים — מורשה שתלים',
+          'השתלות שיניים בהסדר הפניקס בירושלים — מורשה שתלים',
+          'הסדרי ביטוח שיניים בירושלים — מנורה, הראל והפניקס',
+        ].map((serviceName) => ({
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'MedicalProcedure',
+            name: serviceName,
+          },
+        })),
+      },
+      founder: {
+        '@type': 'Person',
+        '@id': `${SITE_URL}/#dr-amro`,
+        name: SITE_CONFIG.doctorNameHe,
+        alternateName: SITE_CONFIG.doctorNameEn,
+        jobTitle: SITE_CONFIG.doctorRoleHe,
+        image: `${SITE_URL}/media/images/dr-amro-portrait-2.jpg`,
+        alumniOf: [
+          {'@type': 'CollegeOrUniversity', name: 'Hadassah – Hebrew University'},
+          {'@type': 'CollegeOrUniversity', name: 'Tel Aviv University'},
+        ],
+        worksFor: {'@id': `${SITE_URL}/#clinic`},
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: `${SITE_CONFIG.brandEn} — ${SITE_CONFIG.brandHe}`,
+      inLanguage: 'he-IL',
+      publisher: {'@id': `${SITE_URL}/#clinic`},
+    },
+    {
+      '@type': page.schemaType,
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: page.h1,
+      description: page.metaDescription,
+      inLanguage: 'he-IL',
+      isPartOf: {'@id': `${SITE_URL}/#website`},
+      about: {'@id': `${SITE_URL}/#clinic`},
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: ogImg,
+      },
+    },
+  ];
+
+  const breadcrumbItems = [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'דף הבית',
+      item: `${SITE_URL}/`,
+    },
+  ];
+  if (page.slug !== '/') {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: page.navLabel,
+      item: canonical,
+    });
+  }
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbItems,
+  });
+
+  if (page.slug === '/') {
+    const videoList = [
+      CLINIC_VIDEOS.clinicPromo,
+      CLINIC_VIDEOS.drAmroInterview,
+      CLINIC_VIDEOS.dentalImplants,
+      CLINIC_VIDEOS.testimonialOfir,
+    ];
+    for (const vid of videoList) {
+      graph.push({
+        '@type': 'VideoObject',
+        name: vid.titleHe,
+        description: vid.descriptionHe,
+        thumbnailUrl: [`${SITE_URL}${vid.posterSrc}`],
+        contentUrl: `${SITE_URL}${vid.localSrc}`,
+        uploadDate: '2026-01-01T00:00:00+02:00',
+        duration: vid.durationSec ? `PT${vid.durationSec}S` : undefined,
+        inLanguage: 'he-IL',
+        publisher: {'@id': `${SITE_URL}/#clinic`},
+      });
+    }
+  }
+
+  if (page.faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: page.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  }).replace(/</g, '\\u003c');
+}
+
+for (const page of ALL_PAGES) {
+  const canonical = `${SITE_URL}${page.slug === '/' ? '/' : page.slug}`;
+  const ogPath = getRouteOgImagePath(page.slug);
+  const ogImg = `${SITE_URL}${ogPath}`;
+  const ogAlt = `${page.h1} — מרפאת השיניים AmroDent במושבה הגרמנית, ירושלים`;
+  const jsonLdScript = `<script id="amrodent-json-ld" type="application/ld+json">${buildStaticJsonLd(page, canonical, ogImg)}</script>`;
+
+  const cleanedBase = baseHtml
+    .replace(/\s*<script id="amrodent-json-ld"[^>]*>[\s\S]*?<\/script>/g, '')
+    .replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
+
+  const html = (ogPath === '/media/images/clinic-12.jpg'
+    ? cleanedBase
+    : cleanedBase
+        .replace(/\s*<meta\s+property="og:image:width"[^>]*>/g, '')
+        .replace(/\s*<meta\s+property="og:image:height"[^>]*>/g, '')
+  )
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(page.title)}</title>`)
+    .replace(/<meta\s+name="description"[\s\S]*?\/>/, `<meta name="description" content="${esc(page.metaDescription)}" />`)
+    .replace(/<link\s+rel="canonical"[^>]*>/, `<link rel="canonical" href="${esc(canonical)}" />`)
+    .replace(/<link\s+rel="alternate"\s+hreflang="he-IL"[^>]*>/, `<link rel="alternate" hreflang="he-IL" href="${esc(canonical)}" />`)
+    .replace(/<link\s+rel="alternate"\s+hreflang="x-default"[^>]*>/, `<link rel="alternate" hreflang="x-default" href="${esc(canonical)}" />`)
+    .replace(/<meta\s+property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(page.title)}" />`)
+    .replace(/<meta\s+property="og:description"[\s\S]*?\/>/, `<meta property="og:description" content="${esc(page.metaDescription)}" />`)
+    .replace(/<meta\s+property="og:url"[^>]*>/, `<meta property="og:url" content="${esc(canonical)}" />`)
+    .replace(/<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/, `<meta property="og:image" content="${esc(ogImg)}" />`)
+    .replace(/<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/>/, `<meta property="og:image:alt" content="${esc(ogAlt)}" />`)
+    .replace(/<meta\s+name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${esc(page.title)}" />`)
+    .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${esc(page.metaDescription)}" />`)
+    .replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image" content="${esc(ogImg)}" />`)
+    .replace(/<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image:alt" content="${esc(ogAlt)}" />`)
+    .replace('</head>', `  ${jsonLdScript}\n  </head>`)
+    .replace(
+      '<div id="root"></div>',
+      `<div id="root"></div><noscript><main dir="rtl" lang="he" style="max-width:800px;margin:2rem auto;padding:1rem;font-family:sans-serif;line-height:1.7"><h1>${esc(page.h1)}</h1><p>${esc(page.lead)}</p>${page.overviewParagraphs.map((p) => `<p>${esc(p)}</p>`).join('')}<p>${esc(SITE_CONFIG.addressHe)} · ${esc(SITE_CONFIG.phoneDisplay)} · וואטסאפ: ${esc(SITE_CONFIG.whatsappDisplay)} · ${esc(SITE_CONFIG.parkingHe)}</p></main></noscript>`
+    );
+
+  if (page.slug === '/') {
+    fs.writeFileSync(path.resolve(distDir, 'index.html'), html, 'utf8');
+  } else {
+    const dir = path.resolve(distDir, page.slug.replace(/^\/+/, ''));
+    fs.mkdirSync(dir, {recursive: true});
+    fs.writeFileSync(path.resolve(dir, 'index.html'), html, 'utf8');
+  }
+}
+
+// 404.html for static hosts & production Express fallback
+const notFoundHtml = baseHtml
+  .replace(/\s*<script id="amrodent-json-ld"[^>]*>[\s\S]*?<\/script>/g, '')
+  .replace(/<title>[\s\S]*?<\/title>/, '<title>הדף לא נמצא (404) | AmroDent ירושלים</title>')
+  .replace(/<meta\s+name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow" />')
+  .replace(/<meta\s+name="description"[\s\S]*?\/>/, '<meta name="description" content="העמוד שחיפשתם אינו זמין. חזרו לדף הבית של מרפאת AmroDent במושבה הגרמנית בירושלים." />');
+fs.writeFileSync(path.resolve(distDir, '404.html'), notFoundHtml, 'utf8');
+
+// Enriched sitemap.xml with image namespace (100% live assets)
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${ALL_PAGES.map((p) => {
+  const loc = `${SITE_URL}${p.slug === '/' ? '/' : p.slug}`;
+  const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
+  return `  <url>
+    <loc>${esc(loc)}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${p.slug === '/' ? 'weekly' : 'monthly'}</changefreq>
+    <priority>${p.priority.toFixed(2)}</priority>
+    <image:image>
+      <image:loc>${esc(imgUrl)}</image:loc>
+      <image:title>${esc(p.h1)}</image:title>
+    </image:image>
+  </url>`;
+}).join('\n')}
+</urlset>
+`;
+fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+
+// robots.txt
+fs.writeFileSync(
+  path.resolve(distDir, 'robots.txt'),
+  `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+  'utf8'
+);
+
+// Cloudflare Pages _redirects template
+fs.writeFileSync(
+  path.resolve(distDir, '_redirects'),
+  `# AmroDent 301 Redirects Template — verify exact legacy WordPress URLs from Search Console before launch\n# /old-wordpress-path /dental-implants-jerusalem 301\n/* /404.html 404\n`,
+  'utf8'
+);
+
+console.log(`Generated ${ALL_PAGES.length} static SEO HTML pages (100% single-source synced) with full JSON-LD, verified sameAs (${verifiedSameAs.length}), og:image, twitter cards, hreflang, 404.html, image sitemap.xml, robots.txt, and _redirects.`);

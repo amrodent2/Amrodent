@@ -1,0 +1,178 @@
+import {SITE_CONFIG} from '../config/siteConfig';
+
+export type ConsentState = 'granted' | 'denied' | 'unset';
+
+const CONSENT_STORAGE_KEY = 'amrodent_analytics_consent_v1';
+const UTM_STORAGE_KEY = 'amrodent_utm_params_v1';
+
+export interface UtmPayload {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  gclid?: string;
+  fbclid?: string;
+}
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
+  }
+}
+
+export function getConsentState(): ConsentState {
+  if (typeof window === 'undefined') return 'unset';
+  try {
+    const val = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    if (val === 'granted' || val === 'denied') return val;
+  } catch {
+    // ignore storage errors
+  }
+  return 'unset';
+}
+
+export function setConsentState(state: 'granted' | 'denied'): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, state);
+  } catch {
+    // ignore storage errors
+  }
+  if (state === 'granted') {
+    initTrackingScriptsIfConfigured();
+  }
+}
+
+export function captureUtmParams(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const keys: (keyof UtmPayload)[] = [
+      'utm_source',
+      'utm_medium',
+      'utm_campaign',
+      'utm_term',
+      'utm_content',
+      'gclid',
+      'fbclid',
+    ];
+    const found: UtmPayload = {};
+    let hasAny = false;
+    for (const k of keys) {
+      const value = params.get(k);
+      if (value && value.length <= 120) {
+        found[k] = value;
+        hasAny = true;
+      }
+    }
+    if (hasAny) {
+      window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(found));
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function getStoredUtmParams(): UtmPayload {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.sessionStorage.getItem(UTM_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return typeof parsed === 'object' && parsed !== null ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+let trackingInitialized = false;
+
+export function initTrackingScriptsIfConfigured(): void {
+  if (typeof window === 'undefined' || trackingInitialized) return;
+  if (getConsentState() !== 'granted') return;
+
+  const {ga4Id, gtmId, googleAdsId, metaPixelId} = SITE_CONFIG.tracking;
+  if (!ga4Id && !gtmId && !googleAdsId && !metaPixelId) return;
+
+  trackingInitialized = true;
+  window.dataLayer = window.dataLayer || [];
+
+  if (gtmId && /^GTM-[A-Z0-9]+$/.test(gtmId)) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
+    document.head.appendChild(script);
+  }
+
+  const primaryGtagId = ga4Id || googleAdsId;
+  if (primaryGtagId && /^(G|AW)-[A-Z0-9]+$/.test(primaryGtagId)) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(primaryGtagId)}`;
+    document.head.appendChild(script);
+
+    window.gtag = function gtag(...args: unknown[]) {
+      window.dataLayer?.push(args);
+    };
+    window.gtag('js', new Date());
+    if (ga4Id && /^G-[A-Z0-9]+$/.test(ga4Id)) {
+      window.gtag('config', ga4Id, {anonymize_ip: true});
+    }
+    if (googleAdsId && /^AW-[A-Z0-9]+$/.test(googleAdsId)) {
+      window.gtag('config', googleAdsId);
+    }
+  }
+
+  if (metaPixelId && /^\d{8,20}$/.test(metaPixelId)) {
+    const fn: ((...args: unknown[]) => void) & {queue?: unknown[]; loaded?: boolean; version?: string} =
+      function (...args: unknown[]) {
+        fn.queue?.push(args);
+      };
+    fn.queue = [];
+    fn.loaded = true;
+    fn.version = '2.0';
+    window.fbq = fn;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(script);
+    window.fbq('init', metaPixelId);
+    window.fbq('track', 'PageView');
+  }
+}
+
+// Strict privacy rule: never transmit names, phone numbers, cities, or medical details to analytics/ads.
+export function trackNonPiiEvent(
+  eventName: 'page_view' | 'phone_click' | 'whatsapp_click' | 'maps_click' | 'waze_click' | 'appointment_submitted',
+  safeContext?: {pagePath?: string; placement?: string}
+): void {
+  if (typeof window === 'undefined' || getConsentState() !== 'granted') return;
+
+  const payload: Record<string, string> = {};
+  if (safeContext?.pagePath) payload.page_path = safeContext.pagePath;
+  if (safeContext?.placement) payload.placement = safeContext.placement;
+
+  if (window.gtag) {
+    window.gtag('event', eventName, payload);
+    const {googleAdsId, googleAdsLeadLabel, googleAdsPhoneLabel} = SITE_CONFIG.tracking;
+    if (eventName === 'appointment_submitted' && googleAdsId && googleAdsLeadLabel) {
+      window.gtag('event', 'conversion', {send_to: `${googleAdsId}/${googleAdsLeadLabel}`});
+    }
+    if (eventName === 'phone_click' && googleAdsId && googleAdsPhoneLabel) {
+      window.gtag('event', 'conversion', {send_to: `${googleAdsId}/${googleAdsPhoneLabel}`});
+    }
+  }
+
+  if (window.fbq) {
+    if (eventName === 'appointment_submitted') {
+      window.fbq('track', 'Lead');
+    } else if (eventName === 'phone_click') {
+      window.fbq('track', 'Contact');
+    } else if (eventName === 'page_view') {
+      window.fbq('track', 'PageView');
+    }
+  }
+}

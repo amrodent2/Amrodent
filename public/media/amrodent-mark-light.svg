@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" role="img" aria-label="AmroDent Emblem Light">
+  <defs>
+    <linearGradient id="cuRingAL" x1="25" y1="20" x2="178" y2="175" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A85B2A" />
+      <stop offset="30%" stop-color="#DC9C66" />
+      <stop offset="55%" stop-color="#F0C196" />
+      <stop offset="80%" stop-color="#B96F3C" />
+      <stop offset="100%" stop-color="#8C481C" />
+    </linearGradient>
+    <linearGradient id="cuRingBL" x1="170" y1="30" x2="30" y2="175" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E3A876" />
+      <stop offset="50%" stop-color="#A75B2B" />
+      <stop offset="100%" stop-color="#F0C196" />
+    </linearGradient>
+    <linearGradient id="cuScrewL" x1="72" y1="100" x2="132" y2="162" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8D491D" />
+      <stop offset="28%" stop-color="#D18E58" />
+      <stop offset="54%" stop-color="#F2C69E" />
+      <stop offset="78%" stop-color="#B9703D" />
+      <stop offset="100%" stop-color="#8C481C" />
+    </linearGradient>
+  </defs>
+
+  <path
+    d="M148 31 C117 8, 69 9, 41 37 C11 67, 8 117, 34 151 C61 185, 113 196, 152 173 C181 156, 194 123, 187 90 C184 77, 179 67, 173 59 C178 69, 182 81, 183 94 C185 127, 170 158, 141 173 C106 191, 61 181, 38 148 C16 116, 19 71, 46 43 C73 16, 117 13, 146 33 Z"
+    fill="url(#cuRingAL)"
+  />
+  <path
+    d="M52 29 C79 11, 119 12, 147 32 C164 44, 175 60, 180 79 C173 61, 161 45, 144 34 C116 17, 79 16, 54 32 Z"
+    fill="url(#cuRingBL)"
+    opacity="0.92"
+  />
+  <path
+    d="M36 49 C14 77, 12 118, 30 147 C36 157, 45 166, 55 172 C46 164, 38 154, 33 144 C19 116, 22 79, 42 52 Z"
+    fill="url(#cuRingBL)"
+    opacity="0.95"
+  />
+  <path
+    d="M66 179 C94 191, 130 189, 155 171 C162 166, 168 160, 172 153 C165 160, 158 165, 149 170 C125 184, 94 186, 68 176 Z"
+    fill="url(#cuRingAL)"
+    opacity="0.88"
+  />
+
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    fill="#F7F4EE"
+    d="M69 39
+       C80 35, 92 43, 100 48
+       C108 42, 120 35, 132 39
+       C145 43, 149 58, 144 74
+       C141 85, 136 96, 129 99
+       C122 102, 114 96, 100 96
+       C86 96, 78 103, 71 99
+       C64 95, 59 84, 56 73
+       C51 57, 56 43, 69 39 Z
+       M72 47
+       C64 49, 61 59, 65 72
+       C68 82, 72 89, 77 91
+       C82 93, 90 88, 100 88
+       C110 88, 118 93, 124 91
+       C129 89, 133 81, 136 71
+       C139 59, 136 49, 128 47
+       C119 44, 109 50, 100 56
+       C91 50, 81 44, 72 47 Z"
+  />
+
+  <path
+    fill="url(#cuScrewL)"
+    d="M73 107 C89 101, 109 98, 126 101 C130 102, 131 106, 127 109 C112 114, 91 116, 75 113 C70 112, 69 108, 73 107 Z"
+  />
+  <path
+    fill="url(#cuScrewL)"
+    d="M76 123 C91 117, 109 114, 121 116 C125 117, 125 121, 121 124 C108 129, 92 131, 79 129 C74 128, 73 125, 76 123 Z"
+  />
+  <path
+    fill="url(#cuScrewL)"
+    d="M82 138 C94 133, 107 130, 116 132 C119 133, 119 137, 116 139 C106 144, 94 146, 85 144 C80 143, 79 140, 82 138 Z"
+  />
+  <path
+    fill="url(#cuScrewL)"
+    d="M90 153 C98 148, 106 146, 111 148 C114 149, 113 153, 110 156 C104 160, 96 163, 92 162 C88 161, 87 156, 90 153 Z"
+  />
+</svg>

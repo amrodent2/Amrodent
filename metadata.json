@@ -1,0 +1,6 @@
+{
+  "name": "AmroDent Jerusalem — עמרודנט ד״ר עמרו",
+  "description": "מרפאת שיניים מתקדמת במושבה הגרמנית בירושלים. השתלות שיניים, שיקום הפה וכירורגיה מתקדמת בהובלת ד״ר סעדאללה עמרו. עמק רפאים 43, חניה זמינה למטופלי המרפאה.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

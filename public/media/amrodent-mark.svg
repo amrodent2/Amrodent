@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" role="img" aria-label="AmroDent Emblem">
+  <defs>
+    <linearGradient id="cuRingA" x1="25" y1="20" x2="178" y2="175" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8A441A" />
+      <stop offset="28%" stop-color="#C98752" />
+      <stop offset="52%" stop-color="#E4AC7A" />
+      <stop offset="76%" stop-color="#9A5323" />
+      <stop offset="100%" stop-color="#6B3312" />
+    </linearGradient>
+    <linearGradient id="cuRingB" x1="170" y1="30" x2="30" y2="175" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C47E48" />
+      <stop offset="45%" stop-color="#7B3B16" />
+      <stop offset="80%" stop-color="#B96F3C" />
+      <stop offset="100%" stop-color="#E2A875" />
+    </linearGradient>
+    <linearGradient id="cuScrew" x1="72" y1="100" x2="132" y2="162" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5E2B0D" />
+      <stop offset="24%" stop-color="#B9703C" />
+      <stop offset="48%" stop-color="#E5AE7E" />
+      <stop offset="70%" stop-color="#934D1E" />
+      <stop offset="100%" stop-color="#6B3312" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer calligraphic copper ring — faithful to AMRODENT_German_Colony.pdf -->
+  <path
+    d="M148 31 C117 8, 69 9, 41 37 C11 67, 8 117, 34 151 C61 185, 113 196, 152 173 C181 156, 194 123, 187 90 C184 77, 179 67, 173 59 C178 69, 182 81, 183 94 C185 127, 170 158, 141 173 C106 191, 61 181, 38 148 C16 116, 19 71, 46 43 C73 16, 117 13, 146 33 Z"
+    fill="url(#cuRingA)"
+  />
+  <!-- Upper inner overlapping sweep -->
+  <path
+    d="M52 29 C79 11, 119 12, 147 32 C164 44, 175 60, 180 79 C173 61, 161 45, 144 34 C116 17, 79 16, 54 32 Z"
+    fill="url(#cuRingB)"
+    opacity="0.92"
+  />
+  <!-- Left secondary crescent swoosh -->
+  <path
+    d="M36 49 C14 77, 12 118, 30 147 C36 157, 45 166, 55 172 C46 164, 38 154, 33 144 C19 116, 22 79, 42 52 Z"
+    fill="url(#cuRingB)"
+    opacity="0.95"
+  />
+  <!-- Bottom secondary accent crescent -->
+  <path
+    d="M66 179 C94 191, 130 189, 155 171 C162 166, 168 160, 172 153 C165 160, 158 165, 149 170 C125 184, 94 186, 68 176 Z"
+    fill="url(#cuRingA)"
+    opacity="0.88"
+  />
+
+  <!-- Black organic molar crown outline (transparent hollow interior) -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    fill="#101010"
+    d="M69 39
+       C80 35, 92 43, 100 48
+       C108 42, 120 35, 132 39
+       C145 43, 149 58, 144 74
+       C141 85, 136 96, 129 99
+       C122 102, 114 96, 100 96
+       C86 96, 78 103, 71 99
+       C64 95, 59 84, 56 73
+       C51 57, 56 43, 69 39 Z
+       M72 47
+       C64 49, 61 59, 65 72
+       C68 82, 72 89, 77 91
+       C82 93, 90 88, 100 88
+       C110 88, 118 93, 124 91
+       C129 89, 133 81, 136 71
+       C139 59, 136 49, 128 47
+       C119 44, 109 50, 100 56
+       C91 50, 81 44, 72 47 Z"
+  />
+
+  <!-- Metallic copper 4-thread diagonal implant spiral -->
+  <!-- Thread 1 (top wide collar) -->
+  <path
+    fill="url(#cuScrew)"
+    d="M73 107
+       C89 101, 109 98, 126 101
+       C130 102, 131 106, 127 109
+       C112 114, 91 116, 75 113
+       C70 112, 69 108, 73 107 Z"
+  />
+  <!-- Thread 2 -->
+  <path
+    fill="url(#cuScrew)"
+    d="M76 123
+       C91 117, 109 114, 121 116
+       C125 117, 125 121, 121 124
+       C108 129, 92 131, 79 129
+       C74 128, 73 125, 76 123 Z"
+  />
+  <!-- Thread 3 -->
+  <path
+    fill="url(#cuScrew)"
+    d="M82 138
+       C94 133, 107 130, 116 132
+       C119 133, 119 137, 116 139
+       C106 144, 94 146, 85 144
+       C80 143, 79 140, 82 138 Z"
+  />
+  <!-- Thread 4 (apical tip curl) -->
+  <path
+    fill="url(#cuScrew)"
+    d="M90 153
+       C98 148, 106 146, 111 148
+       C114 149, 113 153, 110 156
+       C104 160, 96 163, 92 162
+       C88 161, 87 156, 90 153 Z"
+  />
+</svg>
