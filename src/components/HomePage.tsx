@@ -36,162 +36,162 @@ interface HomePageProps {
 }
 
 const TRUST_METRICS = [
-  {value: '+12', label: 'שנות ניסיון קליני'},
-  {value: 'מורשה', label: 'שתלים בהסדרי ביטוח'},
-  {value: '1:1', label: 'יחס אישי ותכנון דיגיטלי'},
-  {value: 'חניה', label: 'זמינה למטופלי המרפאה'},
+  {value: '+12', label: '×©× ××ª × ××¡××× ×§××× ×'},
+  {value: '×××¨×©×', label: '×©×ª××× ×××¡××¨× ×××××'},
+  {value: '1:1', label: '×××¡ ×××©× ××ª×× ×× ×××××××'},
+  {value: '×× ××', label: '×××× × ×××××¤×× ×××¨×¤××'},
 ] as const;
 
 const TREATMENT_CARDS = [
   {
     index: '01',
     slug: '/dental-implants-jerusalem',
-    title: 'השתלות שיניים בירושלים',
-    subtitle: 'שתל טיטניום מותאם אישית עם כתר זירקוניה ותכנון מדויק על בסיס צילום CT.',
+    title: '××©×ª×××ª ×©×× ××× ×××¨××©×××',
+    subtitle: '×©×ª× ×××× ××× ×××ª×× ×××©××ª ×¢× ××ª×¨ ×××¨×§×× ×× ××ª×× ×× ×××××§ ×¢× ××¡××¡ ×¦×××× CT.',
     preview: BRAND_VISUALS.illustrations.singleImplant,
-    alt: 'הדמיית שתל דנטלי יחיד מטיטניום עם כתר זירקוניה אסתטי',
+    alt: '××××××ª ×©×ª× ×× ××× ×××× ××××× ××× ×¢× ××ª×¨ ×××¨×§×× ×× ××¡×ª××',
   },
   {
     index: '02',
     slug: '/full-mouth-rehabilitation-jerusalem',
-    title: 'שיקום הפה המלא — All-on-6',
-    subtitle: 'גשר קבוע של לסת שלמה על גבי שישה שתלים ליציבות ואיזון מרבי.',
+    title: '×©××§×× ××¤× ×××× â All-on-6',
+    subtitle: '××©×¨ ×§×××¢ ×©× ××¡×ª ×©××× ×¢× ××× ×©××©× ×©×ª××× ×××¦××××ª ×××××× ××¨××.',
     preview: BRAND_VISUALS.illustrations.allOn6,
-    alt: 'הדמיית שיקום לסת שלמה בשיטת All-on-6 על גבי שישה שתלים',
+    alt: '××××××ª ×©××§×× ××¡×ª ×©××× ××©×××ª All-on-6 ×¢× ××× ×©××©× ×©×ª×××',
     fitContain: true,
   },
   {
     index: '03',
     slug: '/all-on-4',
-    title: 'שיקום לסת שלמה — All-on-4',
-    subtitle: 'פתרון קבוע של לסת שלמה על גבי ארבעה שתלים בזוויות מתוכננות מראש.',
+    title: '×©××§×× ××¡×ª ×©××× â All-on-4',
+    subtitle: '×¤×ª×¨×× ×§×××¢ ×©× ××¡×ª ×©××× ×¢× ××× ××¨××¢× ×©×ª××× ×××××××ª ××ª××× × ××ª ××¨××©.',
     preview: BRAND_VISUALS.illustrations.allOn4,
-    alt: 'הדמיית שיקום לסת שלמה בשיטת All-on-4 על גבי ארבעה שתלים',
+    alt: '××××××ª ×©××§×× ××¡×ª ×©××× ××©×××ª All-on-4 ×¢× ××× ××¨××¢× ×©×ª×××',
     fitContain: true,
   },
   {
     index: '04',
     slug: '/same-day-implants',
-    title: 'שיניים ביום ההשתלה',
-    subtitle: 'שיקום זמני קבוע באותו יום במקרים העומדים בקריטריונים הקליניים.',
+    title: '×©×× ××× ×××× ×××©×ª××',
+    subtitle: '×©××§×× ××× × ×§×××¢ ××××ª× ××× ×××§×¨×× ××¢××××× ××§×¨×××¨××× ×× ××§××× ×××.',
     preview: BRAND_VISUALS.illustrations.sameDay,
-    alt: 'הדמיית העמסה מיידית ביום השתלת השיניים',
+    alt: '××××××ª ××¢××¡× ××××××ª ×××× ××©×ª××ª ××©×× ×××',
     fitContain: true,
   },
   {
     index: '05',
     slug: '/bone-grafting',
-    title: 'השתלת עצם והרמת סינוס',
-    subtitle: 'פתרונות כירורגיים מבוקרים לבניית תשתית עצם יציבה לשתלים.',
+    title: '××©×ª××ª ×¢×¦× ×××¨××ª ×¡×× ××¡',
+    subtitle: '×¤×ª×¨×× ××ª ×××¨××¨×××× ××××§×¨×× ××× ×××ª ×ª×©×ª××ª ×¢×¦× ××¦××× ××©×ª×××.',
     preview: BRAND_VISUALS.illustrations.sinusOpen,
-    alt: 'הדמיית הרמת סינוס פתוחה והשתלת עצם לשתל דנטלי',
+    alt: '××××××ª ××¨××ª ×¡×× ××¡ ×¤×ª××× ×××©×ª××ª ×¢×¦× ××©×ª× ×× ×××',
     fitContain: true,
   },
   {
     index: '06',
     slug: '/deep-sedation',
-    title: 'סדציה עמוקה וחרדה דנטלית',
-    subtitle: 'חוויית טיפול רגועה ובטוחה בליווי רופא מרדים מוסמך.',
+    title: '×¡××¦×× ×¢×××§× ×××¨×× ×× ××××ª',
+    subtitle: '××××××ª ×××¤×× ×¨×××¢× ×××××× ×××××× ×¨××¤× ××¨××× ×××¡××.',
     preview: BRAND_VISUALS.illustrations.sedation,
-    alt: 'המחשת טיפול שיניים בסדציה עמוקה תחת פיקוח רפואי',
+    alt: '××××©×ª ×××¤×× ×©×× ××× ××¡××¦×× ×¢×××§× ×ª××ª ×¤××§×× ×¨×¤×××',
     zoomEdge: true,
   },
   {
     index: '07',
     slug: '/zirconia-crowns',
-    title: 'כתרי זירקוניה',
-    subtitle: 'שחזורים אסתטיים חזקים בעלי שקיפות טבעית והתאמה ממוחשבת.',
+    title: '××ª×¨× ×××¨×§×× ××',
+    subtitle: '×©××××¨×× ××¡×ª×××× ×××§×× ××¢×× ×©×§××¤××ª ×××¢××ª ×××ª××× ×××××©××ª.',
     preview: BRAND_VISUALS.illustrations.zirconia,
-    alt: 'הדמיית כתר זירקוניה אסתטי על גבי שן ושורש',
+    alt: '××××××ª ××ª×¨ ×××¨×§×× ×× ××¡×ª×× ×¢× ××× ×©× ××©××¨×©',
     fitContain: true,
   },
   {
     index: '08',
     slug: '/dental-veneers',
-    title: 'ציפויי חרסינה',
-    subtitle: 'שדרוג מראה החיוך בדיוק גבוה תוך שמירה מרבית על חומר השן.',
+    title: '×¦××¤××× ××¨×¡×× ×',
+    subtitle: '×©××¨×× ××¨×× ××××× ×××××§ ×××× ×ª×× ×©×××¨× ××¨×××ª ×¢× ××××¨ ××©×.',
     preview: BRAND_VISUALS.illustrations.veneers,
-    alt: 'הדמיית ציפויי חרסינה דקים לשיפור אסתטיקת השיניים',
+    alt: '××××××ª ×¦××¤××× ××¨×¡×× × ××§×× ××©××¤××¨ ××¡×ª×××§×ª ××©×× ×××',
     fitContain: true,
   },
   {
     index: '09',
     slug: '/clear-aligners',
-    title: 'יישור שיניים שקוף',
-    subtitle: 'קשתיות שקופות המותאמות אישית לאחר סריקה דיגיטלית מדויקת.',
+    title: '×××©××¨ ×©×× ××× ×©×§××£',
+    subtitle: '×§×©×ª×××ª ×©×§××¤××ª ××××ª××××ª ×××©××ª ××××¨ ×¡×¨××§× ××××××××ª ×××××§×ª.',
     preview: BRAND_VISUALS.illustrations.clearAligners,
-    alt: 'המחשת קשתיות שקופות ליישור שיניים דיגיטלי',
+    alt: '××××©×ª ×§×©×ª×××ª ×©×§××¤××ª ××××©××¨ ×©×× ××× ×××××××',
   },
 ] as const;
 
 const DIGITAL_WORKFLOW = [
   {
     step: '01',
-    title: 'סריקה תוך-פומית',
-    text: 'מודל דיגיטלי מהיר ללא מטבעים לא נוחים.',
+    title: '×¡×¨××§× ×ª××-×¤××××ª',
+    text: '×××× ××××××× ××××¨ ××× ××××¢×× ×× × ××××.',
     image: BRAND_VISUALS.illustrations.scanner,
-    alt: 'הדמיית סריקה תוך-פומית דיגיטלית במרפאת AmroDent',
+    alt: '××××××ª ×¡×¨××§× ×ª××-×¤××××ª ××××××××ª ×××¨×¤××ª AmroDent',
   },
   {
     step: '02',
-    title: 'תכנון תלת-ממדי',
-    text: 'תכנון זווית ומיקום השתלים מראש על בסיס הפניה לצילום CT במכון הדמיה.',
+    title: '×ª×× ×× ×ª××ª-××××',
+    text: '×ª×× ×× ×××××ª ××××§×× ××©×ª××× ××¨××© ×¢× ××¡××¡ ××¤× ×× ××¦×××× CT ××××× ×××××.',
     image: BRAND_VISUALS.illustrations.planning3d,
-    alt: 'הדמיית תכנון שתלים תלת-ממדי ממוחשב',
+    alt: '××××××ª ×ª×× ×× ×©×ª××× ×ª××ª-×××× ×××××©×',
   },
   {
     step: '03',
-    title: 'ייצור ממוחשב CAD/CAM',
-    text: 'דיוק גבוה בהתאמת כתרים וגשרי חרסינה וזירקוניה.',
+    title: '×××¦××¨ ×××××©× CAD/CAM',
+    text: '××××§ ×××× ×××ª×××ª ××ª×¨×× ×××©×¨× ××¨×¡×× × ××××¨×§×× ××.',
     image: BRAND_VISUALS.illustrations.cadcam,
-    alt: 'הדמיית עיצוב וייצור כתרים בטכנולוגיית CAD/CAM',
+    alt: '××××××ª ×¢××¦×× ××××¦××¨ ××ª×¨×× ×××× ×××××××ª CAD/CAM',
   },
 ] as const;
 
 const FEATURED_ARTICLES = [
   {
     slug: '/dental-implants-jerusalem',
-    title: 'השתלות שיניים בירושלים — כל מה שחשוב לדעת לפני שמתחילים',
-    category: 'מדריך השתלות',
+    title: '××©×ª×××ª ×©×× ××× ×××¨××©××× â ×× ×× ×©××©×× ×××¢×ª ××¤× × ×©××ª×××××',
+    category: '×××¨×× ××©×ª×××ª',
     image: BRAND_VISUALS.illustrations.titaniumBar,
-    alt: 'הדמיית בר טיטניום ממוחשב לשיקום על גבי שתלים דנטליים',
+    alt: '××××××ª ××¨ ×××× ××× ×××××©× ××©××§×× ×¢× ××× ×©×ª××× ×× ×××××',
   },
   {
     slug: '/bone-grafting',
-    title: 'הרמת סינוס והשתלת עצם — מתי נדרש הפתרון ואיך הוא עובד',
-    category: 'כירורגיה מתקדמת',
+    title: '××¨××ª ×¡×× ××¡ ×××©×ª××ª ×¢×¦× â ××ª× × ××¨×© ××¤×ª×¨×× ×××× ××× ×¢×××',
+    category: '×××¨××¨××× ××ª×§×××ª',
     image: BRAND_VISUALS.illustrations.boneGraft,
-    alt: 'הדמיית השתלת עצם ובניית תשתית לשתל דנטלי',
+    alt: '××××××ª ××©×ª××ª ×¢×¦× ××× ×××ª ×ª×©×ª××ª ××©×ª× ×× ×××',
   },
   {
     slug: '/digital-dentistry',
-    title: 'תכנון דיגיטלי תלת-ממדי: איך טכנולוגיה מעלה את הדיוק והנוחות',
-    category: 'חדשנות קלינית',
+    title: '×ª×× ×× ××××××× ×ª××ª-××××: ××× ××× ×××××× ××¢×× ××ª ×××××§ ××× ××××ª',
+    category: '×××©× ××ª ×§××× ××ª',
     image: '/media/images/clinic-6.jpg',
-    alt: 'עמדת התכנון הדיגיטלי במרפאת AmroDent במושבה הגרמנית',
+    alt: '×¢×××ª ××ª×× ×× ×××××××× ×××¨×¤××ª AmroDent ××××©×× ×××¨×× ××ª',
   },
   {
     slug: '/dental-implant-prices',
-    title: 'ממה מורכב מחיר השתלת שיניים ואיך בוחרים נכון?',
-    category: 'שקיפות ועלויות',
+    title: '××× ×××¨×× ××××¨ ××©×ª××ª ×©×× ××× ×××× ××××¨×× × ×××?',
+    category: '×©×§××¤××ª ××¢×××××ª',
     image: '/media/images/clinic-1.jpg',
-    alt: 'חדר הייעוץ הפרטי והשקוף במרפאת AmroDent ירושלים',
+    alt: '×××¨ ××××¢××¥ ××¤×¨×× ×××©×§××£ ×××¨×¤××ª AmroDent ××¨××©×××',
   },
 ] as const;
 
 const SECONDARY_LINKS = [
-  {slug: '/digital-dentistry', label: 'רפואת שיניים דיגיטלית'},
-  {slug: '/dental-implant-prices', label: 'מחירי השתלות'},
-  {slug: '/emergency-dentist-jerusalem', label: 'חירום בירושלים'},
-  {slug: '/articles', label: 'לכל המדריכים'},
+  {slug: '/digital-dentistry', label: '×¨×¤×××ª ×©×× ××× ××××××××ª'},
+  {slug: '/dental-implant-prices', label: '××××¨× ××©×ª×××ª'},
+  {slug: '/emergency-dentist-jerusalem', label: '×××¨×× ×××¨××©×××'},
+  {slug: '/articles', label: '××× ××××¨××××'},
 ] as const;
 
 const JOURNEY_STEPS = [
-  {step: '01', title: 'פגישת היכרות', text: 'הקשבה שקטה לצרכים ולחששות.'},
-  {step: '02', title: 'אבחון ותכנון', text: 'סריקה תוך-פומית והפניה לצילום CT לפי צורך.'},
-  {step: '03', title: 'שקיפות מלאה', text: 'חלופות, לוח זמנים ועלויות ברורות.'},
-  {step: '04', title: 'ביצוע מוקפד', text: 'טיפול מבוקר בתנאים סטריליים.'},
-  {step: '05', title: 'מעקב ותחזוקה', text: 'ליווי ארוך טווח לשמירה על השיקום.'},
+  {step: '01', title: '×¤×××©×ª ××××¨××ª', text: '××§×©×× ×©×§×× ××¦×¨××× ××××©×©××ª.'},
+  {step: '02', title: '××××× ××ª×× ××', text: '×¡×¨××§× ×ª××-×¤××××ª ×××¤× ×× ××¦×××× CT ××¤× ×¦××¨×.'},
+  {step: '03', title: '×©×§××¤××ª ××××', text: '××××¤××ª, ××× ××× ×× ××¢×××××ª ××¨××¨××ª.'},
+  {step: '04', title: '×××¦××¢ ×××§×¤×', text: '×××¤×× ××××§×¨ ××ª× ××× ×¡××¨×××××.'},
+  {step: '05', title: '××¢×§× ××ª××××§×', text: '××××× ××¨×× ×××× ××©×××¨× ×¢× ××©××§××.'},
 ] as const;
 
 export function HomePage({onNavigate, onBookClick}: HomePageProps) {
@@ -214,7 +214,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       <section className="relative bg-gradient-to-b from-[#2A221D] via-[#1B1511] to-[#EFE3D4] overflow-hidden">
         {/* Accessible semantic H1 for Jerusalem SEO */}
         <h1 className="sr-only">
-          מרפאת שיניים בירושלים — השתלות שיניים, השתלות שיניים ביום אחד ושיקום הפה | AmroDent ד״ר סעדאללה עמרו
+          ××¨×¤××ª ×©×× ××× ×××¨××©××× â ××©×ª×××ª ×©×× ×××, ××©×ª×××ª ×©×× ××× ×××× ××× ××©××§×× ××¤× | AmroDent ××´×¨ ×¡×¢××××× ×¢××¨×
         </h1>
 
         {/* Full-bleed exact visual stage */}
@@ -222,26 +222,26 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           <div className="relative w-full aspect-[1672/941]">
             <img
               src="/media/brand/hero-banner-fixed.jpg?v=2"
-              alt="חיוך חדש בביטחון מלא — מרפאת השיניים AmroDent, ד״ר סעדאללה עמרו, המושבה הגרמנית ירושלים"
+              alt="×××× ×××© ××××××× ××× â ××¨×¤××ª ××©×× ××× AmroDent, ××´×¨ ×¡×¢××××× ×¢××¨×, ××××©×× ×××¨×× ××ª ××¨××©×××"
               loading="eager"
               fetchPriority="high"
               decoding="sync"
               className="w-full h-full object-cover block select-none"
             />
 
-            {/* Exact pixel-aligned interactive overlay over "צפו בסרטון על המרפאה" */}
+            {/* Exact pixel-aligned interactive overlay over "×¦×¤× ××¡×¨××× ×¢× ×××¨×¤××" */}
             <button
               type="button"
               onClick={scrollToClinicVideo}
-              aria-label="צפו בסרטון על המרפאה"
+              aria-label="×¦×¤× ××¡×¨××× ×¢× ×××¨×¤××"
               className="absolute left-[5.5%] top-[76%] w-[19.6%] h-[6.8%] rounded-full cursor-pointer transition-all duration-200 hover:bg-[#FFFFFF]/10 hover:ring-1 hover:ring-[#F6D9BE]/65 focus-visible:ring-2 focus-visible:ring-[#F6D9BE]"
             />
 
-            {/* Exact pixel-aligned interactive overlay over "קביעת תור אונליין" */}
+            {/* Exact pixel-aligned interactive overlay over "×§×××¢×ª ×ª××¨ ××× ××××" */}
             <button
               type="button"
               onClick={onBookClick}
-              aria-label="קביעת תור אונליין לייעוץ במרפאת AmroDent"
+              aria-label="×§×××¢×ª ×ª××¨ ××× ×××× ××××¢××¥ ×××¨×¤××ª AmroDent"
               className="absolute left-[26.3%] top-[76%] w-[18.6%] h-[6.8%] rounded-full cursor-pointer transition-all duration-200 hover:bg-[#FFFFFF]/12 hover:ring-1 hover:ring-[#F6D9BE]/80 focus-visible:ring-2 focus-visible:ring-[#F6D9BE]"
             />
           </div>
@@ -256,7 +256,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               className="btn-copper-glow w-full px-6 py-3.5 rounded-full inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#FFFFFF] cursor-pointer"
             >
               <Calendar className="w-4 h-4" aria-hidden="true" />
-              <span>קביעת תור אונליין לייעוץ</span>
+              <span>×§×××¢×ª ×ª××¨ ××× ×××× ××××¢××¥</span>
             </button>
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -265,7 +265,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 className="glass-dark px-4 py-3 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#F5F0E8] cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 text-[#E5B08B]" aria-hidden="true" />
-                <span>סרטון המרפאה</span>
+                <span>×¡×¨××× ×××¨×¤××</span>
               </button>
               {SITE_CONFIG.whatsappHref && (
                 <a
@@ -276,15 +276,36 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   className="glass-dark px-4 py-3 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#F5F0E8]"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-[#E5B08B]" aria-hidden="true" />
-                  <span>וואטסאפ מהיר</span>
+                  <span>×××××¡××¤ ××××¨</span>
                 </a>
               )}
             </div>
           </div>
         </div>
 
+      </section>
+
+      {/* Clinic promo â immediately after hero */}
+      <section id="clinic-video-section" className="relative scroll-mt-24 bg-gradient-to-b from-[#211914] via-[#302219] to-[#211914] px-4 sm:px-6 py-8 md:py-14">
+        <div className="max-w-5xl mx-auto space-y-5">
+          <div className="text-center space-y-2">
+            <p className="text-[11px] tracking-[0.25em] text-[#D9AD87]">AMRODENT Â· JERUSALEM</p>
+            <h2 className="font-display text-2xl md:text-4xl font-medium text-[#F7F4EE]">××××¨× ××ª ××¨×¤××ª AmroDent</h2>
+            <p className="text-xs md:text-sm text-[#E8DFD0]/80">×¨×¤×××ª ×©×× ××× ××ª×§×××ª ××××××¨× ×××©××ª</p>
+          </div>
+          <div className="rounded-[24px] p-2 sm:p-3 bg-gradient-to-br from-[#E5B08B]/40 via-[#FFFFFF]/5 to-[#B87345]/30 border border-[#E5B08B]/40 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+            <ClinicVideoPlayer video={CLINIC_VIDEOS.clinicPromo} theme="dark" compactCaption autoPlayOnView />
+          </div>
+          <button type="button" onClick={onBookClick} className="btn-copper-glow w-full sm:w-auto mx-auto flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm font-semibold text-white cursor-pointer">
+            <Calendar className="w-4 h-4" aria-hidden="true" />
+            ××ª×××× ×¤×××©×ª ×××¢××¥
+          </button>
+        </div>
+      </section>
+
+      <section className="bg-gradient-to-b from-[#211914] to-[#EFE3D4]">
         {/* FLOATING FROSTED GLASS 4-METRIC TRUST BAR (100% Verified Facts) */}
-        <div className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-6 md:-mt-9 md:pt-0 md:pb-8">
+        <div className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-6 md:pt-5 md:pb-8">
           <div className="glass-trust-bar rounded-2xl md:rounded-full px-4 py-5 sm:px-8 sm:py-5 grid grid-cols-2 md:grid-cols-4 gap-y-5 md:gap-y-0 md:divide-x md:divide-x-reverse md:divide-[#F5F0E8]/18 text-center">
             {TRUST_METRICS.map((metric) => (
               <div key={metric.label} className="px-2 sm:px-4 space-y-1">
@@ -300,8 +321,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         </div>
       </section>
 
-      {/* 2. MEET THE DOCTOR — SWISS MEDICAL EDITORIAL GLASS ("מאחורי כל חיוך, יש אדם.") */}
-      <section className="relative bg-gradient-to-b from-[#EFE3D4] via-[#F5EDE2] to-[#EFE5D8] py-16 md:py-26 overflow-hidden">
+      {/* 2. MEET THE DOCTOR â SWISS MEDICAL EDITORIAL GLASS ("×××××¨× ×× ××××, ××© ×××.") */}
+      <section className="relative bg-gradient-to-b from-[#EFE3D4] via-[#F5EDE2] to-[#EFE5D8] py-8 md:py-20 overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 right-0 w-[440px] h-[440px] rounded-full bg-[#C87A4A]/12 blur-[130px]"
@@ -314,12 +335,12 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Frosted Glass Double-Arch Portrait over Clean Sunlit German Colony / Emek Refaim Backdrop */}
             <div className="lg:col-span-5 flex justify-center lg:justify-start">
-              <div className="glass-portrait-frame w-full max-w-[420px] arch-frame p-2.5 sm:p-3">
+              <div className="glass-portrait-frame w-full max-w-[290px] sm:max-w-[360px] lg:max-w-[420px] arch-frame p-2.5 sm:p-3">
                 <div className="w-full aspect-[4/5] arch-frame overflow-hidden bg-[#2A2018] relative flex items-end justify-center pt-10 ring-1 ring-[#D9BD91]/35">
-                  {/* Sunlit historic Emek Refaim / German Colony Jerusalem stone facade — natural depth, zero harsh scratches */}
+                  {/* Sunlit historic Emek Refaim / German Colony Jerusalem stone facade â natural depth, zero harsh scratches */}
                   <img
                     src={BRAND_VISUALS.germanColonyBackdrop}
-                    alt="אווירת המושבה הגרמנית ועמק רפאים בירושלים"
+                    alt="×××××¨×ª ××××©×× ×××¨×× ××ª ××¢××§ ×¨×¤××× ×××¨××©×××"
                     loading="lazy"
                     className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[center_42%] blur-[0.8px] scale-[1.03] brightness-[0.94] contrast-[1.04] saturate-[0.9]"
                   />
@@ -353,7 +374,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   <div className="absolute bottom-4 inset-x-4 z-30 flex items-center justify-center">
                     <span className="glass-dark-subtle rounded-full px-4 py-1.5 text-[10px] sm:text-[11px] tracking-wide text-[#F6E4CE] inline-flex items-center gap-1.5 border border-[#E5B08B]/28">
                       <MapPin className="w-3 h-3 text-[#E5B08B] shrink-0" aria-hidden="true" />
-                      <span>עמק רפאים · המושבה הגרמנית, ירושלים</span>
+                      <span>×¢××§ ×¨×¤××× Â· ××××©×× ×××¨×× ××ª, ××¨××©×××</span>
                     </span>
                   </div>
                 </div>
@@ -364,14 +385,14 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               <div className="space-y-3 text-center lg:text-right">
                 <p className="inline-flex items-center gap-2 text-xs tracking-[0.14em] text-[#7F3E22] font-semibold">
                   <span className="w-5 h-px bg-[#B47848]/70 hidden sm:inline-block" aria-hidden="true" />
-                  <span>הכירו את הרופא</span>
+                  <span>××××¨× ××ª ××¨××¤×</span>
                   <span className="w-5 h-px bg-[#B47848]/70 sm:hidden" aria-hidden="true" />
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-medium text-[#161412] leading-[1.16]">
-                  מאחורי כל חיוך, <span className="text-[#A6532F]">יש אדם.</span>
+                  ×××××¨× ×× ××××, <span className="text-[#A6532F]">××© ×××.</span>
                 </h2>
                 <p className="text-sm md:text-base text-[#5A4F46] leading-[1.85] max-w-xl mx-auto lg:mx-0">
-                  {SITE_CONFIG.doctorNameHe} — רופא שיניים ומייסד מרפאת AmroDent במושבה הגרמנית בירושלים, עם ניסיון קליני של כ-12 שנה בהשתלות שיניים, שיקום הפה ואסתטיקה דנטלית.
+                  {SITE_CONFIG.doctorNameHe} â ×¨××¤× ×©×× ××× ×××××¡× ××¨×¤××ª AmroDent ××××©×× ×××¨×× ××ª ×××¨××©×××, ×¢× × ××¡××× ×§××× × ×©× ×-12 ×©× × ×××©×ª×××ª ×©×× ×××, ×©××§×× ××¤× ×××¡×ª×××§× ×× ××××ª.
                 </p>
               </div>
 
@@ -382,7 +403,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     12
                   </span>
                   <span className="text-xs font-medium text-[#242321] mt-1.5 whitespace-nowrap">
-                    שנות ניסיון קליני
+                    ×©× ××ª × ××¡××× ×§××× ×
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-[#544A41] leading-[1.75] pt-3 sm:pt-0 border-t sm:border-t-0 border-[#D9BD91]/40">
@@ -401,13 +422,13 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     aria-hidden="true"
                     className="font-display text-4xl leading-none text-[#B47848]/70 block select-none h-6"
                   >
-                    ״
+                    ×´
                   </span>
                   <blockquote className="font-display text-xl sm:text-[1.6rem] md:text-[1.72rem] font-normal leading-[1.62] text-[#1D1916]">
-                    אני מאמין שטיפול איכותי מתחיל בהקשבה, ביחס אישי ובאמון. חשוב לי שתרגישו שאתם בידיים טובות.
+                    ×× × ××××× ×©×××¤×× ×××××ª× ××ª××× ×××§×©××, ××××¡ ×××©× ××××××. ××©×× ×× ×©×ª×¨×××©× ×©××ª× ×××××× ×××××ª.
                   </blockquote>
                   <p className="font-handwritten text-base sm:text-lg text-[#8F532C] pt-1">
-                    האמון שלכם הוא האחריות שלנו.
+                    ××××× ×©××× ××× ××××¨×××ª ×©×× ×.
                   </p>
                 </div>
 
@@ -415,7 +436,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   <div className="flex flex-col items-center sm:items-start gap-1">
                     <img
                       src={BRAND_VISUALS.signature}
-                      alt="חתימת ד״ר סעדאללה עמרו"
+                      alt="××ª×××ª ××´×¨ ×¡×¢××××× ×¢××¨×"
                       className="h-12 sm:h-14 w-auto object-contain opacity-90 mix-blend-multiply"
                     />
                     <div className="text-center sm:text-right leading-tight">
@@ -433,7 +454,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     onClick={(e) => go(e, '/about-dr-amro')}
                     className="btn-copper-glow px-6 py-3 rounded-full text-[#FFFFFF] text-xs font-medium inline-flex items-center justify-center gap-2 transition-all w-full sm:w-auto"
                   >
-                    <span>קראו עוד על ד״ר עמרו</span>
+                    <span>×§×¨×× ×¢×× ×¢× ××´×¨ ×¢××¨×</span>
                     <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </div>
@@ -453,12 +474,12 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 />
               </div>
               <div className="space-y-2 p-2 sm:p-0 text-center sm:text-right">
-                <p className="text-[11px] text-[#7F3E22] font-medium">אבחון ותכנון ממוחשב</p>
+                <p className="text-[11px] text-[#7F3E22] font-medium">××××× ××ª×× ×× ×××××©×</p>
                 <h3 className="font-display text-2xl font-normal text-[#161412]">
                   {CLINIC_POSTERS.planning.titleHe}
                 </h3>
                 <p className="text-xs leading-relaxed text-[#5A4F46]">
-                  סריקה תוך-פומית וסימולציית עמדת השתל על בסיס צילום CT (בהפניה למכון הדמיה חיצוני) עוד לפני תחילת הטיפול.
+                  ×¡×¨××§× ×ª××-×¤××××ª ××¡×××××¦×××ª ×¢×××ª ××©×ª× ×¢× ××¡××¡ ×¦×××× CT (×××¤× ×× ××××× ××××× ×××¦×× ×) ×¢×× ××¤× × ×ª××××ª ××××¤××.
                 </p>
               </div>
             </div>
@@ -473,12 +494,12 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 />
               </div>
               <div className="space-y-2 p-2 sm:p-0 text-center sm:text-right">
-                <p className="text-[11px] text-[#7F3E22] font-medium">כירורגיה ושיקום מורכב</p>
+                <p className="text-[11px] text-[#7F3E22] font-medium">×××¨××¨××× ××©××§×× ×××¨××</p>
                 <h3 className="font-display text-2xl font-normal text-[#161412]">
                   {CLINIC_POSTERS.complex.titleHe}
                 </h3>
                 <p className="text-xs leading-relaxed text-[#5A4F46]">
-                  פתרונות מותאמים גם במקרים של חוסר עצם, הרמת סינוס ושיקום לסת מלאה.
+                  ×¤×ª×¨×× ××ª ×××ª×××× ×× ×××§×¨×× ×©× ×××¡×¨ ×¢×¦×, ××¨××ª ×¡×× ××¡ ××©××§×× ××¡×ª ××××.
                 </p>
               </div>
             </div>
@@ -486,7 +507,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         </div>
       </section>
 
-      {/* 3. DEDICATED INSURANCE PARTNERS SECTION — MENORA, HAREL, PHOENIX & AUTHORIZED IMPLANTS */}
+      {/* 3. DEDICATED INSURANCE PARTNERS SECTION â MENORA, HAREL, PHOENIX & AUTHORIZED IMPLANTS */}
       <section
         id="insurance-section"
         className="relative scroll-mt-20 surface-obsidian-luxury text-[#F5F0E8] py-16 md:py-24 overflow-hidden border-t border-[#E5B08B]/20"
@@ -501,30 +522,30 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               <div className="flex flex-wrap items-center gap-3">
                 <p className="inline-flex items-center gap-2 text-xs text-[#E5B08B] tracking-wide font-medium">
                   <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                  <span>הסדרי ביטוח שיניים בירושלים</span>
+                  <span>××¡××¨× ××××× ×©×× ××× ×××¨××©×××</span>
                 </p>
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#C8764B]/26 border border-[#E5B08B]/55 text-[11px] font-semibold text-[#FBE9D4]">
-                  מורשה שתלים · ירושלים
+                  ×××¨×©× ×©×ª××× Â· ××¨××©×××
                 </span>
               </div>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#FFFFFF] leading-tight">
-                עובדים עם מנורה מבטחים, הראל והפניקס
+                ×¢××××× ×¢× ×× ××¨× ××××××, ××¨×× ×××¤× ××§×¡
               </h2>
               <p className="text-sm md:text-base text-[#F0E9DF]/85 leading-relaxed">
-                {SITE_CONFIG.doctorNameHe} — <strong className="text-[#FFFFFF] font-semibold">מורשה שתלים בירושלים</strong> ({SITE_CONFIG.insuranceAuthorizedHe}). אנו מלווים מבוטחי מנורה מבטחים, הראל והפניקס בבדיקת הזכאות ובהסדרת המסמכים מראש בצורה פשוטה ושקופה.
+                {SITE_CONFIG.doctorNameHe} â <strong className="text-[#FFFFFF] font-semibold">×××¨×©× ×©×ª××× ×××¨××©×××</strong> ({SITE_CONFIG.insuranceAuthorizedHe}). ×× × ×××××× ×××××× ×× ××¨× ××××××, ××¨×× ×××¤× ××§×¡ ×××××§×ª ××××××ª ××××¡××¨×ª ×××¡×××× ××¨××© ××¦××¨× ×¤×©××× ××©×§××¤×.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
               {SITE_CONFIG.whatsappHref && (
                 <a
-                  href={`${SITE_CONFIG.whatsappHref}?text=${encodeURIComponent('שלום מרפאת AmroDent, אשמח לבדוק זכאות לטיפול בהסדר ביטוח (מנורה מבטחים / הראל / הפניקס).')}`}
+                  href={`${SITE_CONFIG.whatsappHref}?text=${encodeURIComponent('×©××× ××¨×¤××ª AmroDent, ××©×× ×××××§ ×××××ª ××××¤×× ×××¡××¨ ××××× (×× ××¨× ×××××× / ××¨×× / ××¤× ××§×¡).')}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackNonPiiEvent('whatsapp_click', {pagePath: '/', placement: 'insurance_section'})}
                   className="btn-copper-glow px-7 py-3.5 rounded-full inline-flex items-center justify-center gap-2 text-xs font-semibold text-[#FFFFFF] whitespace-nowrap shrink-0"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>בדיקת זכאות ביטוחית בוואטסאפ</span>
+                  <span>××××§×ª ×××××ª ×××××××ª ××××××¡××¤</span>
                 </a>
               )}
               <a
@@ -532,7 +553,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 onClick={(e) => go(e, '/insurance-jerusalem')}
                 className="px-6 py-3.5 rounded-full border border-[#E5B08B]/45 text-xs font-medium text-[#F5F0E8] hover:bg-[#FFFFFF]/10 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
               >
-                <span>למידע המלא על הסדרי הביטוח</span>
+                <span>×××××¢ ×××× ×¢× ××¡××¨× ××××××</span>
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
@@ -548,7 +569,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[11px] tabular-nums text-[#E5B08B] inline-flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#D48D60]" aria-hidden="true" />
-                      <span>0{idx + 1} · מורשה שתלים</span>
+                      <span>0{idx + 1} Â· ×××¨×©× ×©×ª×××</span>
                     </span>
                     <span dir="ltr" className="text-[10px] tracking-[0.12em] uppercase text-[#F0E9DF]/55">
                       {partner.nameEn}
@@ -563,7 +584,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     />
                   </div>
                   <h3 className="font-display text-2xl font-normal text-[#FFFFFF] pt-1">
-                    {partner.nameHe} — ירושלים
+                    {partner.nameHe} â ××¨××©×××
                   </h3>
                 </div>
                 <p className="text-xs sm:text-sm text-[#F0E9DF]/80 leading-relaxed pt-3.5 border-t border-[#F5F0E8]/12">
@@ -574,7 +595,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           </div>
 
           <p className="text-[11px] text-[#F0E9DF]/65 leading-relaxed">
-            * הכיסוי הביטוחי, ההשתתפות העצמית ותנאי ההסדר כפופים לפוליסה האישית של כל מטופל ולאישור חברת הביטוח הרלוונטית (מנורה מבטחים, הראל, הפניקס). הלוגואים מוצגים לצורך זיהוי חברות הביטוח בלבד והזכויות בהם שמורות לבעליהם.
+            * ××××¡×× ×××××××, ×××©×ª×ª×¤××ª ××¢×¦×××ª ××ª× ×× ×××¡××¨ ××¤××¤×× ××¤××××¡× ××××©××ª ×©× ×× ××××¤× ×××××©××¨ ×××¨×ª ×××××× ××¨×××× ×××ª (×× ××¨× ××××××, ××¨××, ××¤× ××§×¡). ×××××××× ×××¦××× ××¦××¨× ××××× ×××¨××ª ×××××× ×××× ××××××××ª ××× ×©×××¨××ª ×××¢××××.
           </p>
         </div>
       </section>
@@ -588,12 +609,12 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="space-y-2.5 max-w-2xl">
-              <p className="text-xs text-[#E5B08B] tracking-wide font-medium">תוצאות אמיתיות מהמרפאה</p>
+              <p className="text-xs text-[#E5B08B] tracking-wide font-medium">×ª××¦×××ª ××××ª×××ª ××××¨×¤××</p>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#FFFFFF]">
-                לפני ואחרי — חיוכים שמדברים בעד עצמם
+                ××¤× × ××××¨× â ×××××× ×©××××¨×× ××¢× ×¢×¦××
               </h2>
               <p className="text-sm text-[#F0E9DF]/76">
-                לחצו על כל מקרה לצפייה מלאה ומוגדלת בתוצאות הטיפול.
+                ×××¦× ×¢× ×× ××§×¨× ××¦×¤××× ×××× ×××××××ª ××ª××¦×××ª ××××¤××.
               </p>
             </div>
             <button
@@ -601,7 +622,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               onClick={onBookClick}
               className="btn-copper-glow px-7 py-3 rounded-full text-xs font-semibold text-[#FFFFFF] self-start md:self-auto cursor-pointer whitespace-nowrap shrink-0"
             >
-              לפגישת ייעוץ אישית
+              ××¤×××©×ª ×××¢××¥ ×××©××ª
             </button>
           </div>
 
@@ -609,9 +630,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         </div>
       </section>
 
-      {/* 4. REAL CLINIC VIDEOS STAGE (PROMO + SPEAKING + OFIR BITON + IMPLANTS) */}
+      {/* 4. REAL CLINIC VIDEOS STAGE (SPEAKING + OFIR BITON + IMPLANTS) */}
       <section
-        id="clinic-video-section"
+        id="patient-videos-section"
         className="relative bg-gradient-to-b from-[#17120F] via-[#1C1511] to-[#130F0C] text-[#F5F0E8] py-16 md:py-28 border-t border-[#E5B08B]/14 overflow-hidden"
       >
         <div className="max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-14">
@@ -619,14 +640,14 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             <div className="space-y-2.5">
               <p className="inline-flex items-center gap-2 text-xs text-[#E5B08B] tracking-wide font-medium">
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>סרטוני הסבר והיכרות מהמרפאה</span>
+                <span>×¡×¨××× × ××¡××¨ ×××××¨××ª ××××¨×¤××</span>
               </p>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#FFFFFF]">
-                להכיר את המרפאה, הרופא והמטופלים
+                ×××××¨ ××ª ×××¨×¤××, ××¨××¤× ××××××¤×××
               </h2>
             </div>
             <div className="space-y-2">
-              <p className="text-[11px] text-[#E5B08B]/85 font-medium">עקבו אחרינו ברשתות</p>
+              <p className="text-[11px] text-[#E5B08B]/85 font-medium">×¢×§×× ×××¨×× × ××¨×©×ª××ª</p>
               <SocialLinksBar
                 currentSlug="/"
                 placement="videos_section"
@@ -636,20 +657,15 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             </div>
           </div>
 
-          {/* 16:9 Clinic Promo Film */}
-          <div className="glass-dark rounded-3xl p-3 sm:p-5 md:p-6">
-            <ClinicVideoPlayer video={CLINIC_VIDEOS.clinicPromo} theme="dark" />
-          </div>
-
           {/* Speaking Video Switcher + 2 Symmetrical Proof Portrait Videos */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
             <div className="glass-dark rounded-3xl p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-[#E5B08B] font-medium">ד״ר עמרו מדבר</p>
+                <p className="text-xs text-[#E5B08B] font-medium">××´×¨ ×¢××¨× ××××¨</p>
                 <div
                   className="inline-flex items-center gap-1 p-0.5 rounded-full bg-[#FFFFFF]/10"
                   role="tablist"
-                  aria-label="סרטוני ד״ר עמרו"
+                  aria-label="×¡×¨××× × ××´×¨ ×¢××¨×"
                 >
                   <button
                     type="button"
@@ -662,7 +678,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                         : 'text-[#F5F0E8]/80 hover:text-[#FFFFFF]'
                     }`}
                   >
-                    ריאיון
+                    ×¨×××××
                   </button>
                   <button
                     type="button"
@@ -675,7 +691,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                         : 'text-[#F5F0E8]/80 hover:text-[#FFFFFF]'
                     }`}
                   >
-                    הסבר
+                    ××¡××¨
                   </button>
                 </div>
               </div>
@@ -693,14 +709,14 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
 
             <div className="glass-dark rounded-3xl p-5 space-y-4">
               <p className="text-xs text-[#E5B08B] text-center font-medium">
-                עדות מצולמת · אופיר ביטון
+                ×¢×××ª ××¦××××ª Â· ×××¤××¨ ×××××
               </p>
               <ClinicVideoPlayer video={CLINIC_VIDEOS.testimonialOfir} theme="dark" compactCaption />
             </div>
 
             <div className="glass-dark rounded-3xl p-5 space-y-4">
               <p className="text-xs text-[#E5B08B] text-center font-medium">
-                סרטון קליני · השתלות שיניים
+                ×¡×¨××× ×§××× × Â· ××©×ª×××ª ×©×× ×××
               </p>
               <ClinicVideoPlayer video={CLINIC_VIDEOS.dentalImplants} theme="dark" compactCaption />
             </div>
@@ -708,17 +724,17 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         </div>
       </section>
 
-      {/* 5. TREATMENTS SHOWCASE — 9 MATCHED VISUAL GLASS CARDS (MOBILE & DESKTOP) */}
+      {/* 5. TREATMENTS SHOWCASE â 9 MATCHED VISUAL GLASS CARDS (MOBILE & DESKTOP) */}
       <section className="surface-alabaster-glow py-16 md:py-28 relative overflow-hidden">
         <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-12 md:space-y-14">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="space-y-2.5 max-w-2xl">
-              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">הטיפולים שלנו</p>
+              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">××××¤×××× ×©×× ×</p>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#161412]">
-                התמקדות קלינית מדויקת
+                ××ª××§×××ª ×§××× ××ª ×××××§×ª
               </h2>
               <p className="text-sm text-[#5A4F46] leading-relaxed">
-                כל טיפול מותאם אישית לאחר בדיקה יסודית ואבחון תלת-ממדי במרפאה.
+                ×× ×××¤×× ×××ª×× ×××©××ª ××××¨ ××××§× ××¡××××ª ×××××× ×ª××ª-×××× ×××¨×¤××.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#5A4F46]">
@@ -779,7 +795,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     <p className="text-xs leading-[1.7] text-[#5A4F46]">{card.subtitle}</p>
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-[#DBC6B7]/60 text-xs font-medium text-[#7F3E22]">
-                    <span>לפרטי הטיפול</span>
+                    <span>××¤×¨×× ××××¤××</span>
                     <ArrowLeft
                       className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-x-1"
                       aria-hidden="true"
@@ -791,7 +807,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           </div>
 
           <p className="text-[11px] text-[#5A4F46]/80 text-center sm:text-right">
-            * הדמיות הטיפולים מוצגות להמחשה בלבד ואינן מחליפות ייעוץ ואבחון רפואי אישי במרפאה.
+            * ××××××ª ××××¤×××× ×××¦×××ª ×××××©× ×××× ×××× × ×××××¤××ª ×××¢××¥ ×××××× ×¨×¤××× ×××©× ×××¨×¤××.
           </p>
 
           {/* Compact Digital Dentistry Workflow Strip */}
@@ -808,7 +824,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 </div>
                 <div className="space-y-1 min-w-0">
                   <span className="text-[11px] tabular-nums text-[#A6532F] font-medium">
-                    שלב {item.step}
+                    ×©×× {item.step}
                   </span>
                   <h3 className="font-display text-lg font-normal text-[#161412] leading-tight">
                     {item.title}
@@ -826,9 +842,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2">
-              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">מאמרים מקצועיים</p>
+              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">××××¨×× ××§×¦××¢×××</p>
               <h2 className="font-display text-3xl md:text-4xl font-normal text-[#161412]">
-                ידע, הסברים וטיפים חשובים לחיוך שלכם
+                ×××¢, ××¡××¨×× ××××¤×× ××©×××× ××××× ×©×××
               </h2>
             </div>
             <a
@@ -836,7 +852,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               onClick={(e) => go(e, '/articles')}
               className="inline-flex items-center gap-2 text-xs font-medium text-[#7F3E22] border-b border-[#A6532F] pb-1 self-start sm:self-auto"
             >
-              <span>לכל המאמרים</span>
+              <span>××× ×××××¨××</span>
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
@@ -873,7 +889,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     </h3>
                   </div>
                   <span className="text-xs font-medium text-[#7F3E22] inline-flex items-center gap-1.5">
-                    <span>קראו את המאמר</span>
+                    <span>×§×¨×× ××ª ×××××¨</span>
                     <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
                   </span>
                 </div>
@@ -895,15 +911,15 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-12 md:space-y-16">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-3 max-w-xl">
-              <p className="text-xs text-[#E5B08B] tracking-wide">הצעד הראשון</p>
-              <h2 className="font-display text-3xl md:text-5xl font-normal">הדרך לחיוך שלכם</h2>
+              <p className="text-xs text-[#E5B08B] tracking-wide">××¦×¢× ××¨××©××</p>
+              <h2 className="font-display text-3xl md:text-5xl font-normal">×××¨× ××××× ×©×××</h2>
             </div>
             <button
               type="button"
               onClick={onBookClick}
               className="btn-copper-glow px-8 py-3.5 rounded-full text-xs font-semibold text-[#FFFFFF] self-start md:self-auto cursor-pointer whitespace-nowrap shrink-0"
             >
-              לתיאום פגישת היכרות
+              ××ª×××× ×¤×××©×ª ××××¨××ª
             </button>
           </div>
 
@@ -931,9 +947,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="space-y-2.5">
-              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">המרפאה בעמק רפאים 43</p>
+              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">×××¨×¤×× ××¢××§ ×¨×¤××× 43</p>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#161412]">
-                חללי קבלה, ייעוץ וטיפול
+                ×××× ×§×××, ×××¢××¥ ××××¤××
               </h2>
             </div>
             <a
@@ -941,7 +957,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               onClick={(e) => go(e, '/gallery-patient-stories')}
               className="text-xs text-[#161412] border-b border-[#A6532F] pb-1 hover:text-[#7F3E22] transition-colors self-start md:self-auto"
             >
-              לגלריה המלאה ולכל הסרטונים
+              ××××¨×× ××××× ×××× ××¡×¨××× ××
             </a>
           </div>
 
@@ -960,10 +976,10 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               <div className="space-y-1 pb-2 border-b border-[#DBC6B7]/70">
                 <p className="inline-flex items-center gap-2 text-xs text-[#7F3E22] tracking-wide font-semibold">
                   <FileText className="w-4 h-4 text-[#A6532F]" aria-hidden="true" />
-                  <span>ספריית מדריכים והנחיות למטופל</span>
+                  <span>×¡×¤×¨×××ª ×××¨×××× ××× ××××ª ×××××¤×</span>
                 </p>
                 <p className="text-xs text-[#5A4F46] leading-relaxed">
-                  כל החוברות הרשמיות של מרפאת AmroDent לעיון ולהורדה ישירה (PDF).
+                  ×× ×××××¨××ª ××¨×©××××ª ×©× ××¨×¤××ª AmroDent ××¢××× ×××××¨×× ××©××¨× (PDF).
                 </p>
               </div>
               <div className="divide-y divide-[#DBC6B7]/60">
@@ -998,14 +1014,14 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           <div className="lg:col-span-7 glass-light rounded-3xl p-6 sm:p-8 md:p-10 space-y-6">
             <div className="flex items-baseline justify-between gap-4">
               <h2 className="font-display text-3xl md:text-4xl font-normal text-[#161412]">
-                שאלות נפוצות
+                ×©××××ª × ×¤××¦××ª
               </h2>
               <a
                 href="/faq"
                 onClick={(e) => go(e, '/faq')}
                 className="text-xs text-[#7F3E22] border-b border-[#A6532F]/50 pb-0.5 hover:border-[#A6532F]"
               >
-                לכל השאלות
+                ××× ××©××××ª
               </a>
             </div>
             <FaqAccordion items={homeData.faqs} />
@@ -1019,7 +1035,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           <ClinicMediaImage
             authenticSrc={PREVIEW_IMAGES.exterior}
             fallbackSrc={PREVIEW_IMAGES.exterior}
-            alt="מרפאת AmroDent במושבה הגרמנית בירושלים"
+            alt="××¨×¤××ª AmroDent ××××©×× ×××¨×× ××ª ×××¨××©×××"
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div
@@ -1028,9 +1044,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           />
 
           <div className="relative z-10 glass-dark rounded-2xl p-6 space-y-5">
-            <p className="text-xs text-[#E5B08B] tracking-wide">הגעה וניווט</p>
+            <p className="text-xs text-[#E5B08B] tracking-wide">×××¢× ×× ××××</p>
             <h2 className="font-display text-3xl md:text-4xl font-normal leading-tight">
-              המושבה הגרמנית, ירושלים
+              ××××©×× ×××¨×× ××ª, ××¨××©×××
             </h2>
             <p className="text-xs leading-relaxed text-[#F0E9DF]/85 max-w-md">
               {JERUSALEM_AREAS_NOTE}
@@ -1056,7 +1072,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 </a>
                 {SITE_CONFIG.whatsappHref && (
                   <>
-                    <span className="text-[#F0E9DF]/40">·</span>
+                    <span className="text-[#F0E9DF]/40">Â·</span>
                     <a
                       href={SITE_CONFIG.whatsappHref}
                       target="_blank"
@@ -1086,12 +1102,12 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="lg:col-span-7 bg-gradient-to-br from-[#F3ECE2] via-[#ECE1D3] to-[#E6D9C9] flex items-center px-5 sm:px-6 md:px-16 lg:px-24 py-16 md:py-24 pb-24 lg:pb-24">
           <div className="w-full max-w-xl glass-light rounded-3xl p-6 sm:p-9 md:p-10 space-y-8">
             <div className="space-y-2.5">
-              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">פגישת ייעוץ אישית</p>
+              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">×¤×××©×ª ×××¢××¥ ×××©××ª</p>
               <h3 className="font-display text-3xl md:text-5xl font-normal text-[#161412]">
-                נשמח לחזור אליכם
+                × ×©×× ×××××¨ ×××××
               </h3>
               <p className="text-sm text-[#5A4F46]">
-                השאירו פרטי קשר וצוות המרפאה יחזור אליכם בטווח השעות הנוח לכם.
+                ××©×××¨× ×¤×¨×× ×§×©×¨ ××¦×××ª ×××¨×¤×× ×××××¨ ××××× ××××× ××©×¢××ª ×× ×× ×××.
               </p>
             </div>
             <AppointmentForm sourcePageSlug="/" theme="light" onNavigate={onNavigate} />
