@@ -86,6 +86,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
         },
       ],
       hasMap: SITE_CONFIG.googleMapsUrl,
+        mainEntityOfPage: {'@id': `${SITE_URL}/#webpage`},
       sameAs: verifiedSameAs,
       amenityFeature: [
         {
@@ -144,7 +145,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
       publisher: {'@id': `${SITE_URL}/#clinic`},
     },
     {
-      '@type': page.schemaType,
+      '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
       ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: '2026-12-21'} : {}),
       '@id': `${canonical}#webpage`,
       url: canonical,
@@ -210,6 +211,8 @@ function buildStaticJsonLd(page, canonical, ogImg) {
   if (page.faqs.length > 0) {
     graph.push({
       '@type': 'FAQPage',
+          '@id': `${canonical}#faq`,
+          isPartOf: {'@id': `${canonical}#webpage`},
       mainEntity: page.faqs.map((faq) => ({
         '@type': 'Question',
         name: faq.question,
