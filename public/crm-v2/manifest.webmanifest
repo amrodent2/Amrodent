@@ -1,0 +1,20 @@
+{
+  "id": "/crm-v2/",
+  "name": "AmroDent CRM",
+  "short_name": "AmroDent",
+  "start_url": "/crm-v2/",
+  "scope": "/crm-v2/",
+  "display": "standalone",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#f6f3ee",
+  "theme_color": "#221c18",
+  "icons": [
+    {
+      "src": "/crm-v2/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
