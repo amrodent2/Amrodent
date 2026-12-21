@@ -501,6 +501,37 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-hub]");if(
  (x.messageLog??={})[key]={state:a==="ruleSent"?"sent":"skipped",at:now()};log(x,(a==="ruleSent"?"تم تسجيل إرسال يدوي: ":"تم تجاوز: ")+hubRulesLabel(k));save();render();
 });
 
+
+/* Owner-only audit and operations verification. No provider credentials or patient data in external links. */
+let securityAudit=null,securityAuditError=false,securityAuditBusy=false;
+const securityVoiceSupported=()=>{try{return "speechSynthesis" in window&&"SpeechSynthesisUtterance" in window}catch{return false}};
+const secLink=(url,label)=>'<a class="outline" href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+'</a>';
+function securityScreen(){
+ const audit=securityAudit, rows=audit?.entries||[];
+ return '<section class="workHero"><div><h2>'+tr("مركز الأمان والتشغيل","מרכז אבטחה ותפעול")+'</h2><p>'+tr("الدخول للمالك فقط. لا يتم منح أي صلاحيات جديدة تلقائيًا.","גישה לבעלים בלבד. לא מוענקות הרשאות נוספות אוטומטית.")+'</p></div></section>'+
+ '<section class="card"><h2>'+tr("تكاملات النظام","חיבורי מערכת")+'</h2><div class="hubStats">'+[
+ [tr("Google Sheets","Google Sheets"),hubAllowed()?tr("متصل","מחובר"):tr("غير جاهز","לא מוכן")],
+ [tr("Meta API داخل CRM","Meta API בתוך CRM"),tr("غير مفعّل","לא מופעל")],
+ [tr("Google Ads API","Google Ads API"),tr("غير مفعّل","לא מופעל")],
+ [tr("WhatsApp API","WhatsApp API"),tr("غير مربوط","לא מחובר")],
+ [tr("إشعارات الجهاز (أثناء فتح التطبيق)","התראות מכשיר (בעת פתיחת האפליקציה)"),deviceEnabled()?tr("مفعّلة","מופעל"):tr("غير مفعّلة","לא מופעל")],
+ [tr("Push عند إغلاق التطبيق","Push כאשר האפליקציה סגורה"),tr("غير مفعّل","לא מופעל")]
+ ].map(([k,v])=>'<div><small>'+k+'</small><strong style="font-size:16px">'+v+'</strong></div>').join("")+'</div><div class="hubQuick">'+secLink("https://business.facebook.com/latest/inbox",tr("صندوق Meta","תיבת Meta"))+secLink("https://adsmanager.facebook.com/",tr("مدير إعلانات Meta","מנהל פרסומות Meta"))+secLink("https://ads.google.com/",tr("Google Ads","Google Ads"))+'<button class="outline" data-go="alerts">'+tr("إعدادات الإشعارات","הגדרות התראות")+'</button></div></section>'+
+ '<section class="card"><div class="sectionHead"><h2>'+tr("النسخ الاحتياطي الخاص","גיבוי פרטי")+'</h2>'+secLink("https://drive.google.com/drive/folders/1B4LSdgBOAf8kWUxdG0FKYS1s9VHOkOkJ",tr("فتح النسخ الاحتياطية","פתיחת גיבויים"))+'</div><p class="hint">'+tr("نسخ دورية للشيت الرسمي وتخزين المتابعات؛ الوصول من Google Drive بصلاحية المالك. تحقق من تواريخ النسخ في المجلد.","גיבוי תקופתי לגיליון הראשי ולמעקבים. גישה דרך Drive לבעלים בלבד; בדקו את תאריכי העותקים בתיקייה.")+'</p></section>'+
+ '<section class="card"><div class="sectionHead"><h2>'+tr("سجل حفظ النسخ","יומן גרסאות שמורות")+'</h2><button class="outline" data-security-audit '+(securityAuditBusy?'disabled':'')+'>'+tr("قراءة السجل","טעינת יומן")+'</button></div><p class="hint">'+tr("سجل مراجعات الحالة المقبولة في Google Sheets، لا يتضمن أسماء أو أرقامًا ولا يدعي تسجيل كل عملية منفردة.","גרסאות מצב מאושרות ב-Google Sheets, ללא שמות או טלפונים; לא יומן של כל פעולה בודדת.")+'</p>'+
+ (securityAuditError?'<p class="empty">'+tr("تعذر قراءة السجل. تحقق من الجلسة.","לא ניתן לקרוא את היומן.")+'</p>':!audit?'<p class="empty">'+tr("اضغط قراءة السجل.","לחצו לטעינת היומן.")+'</p>':'<p>'+tr("النسخ المقبولة: ","גרסאות מאושרות: ")+audit.total+' · '+tr("صفوف غير معتمدة: ","שורות לא מאושרות: ")+audit.ignored+'</p>'+rows.map(r=>'<article class="hubQueueRow"><div><strong>'+esc(r.at?new Intl.DateTimeFormat(db.he?"he-IL":"ar",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Jerusalem"}).format(new Date(r.at)):tr("وقت غير متاح","זמן לא זמין"))+'</strong><small>'+esc(r.revision.slice(0,13))+'</small></div></article>').join(""))+'</section>'+
+ '<section class="card"><h2>'+tr("الصلاحيات","הרשאות")+'</h2><p>'+tr("المالك: دخول كامل. حسابات الموظفين غير مفعّلة. لا تُمنح صلاحيات قبل تحديد الحسابات والمستويات.","בעלים: גישה מלאה. חשבונות עובדים אינם מופעלים; נדרשת הגדרת חשבונות והרשאות.")+'</p></section>';
+}
+icons.security='<path d="M12 2 3 6v6c0 5 4 9 9 10 5-1 9-5 9-10V6zM8 12l3 3 5-6"/>';
+NAV.push(["security","الأمان"]);menuLabels.security=["الأمان","אבטחה"];
+const securityRender=render;render=function(){securityRender();if(page()==="security"){$("#heading").textContent=tr(...menuLabels.security);$("#crumb").textContent=tr(...menuLabels.security);$("#app").innerHTML=hubAllowed()?securityScreen():""}};
+const securityPreviousAssistant=hubAssistantPage;hubAssistantPage=function(){return '<div class="hubQuick"><button class="outline" data-voice-summary>'+tr("استمع للتقرير اليومي","האזנה לדוח היומי")+'</button><button class="outline" data-voice-stop>'+tr("إيقاف القراءة","עצירת קריאה")+'</button><button class="outline" data-go="security">'+tr("الأمان والتكاملات","אבטחה וחיבורים")+'</button></div>'+securityPreviousAssistant()};
+document.addEventListener("click",async e=>{
+ if(e.target.closest("[data-voice-stop]")){if(securityVoiceSupported())window.speechSynthesis.cancel();return}
+ if(e.target.closest("[data-voice-summary]")){if(!hubAllowed())return;if(!securityVoiceSupported()){toast(tr("القراءة الصوتية غير مدعومة على هذا الجهاز","הקראה אינה נתמכת"));return}const voice=new SpeechSynthesisUtterance(dailyText(dailyData()));voice.lang=db.he?"he-IL":"ar";window.speechSynthesis.cancel();window.speechSynthesis.speak(voice);return}
+ if(!e.target.closest("[data-security-audit]")||!hubAllowed()||securityAuditBusy)return;securityAuditBusy=true;securityAuditError=false;render();try{securityAudit=await api("full-audit")}catch{securityAudit=null;securityAuditError=true}finally{securityAuditBusy=false;if(page()==="security")render()}
+});
+
 $("#newLead").disabled=true;init();
 function automatic(){if(document.body.classList.contains("locked")||document.visibilityState!=="visible"||cloudBusy||pullBusy||conflict)return;if(pending){pushCloud();return}if(!$("#dialog").open&&!document.activeElement?.matches("input,textarea,select"))loadCloud()}
 setInterval(automatic,60000);document.addEventListener("visibilitychange",automatic);
