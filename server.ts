@@ -108,10 +108,10 @@ function persistAppointmentLocally(entry: StoredAppointment): void {
 }
 
 // Staff access redirects to the independently authenticated CRM; no patient data is served here.
-app.get('/staff', (_req, res) => {
+app.get(['/staff', '/crm'], (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.redirect(302, 'https://amrodent-crm-leads.spiffymile1024.chatgpt.site/');
+  res.redirect(302, 'https://script.google.com/macros/s/AKfycbwV_kF2F8VLYzCM8IKkjWUPP8kXazU4RnG1PAGv8aYY2OhXy9J1MuZlRmYc98idAvy7/exec');
 });
 
 app.get('/api/health', (_req, res) => {
@@ -262,7 +262,7 @@ ${urls}
 app.get('/robots.txt', (_req, res) => {
   res.type('text/plain').send(`User-agent: *
 Allow: /
-Disallow: /api/\nDisallow: /staff
+Disallow: /api/\nDisallow: /staff\nDisallow: /crm
 Disallow: /export
 Sitemap: ${SITE_URL}/sitemap.xml
 `);
