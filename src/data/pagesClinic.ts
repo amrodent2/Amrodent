@@ -157,10 +157,10 @@ export const CLINIC_PAGES: SitePage[] = [
   {
     slug: '/contact',
     navLabel: 'יצירת קשר',
-    title: 'יצירת קשר והגעה | מרפאת AmroDent – עמק רפאים 43 ירושלים',
+    title: 'רופא שיניים במושבה הגרמנית בירושלים | AmroDent – עמק רפאים 43',
     metaDescription:
       'צרו קשר עם מרפאת AmroDent במושבה הגרמנית, עמק רפאים 43, ירושלים. טלפון 02-6510251. ניווט ב-Google Maps וב-Waze. חניה זמינה למטופלי המרפאה.',
-    h1: 'יצירת קשר והגעה למרפאה',
+    h1: 'מרפאת שיניים במושבה הגרמנית בירושלים – יצירת קשר והגעה',
     kicker: 'עמק רפאים 43, המושבה הגרמנית, ירושלים · חניה זמינה',
     lead: 'נשמח לתאם פגישת ייעוץ, לענות על שאלות ראשוניות וללוות אתכם בדרככם לחיוך בריא ויציב.',
     category: 'clinic',
@@ -168,6 +168,8 @@ export const CLINIC_PAGES: SitePage[] = [
     heroImageKey: 'exterior',
     overviewParagraphs: [
       'מרפאת AmroDent ממוקמת ברחוב עמק רפאים 43, בלב המושבה הגרמנית בירושלים. הגישה נוחה למטופלים מכל שכונות ירושלים והסביבה, כולל חניה זמינה למטופלי המרפאה.',
+      'המרפאה נמצאת בכניסה ב׳, קומה 2, עם מעלית וכניסה המתאימה לכיסא גלגלים. ניתן לתאם ייעוץ להשתלות שיניים, שיקום הפה, טיפולי שורש וטיפולי שיניים דחופים.',
+      'מטופלים מבקעה, קטמון, טלביה, רחביה, ארנונה, תלפיות, גילה והר חומה, וכן ממבשרת ציון וממעלה אדומים, מוזמנים להגיע למרפאה במושבה הגרמנית. מומלץ לבדוק את מסלול הנסיעה ב-Waze או Google Maps לפני ההגעה.',
       'לפנייה דחופה במקרי כאב שיניים חריף, מומלץ להתקשר ישירות למספר 02-6510251.',
     ],
     faqs: [
@@ -180,7 +182,7 @@ export const CLINIC_PAGES: SitePage[] = [
         answer: 'ניתן ללחוץ ישירות על קישורי Google Maps או Waze המופיעים בעמוד זה לניווט מדויק עד לפתח המרפאה.',
       },
     ],
-    relatedSlugs: ['/dental-implants-jerusalem', '/emergency-dentist-jerusalem', '/privacy', '/accessibility'],
+    relatedSlugs: ['/dental-implants-jerusalem', '/same-day-implants', '/full-mouth-rehabilitation-jerusalem', '/emergency-dentist-jerusalem', '/about-dr-amro', '/accessibility'],
     priority: 0.9,
   },
   {
