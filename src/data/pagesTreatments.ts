@@ -236,6 +236,7 @@ export const TREATMENT_PAGES: SitePage[] = [
     schemaType: 'MedicalWebPage',
     heroImageKey: 'digitalScanner',
     overviewParagraphs: [
+      'מידע נוסף על יתרונות, מגבלות וסיכונים של קשתיות שקופות מופיע באתר ה-FDA: https://www.fda.gov/medical-devices/dental-devices/clear-dental-aligners . יש צורך בבדיקה ובמעקב מקצועי לאורך הטיפול.',
       'קשתיות שקופות מאפשרות למבוגרים ולבני נוער לשפר את יישור השיניים תוך שמירה על מראה טבעי במהלך היום ונוחות מלאה בצחצוח ובאכילה, מאחר שניתן להסירן בעת הצורך.',
       'התאמת הטיפול מתחילה בסריקה תוך-פומית ובהערכה האם התנועה הדרושה מתאימה לקשתיות בלבד או שיש לשלב התייעצות נוספת.',
     ],
