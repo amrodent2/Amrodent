@@ -177,6 +177,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
           name: SITE_CONFIG.doctorNameHe,
           alternateName: SITE_CONFIG.doctorNameEn,
           jobTitle: SITE_CONFIG.doctorRoleHe,
+          identifier: {'@type': 'PropertyValue', propertyID: 'Israeli dental license', value: '2138775'},
           url: `${SITE_CONFIG.siteUrl}/about-dr-amro`,
           knowsAbout: ['רופא שיניים', 'רפואת שיניים', 'השתלות שיניים', 'שיקום הפה', 'כירורגיה דנטלית'],
           knowsLanguage: ['he', 'ar', 'en'],
