@@ -8,7 +8,6 @@ import {HomePage} from './components/HomePage';
 import {InnerPageView, NotFoundView} from './components/InnerPageView';
 import {MobileActionBar} from './components/MobileActionBar';
 import {FloatingWhatsApp} from './components/FloatingWhatsApp';
-import {ConsentBanner} from './components/ConsentBanner';
 import {SeoHead} from './components/SeoHead';
 import {AppointmentForm} from './components/AppointmentForm';
 import {
@@ -222,9 +221,6 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
         currentSlug={pathname}
       />
 
-      <ConsentBanner
-        onNavigate={navigate}
-      />
 
       {/* Accessible Appointment Modal */}
       {bookingModalOpen && (

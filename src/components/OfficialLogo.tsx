@@ -1,3 +1,4 @@
+import {ResponsiveImage} from './ResponsiveImage';
 import {OFFICIAL_LOGO} from '../config/mediaManifest';
 
 interface OfficialLogoProps {
@@ -25,8 +26,9 @@ export function OfficialLogo({
 
   if (variant === 'stacked') {
     return (
-      <img
+      <ResponsiveImage
         src={fullSrc}
+        sizes="224px"
         alt={OFFICIAL_LOGO.altHe}
         className={`w-52 md:w-56 max-w-full h-auto object-contain select-none ${className}`}
       />
@@ -38,8 +40,9 @@ export function OfficialLogo({
       className={`inline-flex items-center gap-2.5 md:gap-3 shrink-0 select-none ${className}`}
       aria-label={OFFICIAL_LOGO.altHe}
     >
-      <img
+      <ResponsiveImage
         src={markSrc}
+        sizes="44px"
         alt="סמל מרפאת השיניים AmroDent"
         aria-hidden="true"
         className="w-10 h-10 md:w-11 md:h-11 object-contain shrink-0"

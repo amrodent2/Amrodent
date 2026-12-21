@@ -1,44 +1,26 @@
 
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
+import {getConsentState, setConsentState, initTrackingScriptsIfConfigured} from './lib/analytics';
 import App from './App.tsx';
 import './index.css';
 
-const consentKey = 'amrodent-cookie-consent-v1';
-
-const w = window as any;
-w.dataLayer = w.dataLayer || [];
-
-function gtag(...args: any[]) {
-  w.dataLayer.push(arguments);
-}
-
-function updateConsent(accepted: boolean) {
-  gtag('consent', 'update', {
-    analytics_storage: accepted ? 'granted' : 'denied',
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-  });
-
-  if (accepted) {
-    w.dataLayer.push({
-      event: 'amrodent_analytics_consent'
-    });
-  }
-}
+const oldKey = 'amrodent-cookie-consent-v1';
+try {
+  const old = localStorage.getItem(oldKey);
+  // Resolve conflicting legacy choices conservatively and migrate only once.
+  if (old === 'rejected') setConsentState('denied');
+  else if (old === 'accepted' && getConsentState() === 'unset') setConsentState('granted');
+  if (old !== null) localStorage.removeItem(oldKey);
+} catch { /* unavailable storage: leave analytics disabled */ }
 
 function CookieConsent() {
   const [visible, setVisible] = useState(
-    !localStorage.getItem(consentKey)
+    getConsentState() === 'unset'
   );
 
   function choose(accepted: boolean) {
-    localStorage.setItem(
-      consentKey,
-      accepted ? 'accepted' : 'rejected'
-    );
-    updateConsent(accepted);
+    setConsentState(accepted ? 'granted' : 'denied');
     setVisible(false);
   }
 
@@ -139,9 +121,7 @@ function CookieConsent() {
   );
 }
 
-updateConsent(
-  localStorage.getItem(consentKey) === 'accepted'
-);
+initTrackingScriptsIfConfigured();
 
 createRoot(document.getElementById('root')!).render(
   <>

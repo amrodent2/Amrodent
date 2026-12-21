@@ -1,3 +1,4 @@
+import {ResponsiveImage} from './ResponsiveImage';
 
 import {useEffect, useRef, useState} from 'react';
 import {Lock} from 'lucide-react';
@@ -245,7 +246,7 @@ export function ClinicVideoPlayer({
             : 'aspect-video'
         }`}
       >
-        <img
+        <ResponsiveImage
           src={video.posterSrc}
           alt={video.titleHe}
           loading="lazy"

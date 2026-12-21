@@ -126,10 +126,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
         alternateName: SITE_CONFIG.doctorNameEn,
         jobTitle: SITE_CONFIG.doctorRoleHe,
         image: `${SITE_URL}/media/images/dr-amro-portrait-2.jpg`,
-        alumniOf: [
-          {'@type': 'CollegeOrUniversity', name: 'Hadassah – Hebrew University'},
-          {'@type': 'CollegeOrUniversity', name: 'Tel Aviv University'},
-        ],
+        alumniOf: {'@type': 'CollegeOrUniversity', name: 'October 6 University'},
         worksFor: {'@id': `${SITE_URL}/#clinic`},
       },
     },
@@ -143,6 +140,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
     },
     {
       '@type': page.schemaType,
+      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: '2026-12-21'} : {}),
       '@id': `${canonical}#webpage`,
       url: canonical,
       name: page.h1,
@@ -229,7 +227,7 @@ for (const page of ALL_PAGES) {
 
   const cleanedBase = baseHtml
     .replace(/\s*<script id="amrodent-json-ld"[^>]*>[\s\S]*?<\/script>/g, '')
-    .replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
+    ;
 
   const html = (ogPath === '/media/images/clinic-12.jpg'
     ? cleanedBase

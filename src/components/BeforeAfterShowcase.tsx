@@ -1,3 +1,4 @@
+import {ResponsiveImage} from './ResponsiveImage';
 import {useEffect, useRef, useState} from 'react';
 import {X, ChevronRight, ChevronLeft, Maximize2} from 'lucide-react';
 import {BEFORE_AFTER_CASES} from '../config/mediaManifest';
@@ -116,8 +117,9 @@ export function BeforeAfterShowcase() {
                   className="group w-full h-full text-right glass-dark rounded-3xl overflow-hidden flex flex-col transition-all duration-300 hover:border-[#D48D60]/65 cursor-pointer"
                 >
                   <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#0E0C0B]">
-                    <img
+                    <ResponsiveImage
                       src={item.src}
+                      sizes="(max-width: 767px) 86vw, 46vw"
                       alt={item.altHe}
                       loading="lazy"
                       draggable={false}
@@ -238,7 +240,7 @@ export function BeforeAfterShowcase() {
 
             <div className="w-full space-y-4">
               <div className="rounded-2xl overflow-hidden border border-[#E5B08B]/25 shadow-2xl bg-[#0E0C0B]">
-                <img
+                <ResponsiveImage
                   src={BEFORE_AFTER_CASES[selectedIndex].src}
                   alt={BEFORE_AFTER_CASES[selectedIndex].altHe}
                   className="w-full max-h-[76svh] object-contain mx-auto block"

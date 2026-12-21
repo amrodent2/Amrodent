@@ -1,3 +1,4 @@
+import {ResponsiveImage} from './ResponsiveImage';
 import {ArrowLeft, ChevronLeft, Download, MapPin, Phone, Car, MessageCircle, ShieldCheck} from 'lucide-react';
 import {SitePage} from '../data/types';
 import {PAGE_BY_SLUG} from '../data/allPages';
@@ -225,8 +226,9 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
                       className="rounded-2xl border border-[#DBC6B7] bg-[#FAF6F0] p-5 space-y-4 flex flex-col justify-between"
                     >
                       <div className="bg-[#FFFFFF] rounded-xl p-4 h-24 flex items-center justify-center ring-1 ring-[#EEE8DC]">
-                        <img
+                        <ResponsiveImage
                           src={partner.logoSrc}
+                          sizes="160px"
                           alt={partner.logoAltHe}
                           loading="lazy"
                           className="max-h-14 w-auto max-w-full object-contain block"
@@ -334,6 +336,22 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
                   )}
                 </div>
               ))}
+
+            {/* Verified public patient information; no unverified outcomes or clinical-review claims. */}
+            {['/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) && (
+              <div className="pt-5 border-t border-[#EEE8DC] text-sm text-[#5F584E] leading-relaxed space-y-2">
+                <p className="font-medium text-[#141210]">מידע ומקורות לעיון</p>
+                <p>עדכון מידע וקישורים: <time dateTime="2026-12-21">21.12.2026</time></p>
+                {page.slug !== '/about-dr-amro' && (
+                  <>
+                    <p>כדאי לשוחח עם הרופא על התאמה אישית, חלופות, סיכונים וזמן החלמה. התוצאה והצורך בשיקום זמני משתנים בין מטופלים; התמונות והדוגמאות אינן מבטיחות תוצאה זהה.</p>
+                    <p><a className="underline underline-offset-4" href="https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know" target="_blank" rel="noopener noreferrer">FDA – מידע למטופלים על השתלות שיניים</a> · <a className="underline underline-offset-4" href="https://www.mouthhealthy.org/all-topics-a-z/implants" target="_blank" rel="noopener noreferrer">ADA – מידע על שתלים דנטליים</a></p>
+                    <p><a href="/dental-implant-prices" className="underline underline-offset-4">מה כוללת הצעת המחיר להשתלות ושיקום?</a></p>
+                  </>
+                )}
+                <p><a className="underline underline-offset-4" href="https://www.gov.il/he/service/licensed-medical-practitioners" target="_blank" rel="noopener noreferrer">משרד הבריאות – מאגר בעלי רישיון ברפואת שיניים</a></p>
+              </div>
+            )}
 
             {(page.risksAndLimitations?.length || page.recoveryAndMaintenance?.length) && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-12 pt-10 border-t border-[#EEE8DC]">

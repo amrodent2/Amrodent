@@ -42,6 +42,9 @@ export function setConsentState(state: 'granted' | 'denied'): void {
     // ignore storage errors
   }
   if (state === 'granted') {
+    if (trackingInitialized && window.gtag && trackingEnabledForOrigin()) {
+      window.gtag('consent', 'update', {analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+    }
     initTrackingScriptsIfConfigured();
   } else if (window.gtag) {
     window.gtag('consent', 'update', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});

@@ -1,3 +1,4 @@
+import {ResponsiveImage} from './ResponsiveImage';
 import {useState} from 'react';
 
 interface ClinicMediaImageProps {
@@ -38,7 +39,7 @@ export function ClinicMediaImage({
   }
 
   return (
-    <img
+    <ResponsiveImage
       src={src}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}

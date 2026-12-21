@@ -1,3 +1,4 @@
+import {ResponsiveImage} from './ResponsiveImage';
 import {useState} from 'react';
 import {
   ArrowLeft,
@@ -218,12 +219,13 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         {/* Full-bleed exact visual stage */}
         <div className="relative w-full max-w-[1672px] mx-auto bg-[#2B231E]">
           <div className="relative w-full aspect-[1672/941]">
-            <img
+            <ResponsiveImage
               src="/media/brand/hero-banner-fixed.jpg?v=2"
+              sizes="(max-width: 1672px) 100vw, 1672px"
               alt="חיוך חדש בביטחון מלא — מרפאת השיניים AmroDent, ד״ר סעדאללה עמרו, המושבה הגרמנית ירושלים"
               loading="eager"
               fetchPriority="high"
-              decoding="sync"
+              decoding="async"
               className="w-full h-full object-cover block select-none"
             />
 
@@ -336,7 +338,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               <div className="glass-portrait-frame w-full max-w-[290px] sm:max-w-[360px] lg:max-w-[420px] arch-frame p-2.5 sm:p-3">
                 <div className="w-full aspect-[4/5] arch-frame overflow-hidden bg-[#2A2018] relative flex items-end justify-center pt-10 ring-1 ring-[#D9BD91]/35">
                   {/* Sunlit historic Emek Refaim / German Colony Jerusalem stone facade — natural depth, zero harsh scratches */}
-                  <img
+                  <ResponsiveImage
                     src={BRAND_VISUALS.germanColonyBackdrop}
                     alt="אווירת המושבה הגרמנית ועמק רפאים בירושלים"
                     loading="lazy"
@@ -358,7 +360,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_48%,rgba(18,12,8,0.42)_100%)]"
                   />
 
-                  <img
+                  <ResponsiveImage
                     src={DOCTOR_PORTRAIT.heroTransparentCutout}
                     alt={DOCTOR_PORTRAIT.altHe}
                     loading="lazy"
@@ -432,8 +434,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
 
                 <div className="pt-5 border-t border-[#D9BD91]/45 flex flex-col sm:flex-row items-center justify-between gap-5">
                   <div className="flex flex-col items-center sm:items-start gap-1">
-                    <img
+                    <ResponsiveImage
                       src={BRAND_VISUALS.signature}
+                      sizes="240px"
                       alt="חתימת ד״ר סעדאללה עמרו"
                       className="h-12 sm:h-14 w-auto object-contain opacity-90 mix-blend-multiply"
                     />
@@ -464,7 +467,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-8 border-t border-[#D9BD91]/50">
             <div className="glass-editorial rounded-3xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-center gap-5">
               <div className="w-full sm:w-44 aspect-[4/5] shrink-0 rounded-2xl overflow-hidden bg-[#EFE8DD] ring-1 ring-[#D9BD91]/40">
-                <img
+                <ResponsiveImage
                   src={CLINIC_POSTERS.planning.src}
                   alt={CLINIC_POSTERS.planning.altHe}
                   loading="lazy"
@@ -484,7 +487,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
 
             <div className="glass-editorial rounded-3xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-center gap-5">
               <div className="w-full sm:w-44 aspect-[4/5] shrink-0 rounded-2xl overflow-hidden bg-[#EFE8DD] ring-1 ring-[#D9BD91]/40">
-                <img
+                <ResponsiveImage
                   src={CLINIC_POSTERS.complex.src}
                   alt={CLINIC_POSTERS.complex.altHe}
                   loading="lazy"
@@ -574,8 +577,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     </span>
                   </div>
                   <div className="bg-[#FFFFFF] rounded-2xl px-5 py-4 h-24 sm:h-28 flex items-center justify-center shadow-[0_12px_28px_-14px_rgba(0,0,0,0.45)] ring-1 ring-[#F5F0E8]/40">
-                    <img
+                    <ResponsiveImage
                       src={partner.logoSrc}
+                      sizes="160px"
                       alt={partner.logoAltHe}
                       loading="lazy"
                       className="max-h-14 sm:max-h-16 w-auto max-w-full object-contain block"
@@ -764,7 +768,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                       : 'bg-[#EAE2D3]'
                   }`}
                 >
-                  <img
+                  <ResponsiveImage
                     src={card.preview}
                     alt={card.alt}
                     loading="lazy"
@@ -813,7 +817,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             {DIGITAL_WORKFLOW.map((item) => (
               <div key={item.step} className="glass-light rounded-2xl p-3.5 flex items-center gap-4">
                 <div className="w-24 h-20 sm:w-28 sm:h-22 shrink-0 rounded-xl overflow-hidden bg-[#FAF6F0] p-1.5 flex items-center justify-center">
-                  <img
+                  <ResponsiveImage
                     src={item.image}
                     alt={item.alt}
                     loading="lazy"
@@ -870,7 +874,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                       : 'bg-[#EAE2D3]'
                   }`}
                 >
-                  <img
+                  <ResponsiveImage
                     src={article.image}
                     alt={article.alt}
                     loading="lazy"
@@ -899,8 +903,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
 
       {/* 7. OBSIDIAN GLASS 5-STEP JOURNEY OVER SUBTLE WIREFRAME SMILE TEXTURE */}
       <section className="relative surface-obsidian-luxury text-[#F5F0E8] py-16 md:py-28 overflow-hidden">
-        <img
+        <ResponsiveImage
           src={BRAND_VISUALS.wireframeSmile}
+          sizes="100vw"
           alt="איור קווי של חיוך ושיניים"
           aria-hidden="true"
           loading="lazy"

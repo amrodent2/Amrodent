@@ -174,10 +174,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
           alternateName: SITE_CONFIG.doctorNameEn,
           jobTitle: SITE_CONFIG.doctorRoleHe,
           image: `${SITE_CONFIG.siteUrl}/media/images/dr-amro-portrait-2.jpg`,
-          alumniOf: [
-            {'@type': 'CollegeOrUniversity', name: 'Hadassah – Hebrew University'},
-            {'@type': 'CollegeOrUniversity', name: 'Tel Aviv University'},
-          ],
+          alumniOf: {'@type': 'CollegeOrUniversity', name: 'October 6 University'},
           worksFor: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`},
         },
       },
@@ -194,6 +191,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
     if (!isNotFound) {
       graph.push({
         '@type': page.schemaType,
+      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: '2026-12-21'} : {}),
         '@id': `${canonicalUrl}#webpage`,
         url: canonicalUrl,
         name: page.h1,
