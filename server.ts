@@ -16,6 +16,26 @@ const isProduction = process.env.NODE_ENV === 'production';
 const SITE_URL = (process.env.SITE_URL || SITE_CONFIG.siteUrl).replace(/\/+$/, '');
 
 app.set('trust proxy', 1);
+
+// Independent CRM: isolated server-backed route, off until auth and durable storage are configured.
+// The existing /staff route and footer button remain unchanged until the new CRM is verified.
+const crmRouter = express.Router();
+if (process.env.CRM_ENABLED === 'true') {
+  try {
+    const {installCRM} = await import('./crm/router.mjs');
+    installCRM(crmRouter, express);
+  } catch {
+    // Fail closed (including on Node runtimes without node:sqlite).
+    crmRouter.use('/crm', (_req, res) => {
+      res.status(503).set({'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'}).json({error: 'CRM unavailable'});
+    });
+  }
+} else {
+  crmRouter.use('/crm', (_req, res) => {
+    res.status(503).set({'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'}).json({error: 'CRM not configured'});
+  });
+}
+app.use(crmRouter);
 app.use(express.json({limit: '32kb'}));
 
 // Basic security headers for iframe-compatible preview and production
