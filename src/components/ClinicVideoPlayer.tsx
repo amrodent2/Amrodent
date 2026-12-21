@@ -1,4 +1,5 @@
 import {ResponsiveImage} from './ResponsiveImage';
+import {optimizedImages} from '../config/optimizedImages';
 
 import {useEffect, useRef, useState} from 'react';
 import {Lock} from 'lucide-react';
@@ -131,6 +132,10 @@ export function ClinicVideoPlayer({
 
   const isDark = theme === 'dark';
   const isPortrait = video.orientation === 'portrait';
+  // Keep the original poster as a fallback if no optimized asset was generated.
+  const posterVariants = optimizedImages[video.posterSrc.split('?')[0]]?.variants;
+  const posterWidth = isPortrait ? 640 : 1280;
+  const poster = posterVariants?.find(v => v.width >= posterWidth)?.url || posterVariants?.[posterVariants.length - 1]?.url || video.posterSrc;
 
   if (availability === 'ready' && !consentBlocked) {
     return (
@@ -153,7 +158,7 @@ export function ClinicVideoPlayer({
             muted={autoPlayOnView}
             loop={autoPlayOnView}
             preload="metadata"
-            poster={video.posterSrc}
+            poster={poster}
             aria-label={video.titleHe}
             className={`w-full block bg-[#0F0E0D] ${
               isPortrait
