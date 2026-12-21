@@ -189,7 +189,7 @@ export default function App() {
       <div className="bg-[#161412] text-center px-4 pt-6 pb-28 md:pb-6">
 
         <a
-          href="https://script.google.com/macros/s/AKfycbwV_kF2F8VLYzCM8IKkjWUPP8kXazU4RnG1PAGv8aYY2OhXy9J1MuZlRmYc98idAvy7/exec"
+          href="/crm/"
           target="_blank"
           rel="noopener noreferrer nofollow"
           aria-label="כניסת מנהלים למערכת AmroDent CRM"
