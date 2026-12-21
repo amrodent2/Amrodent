@@ -86,9 +86,9 @@ export function AppointmentForm({
     }
 
     const cleanPhone =
-      form.phone.replace(/[\s\-()]/g, '');
+      form.phone.replace(/[\s\-().]/g, '').replace(/^00972/, '+972').replace(/^972/, '+972').replace(/^\+9720?/, '0');
 
-    if (!/^(\+972|0)[2-9]\d{7,8}$/.test(cleanPhone)) {
+    if (!/^0[2-9]\d{7,8}$/.test(cleanPhone)) {
       setErrorMessage(
         'אנא הזינו מספר טלפון ישראלי תקין.'
       );
@@ -114,7 +114,7 @@ export function AppointmentForm({
 
         body: JSON.stringify({
           fullName: form.fullName.trim(),
-          phone: form.phone.trim(),
+          phone: cleanPhone,
           city: form.city.trim(),
           treatment: form.treatment,
           callbackWindow: form.callbackWindow,
