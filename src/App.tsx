@@ -23,9 +23,9 @@ function normalizePathname(raw: string): string {
   return clean.startsWith('/') ? clean : `/${clean}`;
 }
 
-export default function App() {
+export default function App({initialPath}: {initialPath?: string} = {}) {
   const [pathname, setPathname] = useState<string>(() =>
-    typeof window !== 'undefined'
+    initialPath !== undefined ? normalizePathname(initialPath) : typeof window !== 'undefined'
       ? normalizePathname(window.location.pathname)
       : '/'
   );

@@ -1,4 +1,7 @@
 import fs from 'fs';
+import {createElement} from 'react';
+import {renderToString} from 'react-dom/server';
+import App from '../src/App.tsx';
 import path from 'path';
 import {ALL_PAGES} from '../src/data/allPages';
 import {SITE_CONFIG} from '../src/config/siteConfig';
@@ -13,7 +16,7 @@ if (!fs.existsSync(baseHtmlPath)) {
   process.exit(1);
 }
 
-const SITE_URL = (process.env.SITE_URL || SITE_CONFIG.siteUrl).replace(/\/+$/, '');
+const SITE_URL = SITE_CONFIG.siteUrl.replace(/\/+$/, '');
 const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
 
 const esc = (s) =>
@@ -23,7 +26,6 @@ const esc = (s) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-const today = new Date().toISOString().split('T')[0];
 const verifiedSameAs = SITE_CONFIG.profiles
   .filter((p) => p.verified && p.url)
   .map((p) => p.url);
@@ -238,8 +240,6 @@ for (const page of ALL_PAGES) {
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(page.title)}</title>`)
     .replace(/<meta\s+name="description"[\s\S]*?\/>/, `<meta name="description" content="${esc(page.metaDescription)}" />`)
     .replace(/<link\s+rel="canonical"[^>]*>/, `<link rel="canonical" href="${esc(canonical)}" />`)
-    .replace(/<link\s+rel="alternate"\s+hreflang="he-IL"[^>]*>/, `<link rel="alternate" hreflang="he-IL" href="${esc(canonical)}" />`)
-    .replace(/<link\s+rel="alternate"\s+hreflang="x-default"[^>]*>/, `<link rel="alternate" hreflang="x-default" href="${esc(canonical)}" />`)
     .replace(/<meta\s+property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(page.title)}" />`)
     .replace(/<meta\s+property="og:description"[\s\S]*?\/>/, `<meta property="og:description" content="${esc(page.metaDescription)}" />`)
     .replace(/<meta\s+property="og:url"[^>]*>/, `<meta property="og:url" content="${esc(canonical)}" />`)
@@ -250,10 +250,13 @@ for (const page of ALL_PAGES) {
     .replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image" content="${esc(ogImg)}" />`)
     .replace(/<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image:alt" content="${esc(ogAlt)}" />`)
     .replace('</head>', `  ${jsonLdScript}\n  </head>`)
-    .replace(
-      '<div id="root"></div>',
-      `<div id="root"></div><noscript><main dir="rtl" lang="he" style="max-width:800px;margin:2rem auto;padding:1rem;font-family:sans-serif;line-height:1.7"><h1>${esc(page.h1)}</h1><p>${esc(page.lead)}</p>${page.overviewParagraphs.map((p) => `<p>${esc(p)}</p>`).join('')}<p>${esc(SITE_CONFIG.addressHe)} · ${esc(SITE_CONFIG.phoneDisplay)} · וואטסאפ: ${esc(SITE_CONFIG.whatsappDisplay)} · ${esc(SITE_CONFIG.parkingHe)}</p></main></noscript>`
-    );
+    .replace('<div id="root"></div>', () => {
+      const markup = renderToString(createElement(App, {initialPath: page.slug}));
+      if (!/<h1[\s>]/i.test(markup) || !/<h2[\s>]/i.test(markup) || !/<a\s[^>]*href="\//i.test(markup)) {
+        throw new Error('Missing semantic page content: ' + page.slug);
+      }
+      return '<div id="root">' + markup + '</div>';
+    });
 
   if (page.slug === '/') {
     fs.writeFileSync(path.resolve(distDir, 'index.html'), html, 'utf8');
@@ -267,6 +270,7 @@ for (const page of ALL_PAGES) {
 // 404.html for static hosts & production Express fallback
 const notFoundHtml = baseHtml
   .replace(/\s*<script id="amrodent-json-ld"[^>]*>[\s\S]*?<\/script>/g, '')
+  .replace(/<link\s+rel="canonical"[^>]*>/, '')
   .replace(/<title>[\s\S]*?<\/title>/, '<title>הדף לא נמצא (404) | AmroDent ירושלים</title>')
   .replace(/<meta\s+name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow" />')
   .replace(/<meta\s+name="description"[\s\S]*?\/>/, '<meta name="description" content="העמוד שחיפשתם אינו זמין. חזרו לדף הבית של מרפאת AmroDent במושבה הגרמנית בירושלים." />');
@@ -281,7 +285,6 @@ ${ALL_PAGES.map((p) => {
   const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
   return `  <url>
     <loc>${esc(loc)}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>${p.slug === '/' ? 'weekly' : 'monthly'}</changefreq>
     <priority>${p.priority.toFixed(2)}</priority>
     <image:image>
@@ -308,4 +311,4 @@ fs.writeFileSync(
   'utf8'
 );
 
-console.log(`Generated ${ALL_PAGES.length} static SEO HTML pages (100% single-source synced) with full JSON-LD, verified sameAs (${verifiedSameAs.length}), og:image, twitter cards, hreflang, 404.html, image sitemap.xml, robots.txt, and _redirects.`);
+console.log(`Generated ${ALL_PAGES.length} static SEO HTML pages (100% single-source synced) with full JSON-LD, verified sameAs (${verifiedSameAs.length}), og:image, twitter cards, canonical URLs, 404.html, image sitemap.xml, robots.txt, and _redirects.`);

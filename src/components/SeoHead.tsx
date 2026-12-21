@@ -78,8 +78,6 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
     setMetaTag('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', ogImageAlt);
 
     setLinkTag('link[rel="canonical"]', 'canonical', canonicalUrl);
-    setLinkTag('link[rel="alternate"][hreflang="he-IL"]', 'alternate', canonicalUrl, {hreflang: 'he-IL'});
-    setLinkTag('link[rel="alternate"][hreflang="x-default"]', 'alternate', canonicalUrl, {hreflang: 'x-default'});
 
     const graph: Record<string, unknown>[] = [
       {

@@ -213,9 +213,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       {/* 1. EXACT LITERAL HERO BANNER REQUESTED BY USER */}
       <section className="relative bg-gradient-to-b from-[#2A221D] via-[#1B1511] to-[#EFE3D4] overflow-hidden">
         {/* Accessible semantic H1 for Jerusalem SEO */}
-        <h1 className="sr-only">
-          מרפאת שיניים בירושלים — השתלות שיניים, השתלות שיניים ביום אחד ושיקום הפה | AmroDent ד״ר סעדאללה עמרו
-        </h1>
+        <h1 className="font-display text-center text-lg sm:text-2xl font-medium text-[#F7F4EE] px-4 py-3">מרפאת שיניים בירושלים — השתלות שיניים ושיקום הפה | AmroDent</h1>
 
         {/* Full-bleed exact visual stage */}
         <div className="relative w-full max-w-[1672px] mx-auto bg-[#2B231E]">

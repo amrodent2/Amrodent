@@ -30,7 +30,7 @@ export const SITE_CONFIG = {
   brochurePdfUrl: '/assets/aistudio/AmroDent_27c6fd2a.pdf',
   postOpPdfUrl: '/assets/aistudio/AmroDent_Postoperative_Instructions_Premium_bc3e9404.pdf',
   parkingHe: 'חניה זמינה למטופלי המרפאה',
-  siteUrl: 'https://amrodent.co.il',
+  siteUrl: 'https://www.amrodent.co.il',
   privacyUrl: 'https://amrodent.co.il/privacy',
   hoursSummaryHe: 'ימים א׳–ה׳ בתיאום מראש · 02-6510251 · 052-8932004',
   // Patient testimonial publication confirmed by Dr. Amro
