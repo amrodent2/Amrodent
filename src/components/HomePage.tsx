@@ -11,6 +11,7 @@ import {
   Phone,
   Play,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import {INSURANCE_PARTNERS, PATIENT_GUIDES, SITE_CONFIG, JERUSALEM_AREAS_NOTE} from '../config/siteConfig';
 import {
@@ -197,6 +198,7 @@ const JOURNEY_STEPS = [
 
 export function HomePage({onNavigate, onBookClick}: HomePageProps) {
   const homeData = PAGE_BY_SLUG['/'];
+  const [showHeroQuote, setShowHeroQuote] = useState(true);
   const [activeDoctorVideo, setActiveDoctorVideo] = useState<'interview' | 'talk'>('interview');
 
   function go(e: React.MouseEvent<HTMLAnchorElement>, slug: string) {
@@ -245,6 +247,33 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               className="absolute left-[26.3%] top-[76%] w-[18.6%] h-[6.8%] rounded-full cursor-pointer transition-all duration-200 hover:bg-[#FFFFFF]/12 hover:ring-1 hover:ring-[#F6D9BE]/80 focus-visible:ring-2 focus-visible:ring-[#F6D9BE]"
             />
           </div>
+
+          {/* The doctor's existing message, animated independently of the hero photograph. */}
+          {showHeroQuote && (
+            <aside className="hero-doctor-quote" dir="rtl" aria-label="מסר אישי מד״ר עמרו">
+              <button
+                type="button"
+                onClick={() => setShowHeroQuote(false)}
+                aria-label="סגירת המסר האישי"
+                className="hero-doctor-quote-close"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+              <span className="hero-doctor-quote-mark" aria-hidden="true">״</span>
+              <blockquote className="hero-doctor-quote-text">
+                המטרה שלי היא לא רק לטפל בשיניים – אלא להחזיר לכם את איכות החיים, הביטחון והחיוך שאתם מגדירים.
+              </blockquote>
+              <div className="hero-doctor-quote-signature">
+                <ResponsiveImage
+                  src={BRAND_VISUALS.signature}
+                  sizes="100px"
+                  alt="חתימת ד״ר עמרו"
+                  className="w-auto h-10 sm:h-12 object-contain mix-blend-multiply"
+                />
+                <span>ד״ר עמרו</span>
+              </div>
+            </aside>
+          )}
         </div>
 
         {/* Mobile-only large thumb-friendly real action buttons directly below the artwork */}
