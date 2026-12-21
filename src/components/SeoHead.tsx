@@ -210,6 +210,10 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         },
       });
 
+  if (['implant', 'treatment'].includes(page.category) || ["/dental-implants-jerusalem","/same-day-implants","/full-mouth-rehabilitation-jerusalem","/all-on-4","/all-on-6","/single-tooth-implant","/bone-grafting","/open-sinus-lift","/closed-sinus-lift","/implants-low-bone","/deep-sedation","/dental-anxiety","/digital-dentistry","/computer-guided-implants","/zirconia-crowns","/dental-veneers","/clear-aligners","/root-canal-treatment","/wisdom-tooth-extraction","/emergency-dentist-jerusalem"].includes(page.slug)) {
+    graph.push({'@type': 'Service', '@id': `${SITE_CONFIG.siteUrl}${page.slug}#service`, name: page.h1, description: page.metaDescription, url: `${SITE_CONFIG.siteUrl}${page.slug}`, provider: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`}, areaServed: {'@type': 'City', name: 'ירושלים'}});
+  }
+
       const breadcrumbItems: Record<string, unknown>[] = [
         {
           '@type': 'ListItem',
