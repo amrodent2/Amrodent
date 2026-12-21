@@ -373,3 +373,9 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-doctor-quote { animation: none !important; }
 }
+
+/* Mobile: render primary content immediately and avoid continuous paint-heavy glow. */
+@media (max-width: 767px) {
+  .hero-doctor-quote { animation: none !important; opacity: 1; transform: none; }
+  .amro-ivory-submit, .amro-ivory-card, .amrodent-crm-button { animation: none !important; }
+}
