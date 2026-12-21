@@ -292,12 +292,9 @@ ${ALL_PAGES.map((p) => {
   const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
   return `  <url>
     <loc>${esc(loc)}</loc>
-    <changefreq>${p.slug === '/' ? 'weekly' : 'monthly'}</changefreq>
-    <priority>${p.priority.toFixed(2)}</priority>
     <image:image>
       <image:loc>${esc(imgUrl)}</image:loc>
-      <image:title>${esc(p.h1)}</image:title>
-    </image:image>
+      </image:image>
   </url>`;
 }).join('\n')}
 </urlset>
@@ -319,3 +316,20 @@ fs.writeFileSync(
 );
 
 console.log(`Generated ${ALL_PAGES.length} static SEO HTML pages (100% single-source synced) with full JSON-LD, verified sameAs (${verifiedSameAs.length}), og:image, twitter cards, canonical URLs, 404.html, image sitemap.xml, robots.txt, and _redirects.`);
+
+// GEO build gate: validate public pages only, never inspect private CRM data.
+const seen = new Set();
+for (const page of ALL_PAGES) {
+  const url = SITE_URL + page.slug;
+  if (seen.has(url) || /^\/(crm|staff|api)(\/|$)/i.test(page.slug)) throw new Error('Invalid public SEO route: ' + page.slug);
+  seen.add(url);
+  const file = path.join(distDir, page.slug.replace(/^\//, ''), 'index.html');
+  const html = fs.readFileSync(file, 'utf8');
+  if (!html.includes('<link rel="canonical" href="' + esc(url) + '"')) throw new Error('Canonical mismatch: ' + url);
+  const match = html.match(/<script id="amrodent-json-ld" type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  if (!match) throw new Error('Missing JSON-LD: ' + url);
+  const graph = JSON.parse(match[1])['@graph'];
+  if (!graph.some(node => node['@id'] === SITE_URL + '/#clinic')) throw new Error('Missing clinic entity: ' + url);
+  if (!graph.some(node => node['@id'] === url + '#webpage')) throw new Error('Missing page entity: ' + url);
+}
+console.log('GEO validation passed for ' + seen.size + ' public pages.');
