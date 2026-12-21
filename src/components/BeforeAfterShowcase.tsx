@@ -134,9 +134,9 @@ export function BeforeAfterShowcase() {
 
                   <div className="p-5 flex-1 flex flex-col justify-between gap-2">
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-display text-xl sm:text-2xl font-normal text-[#FFFFFF] leading-snug">
+                      <span className="font-display text-xl sm:text-2xl font-normal text-[#FFFFFF] leading-snug">
                         {item.titleHe}
-                      </h3>
+                      </span>
                       <span className="text-[10px] text-[#E5B08B] glass-copper px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 mt-0.5">
                         {item.categoryHe}
                       </span>
@@ -293,3 +293,4 @@ export function BeforeAfterShowcase() {
     </div>
   );
 }
+

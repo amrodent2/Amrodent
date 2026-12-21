@@ -110,11 +110,11 @@ export function SiteFooter({currentSlug, onNavigate}: SiteFooterProps) {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-9">
               {FOOTER_NAV_GROUPS.map((group) => (
                 <div key={group.title} className="space-y-4">
-                  <h2 className="font-body text-xs font-semibold text-[#E5B08B] pb-2 border-b border-[#D9BD91]/20 tracking-wide">
+                  <p className="font-body text-xs font-semibold text-[#E5B08B] pb-2 border-b border-[#D9BD91]/20 tracking-wide">
                     {group.title}
-                  </h2>
+                  </p>
                   <ul className="space-y-2.5 text-sm">
-                    {group.slugs.map((slug) => {
+                    {group.slugs.filter((slug) => slug !== '/privacy' && slug !== '/accessibility').map((slug) => {
                       const target = PAGE_BY_SLUG[slug];
                       if (!target) return null;
                       return (
@@ -128,7 +128,7 @@ export function SiteFooter({currentSlug, onNavigate}: SiteFooterProps) {
                                 : 'text-[#E8DFD0]/74 hover:text-[#FFFFFF]'
                             }`}
                           >
-                            {target.navLabel}
+                            {slug === '/full-mouth-rehabilitation-jerusalem' ? 'שיקום הפה המלא בירושלים' : target.navLabel}
                           </a>
                         </li>
                       );
@@ -171,3 +171,4 @@ export function SiteFooter({currentSlug, onNavigate}: SiteFooterProps) {
     </footer>
   );
 }
+

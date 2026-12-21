@@ -180,8 +180,8 @@ const FEATURED_ARTICLES = [
 ] as const;
 
 const SECONDARY_LINKS = [
-  {slug: '/digital-dentistry', label: 'רפואת שיניים דיגיטלית'},
-  {slug: '/dental-implant-prices', label: 'מחירי השתלות'},
+  {slug: '/digital-dentistry', label: 'מדריך לרפואת שיניים דיגיטלית'},
+  {slug: '/dental-implant-prices', label: 'מידע על עלויות השתלות'},
   {slug: '/emergency-dentist-jerusalem', label: 'חירום בירושלים'},
   {slug: '/articles', label: 'לכל המדריכים'},
 ] as const;
@@ -581,9 +581,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                       className="max-h-14 sm:max-h-16 w-auto max-w-full object-contain block"
                     />
                   </div>
-                  <h3 className="font-display text-2xl font-normal text-[#FFFFFF] pt-1">
+                  <p className="font-display text-2xl font-normal text-[#FFFFFF] pt-1">
                     {partner.nameHe} — ירושלים
-                  </h3>
+                  </p>
                 </div>
                 <p className="text-xs sm:text-sm text-[#F0E9DF]/80 leading-relaxed pt-3.5 border-t border-[#F5F0E8]/12">
                   {partner.noteHe}
@@ -824,9 +824,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   <span className="text-[11px] tabular-nums text-[#A6532F] font-medium">
                     שלב {item.step}
                   </span>
-                  <h3 className="font-display text-lg font-normal text-[#161412] leading-tight">
+                  <p className="font-display text-lg font-normal text-[#161412] leading-tight">
                     {item.title}
-                  </h3>
+                  </p>
                   <p className="text-xs text-[#5A4F46] leading-relaxed">{item.text}</p>
                 </div>
               </div>
@@ -901,7 +901,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       <section className="relative surface-obsidian-luxury text-[#F5F0E8] py-16 md:py-28 overflow-hidden">
         <img
           src={BRAND_VISUALS.wireframeSmile}
-          alt=""
+          alt="איור קווי של חיוך ושיניים"
           aria-hidden="true"
           loading="lazy"
           className="absolute inset-0 w-full h-full object-cover object-center opacity-[0.14] pointer-events-none"
@@ -930,9 +930,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#A6532F]/25 border border-[#D48D60]/55 text-xs tabular-nums text-[#F5F0E8]">
                   {stage.step}
                 </span>
-                <h3 className="font-display text-xl font-normal text-[#FFFFFF] pt-1">
+                <p className="font-display text-xl font-normal text-[#FFFFFF] pt-1">
                   {stage.title}
-                </h3>
+                </p>
                 <p className="text-xs sm:text-sm leading-relaxed text-[#F0E9DF]/76">{stage.text}</p>
               </div>
             ))}
@@ -1115,3 +1115,4 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
     </div>
   );
 }
+

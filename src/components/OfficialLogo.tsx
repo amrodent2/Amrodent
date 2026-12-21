@@ -40,7 +40,7 @@ export function OfficialLogo({
     >
       <img
         src={markSrc}
-        alt=""
+        alt="סמל מרפאת השיניים AmroDent"
         aria-hidden="true"
         className="w-10 h-10 md:w-11 md:h-11 object-contain shrink-0"
       />
@@ -62,3 +62,4 @@ export function OfficialLogo({
     </div>
   );
 }
+
