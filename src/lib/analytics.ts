@@ -94,11 +94,24 @@ export function getStoredUtmParams(): UtmPayload {
 }
 
 let trackingInitialized = false;
+let aiReferralRecorded = false;
+function recordAiReferral(): void {
+  if (aiReferralRecorded || !document.referrer || !window.gtag) return;
+  try {
+    const host = new URL(document.referrer).hostname.toLowerCase();
+    const providers: Record<string,string> = {'chatgpt.com':'chatgpt','chat.openai.com':'chatgpt','perplexity.ai':'perplexity','www.perplexity.ai':'perplexity','gemini.google.com':'gemini','copilot.microsoft.com':'copilot','claude.ai':'claude'};
+    const provider = providers[host];
+    if (!provider) return;
+    aiReferralRecorded = true;
+    window.gtag('event','ai_referral',{ai_provider:provider, page_location:window.location.origin+'/', page_referrer:'', page_title:'AmroDent'});
+  } catch { /* ignore malformed referrers */ }
+}
 
 // Prevent private CRM, dev and preview origins from loading clinic trackers.
 export function trackingEnabledForOrigin(): boolean {
   return typeof window !== 'undefined' && SITE_CONFIG.tracking.enabled &&
-    ['amrodent.co.il', 'www.amrodent.co.il'].includes(window.location.hostname);
+    ['amrodent.co.il', 'www.amrodent.co.il'].includes(window.location.hostname) &&
+    !/^\/(crm[^/]*|api|staff)(\/|$)/i.test(window.location.pathname);
 }
 
 export function initTrackingScriptsIfConfigured(): void {
@@ -145,6 +158,7 @@ export function initTrackingScriptsIfConfigured(): void {
     }
   }
 
+  recordAiReferral();
   // Meta website tracking remains disabled pending a verified healthcare privacy review.
 }
 
