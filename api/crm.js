@@ -22,7 +22,48 @@ const root=id=>'https://sheets.googleapis.com/v4/spreadsheets/'+encodeURICompone
 async function tabs(token,id){let x=await google(root(id)+'?fields=sheets(properties(title,gridProperties(rowCount,columnCount)) )'.replace(/ /g,''),token);return x.sheets?.map(a=>a.properties)||[]}
 async function read(token,id,titles){let meta=await tabs(token,id),ranges=[];for(let t of meta){let cols=titles(t.title);if(!cols)continue;let n=t.gridProperties?.rowCount||0;if(n>20000)throw Error('Sheet too large; configuration needed');ranges.push("'"+t.title.replace(/'/g,"''")+"'!A1:"+cols+n)}if(!ranges.length)throw Error('Source tab not found');let q=new URLSearchParams();ranges.forEach(r=>q.append('ranges',r));q.set('valueRenderOption','FORMATTED_VALUE');let x=await google(root(id)+'/values:batchGet?'+q,token);return x.valueRanges||[]}
 function merge(rows,records,meta=false,overlay=false){for(let v of rows.slice(1)){let p=phone(v[meta?15:3]),name=s(v[meta?14:2]);if(!p||!validName(name))continue;let r={id:s(v[0])||p,name,phone:p,area:s(v[meta?16:4]),source:s(v[meta?11:5]),campaign:s(v[meta?7:6]),date:date(v[1]),status:status(v[meta?17:8]),owner:meta?'':s(v[9]),next:meta?'':date(v[10]),appointment:meta?'':date(v[11]),notes:meta?'':s(v[15])};let old=records.get(p);if(!old)records.set(p,r);else for(let k of Object.keys(r))if(r[k]&&(!old[k]||(overlay&&['status','owner','next','appointment','notes'].includes(k))))old[k]=r[k]}}
-async function list(c,token){let [main,local]=await Promise.all([read(token,c.source,t=>t==='Leads'||t==='CRM Follow-up'?'P':t==='AmroDent | פגישת ייעוץ | 2027 | A–D'||t==='Website Leads'?'Z':null),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':null)]);let map=new Map();for(let t of ['Leads','CRM Follow-up','AmroDent | פגישת ייעוץ | 2027 | A–D','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){let h=(r.values?.[0]||[]).map(x=>s(x).toLowerCase());let col=(...names)=>h.findIndex(x=>names.includes(x));let ni=col('name','full_name','full name','fullname','שם מלא'),pi=col('phone','phone_number','טלפון');if(ni>=0&&pi>=0)for(let v of r.values.slice(1)){let p=phone(v[pi]),n=s(v[ni]);if(p&&validName(n)&&!map.has(p))map.set(p,{id:p,name:n,phone:p,source:'Website',area:s(v[col('city','area','עיר')]),date:date(v[col('date','created_time','createdat')]),status:'new',campaign:'',owner:'',next:'',appointment:'',notes:''})}continue}merge(r.values||[],map,t.startsWith('AmroDent |'))}
+
+const headerKey=x=>s(x).toLowerCase().replace(/[_\s-]+/g,' ').replace(/[״"'׳]/g,'').trim();
+const archiveAliases={
+ name:['full name','fullname','name','שם מלא','שם','الاسم الكامل','الاسم','اسم'],
+ phone:['phone number','phone','mobile','mobile number','telephone','טלפון','מספר טלפון','טלפון נייד','الهاتف','رقم الهاتف','رقم الجوال'],
+ area:['city','area','region','עיר','אזור','יישוב','المنطقة','المدينة'],
+ source:['platform','source','מקור','مصدر'],
+ campaign:['campaign name','campaign','שם קמפיין','الحملة'],
+ date:['created time','created at','date','תאריך','تاريخ'],
+ status:['lead status','status','סטטוס','מצב','الحالة'],
+ owner:['owner','assigned to','אחראי','مسؤول'],
+ next:['next follow up','next contact','next call','موعد الاتصال القادم'],
+ appointment:['appointment date','appointment','תאריך תור','מועד תור','موعد'],
+ notes:['notes','note','הערות','ملاحظات']
+};
+function archiveRows(rows,records,title){
+ let mappings=[];
+ for(let row of rows){
+  const h=row.map(headerKey), names=h.map((x,i)=>archiveAliases.name.includes(x)?i:-1).filter(i=>i>=0),phones=h.map((x,i)=>archiveAliases.phone.includes(x)?i:-1).filter(i=>i>=0);
+  // Archive tabs contain repeated original headers, sometimes at different offsets.
+  if(names.length&&phones.length){
+   const found=[];
+   for(let ni of names){const pi=phones.filter(i=>Math.abs(i-ni)<=8).sort((a,b)=>Math.abs(a-ni)-Math.abs(b-ni))[0];if(pi===undefined)continue;
+    const center=(ni+pi)/2,others=names.filter(i=>i!==ni),lower=others.filter(i=>i<ni).at(-1),upper=others.find(i=>i>ni);
+    const left=lower===undefined?0:Math.floor((lower+ni)/2)+1,right=upper===undefined?h.length:Math.floor((upper+ni)/2)+1;
+    let fields={name:ni,phone:pi};for(const [key,aliases] of Object.entries(archiveAliases)){if(key==='name'||key==='phone')continue;let candidates=h.map((x,i)=>aliases.includes(x)&&i>=left&&i<right?i:-1).filter(i=>i>=0);fields[key]=candidates.sort((a,b)=>Math.abs(a-center)-Math.abs(b-center))[0]??-1;}
+    found.push(fields);
+   }
+   if(found.length){mappings=found;continue}
+  }
+  for(let f of mappings){
+   const raw=s(row[f.phone]).replace(/^p:\s*/i,'');if(!/^[+\d\s().-]+$/.test(raw))continue;
+   const p=phone(raw),name=s(row[f.name]);if(!p||!validName(name)||/test lead|dummy data|placeholder|sample|בדיקה|اختبار/i.test(name)||name.length>250||/^\s*(?:name|שם|اسم)\s*$/i.test(name))continue;
+   const r={id:p,name,phone:p,area:s(row[f.area]),source:s(row[f.source]),campaign:s(row[f.campaign]),date:date(row[f.date]),status:status(row[f.status]),owner:s(row[f.owner]),next:date(row[f.next]),appointment:date(row[f.appointment]),notes:s(row[f.notes]).slice(0,10000)};
+   if(!r.source&&title==='Website Leads')r.source='Website';
+   const old=records.get(p);if(!old)records.set(p,r);else for(const k of Object.keys(r))if(!old[k]&&r[k])old[k]=r[k];
+  }
+ }
+}
+
+async function list(c,token){let [main,local]=await Promise.all([read(token,c.source,t=>t==='Leads'||t==='CRM Follow-up'?'P':t.startsWith('AmroDent |')||t==='Website Leads'?'Z':/^Archive \d+$/.test(t)?'BJ':null),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':null)]);let map=new Map();for(let t of ['Leads','CRM Follow-up','AmroDent | פגישת ייעוץ | 2027 | A–D','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){let h=(r.values?.[0]||[]).map(x=>s(x).toLowerCase());let col=(...names)=>h.findIndex(x=>names.includes(x));let ni=col('name','full_name','full name','fullname','שם מלא'),pi=col('phone','phone_number','טלפון');if(ni>=0&&pi>=0)for(let v of r.values.slice(1)){let p=phone(v[pi]),n=s(v[ni]);if(p&&validName(n)&&!map.has(p))map.set(p,{id:p,name:n,phone:p,source:'Website',area:s(v[col('city','area','עיר')]),date:date(v[col('date','created_time','createdat')]),status:'new',campaign:'',owner:'',next:'',appointment:'',notes:''})}continue}merge(r.values||[],map,t.startsWith('AmroDent |'))}
+for(let r of main){const title=r.range.split('!')[0].replace(/^'|'$/g,'').replace(/''/g,"'");if(/^Archive \d+$/.test(title)||(title.startsWith('AmroDent |')&&title!=='AmroDent | פגישת ייעוץ | 2027 | A–D'))archiveRows(r.values||[],map,title);}
 let copy=local.find(a=>a.range.includes('CRM Follow-up'));if(copy)merge(copy.values||[],map,false,true);
 let updates=local.find(a=>a.range.includes('Updates'));if(!updates)throw Error('Storage not available');for(let v of (updates.values||[]).slice(1)){let p=phone(v[1]);if(!p)continue;let old=map.get(p);if(!old&&validName(s(v[7]))){old={id:p,name:s(v[7]),phone:p,area:s(v[8]),source:'Manual',campaign:'',date:date(v[0])};map.set(p,old)}if(!old)continue;Object.assign(old,{status:status(v[2])||'new',notes:s(v[3]),next:date(v[4]),appointment:date(v[5]),owner:s(v[6]),lastFollowUp:s(v[0])})}
 return [...map.values()].map(r=>({...r,status:r.status||'new'})).sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
