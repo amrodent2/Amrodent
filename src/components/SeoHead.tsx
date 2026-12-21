@@ -177,6 +177,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
           name: SITE_CONFIG.doctorNameHe,
           alternateName: SITE_CONFIG.doctorNameEn,
           jobTitle: SITE_CONFIG.doctorRoleHe,
+          url: `${SITE_CONFIG.siteUrl}/about-dr-amro`,
           knowsAbout: ['רופא שיניים', 'רפואת שיניים', 'השתלות שיניים', 'שיקום הפה', 'כירורגיה דנטלית'],
           knowsLanguage: ['he', 'ar', 'en'],
           image: `${SITE_CONFIG.siteUrl}/media/images/dr-amro-portrait-2.jpg`,
@@ -246,11 +247,13 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         for (const vid of videoList) {
           graph.push({
             '@type': 'VideoObject',
+        '@id': `${SITE_CONFIG.siteUrl}${vid.localSrc}#video`,
+        about: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`},
             name: vid.titleHe,
             description: vid.descriptionHe,
             thumbnailUrl: [`${SITE_CONFIG.siteUrl}${vid.posterSrc}`],
             contentUrl: `${SITE_CONFIG.siteUrl}${vid.localSrc}`,
-            uploadDate: '2026-01-01T00:00:00+02:00',
+            // Upload date omitted until verified from original media records.
             duration: vid.durationSec ? `PT${vid.durationSec}S` : undefined,
             inLanguage: 'he-IL',
             publisher: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`},
