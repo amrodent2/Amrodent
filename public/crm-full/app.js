@@ -350,6 +350,37 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-pro-
 const oldDashPro=dashboard;dashboard=function(){return '<section class="card aiCampaignLink"><div><h2>'+tr("تقرير المدير والمهام المقترحة","דוח מנהל ופעולות מומלצות")+'</h2><p>'+tr("راجع مؤشرات اليوم والمتابعات خلال دقائق.","סקירת היום והמעקבים.")+'</p></div><button class="primary" data-go="daily">'+tr("تقرير اليوم","דוח יומי")+'</button></section>'+oldDashPro()};
 const oldCampPro=campaignsPage;campaignsPage=function(){return '<section class="card aiCampaignLink"><div><h2>'+tr("مقارنة أداء A–D","השוואת ביצועי A–D")+'</h2><p>'+tr("قارن أرقام كل تصميم من Meta أو Google Ads يدويًا.","השוואה ידנית לפי מודעה.")+'</p></div><button class="primary" data-go="compare">'+tr("فتح المقارنة","השוואה")+'</button></section>'+oldCampPro()};
 
+// Device notifications: local Web Notifications, never sent to a patient or external service.
+let deviceSeen=null;
+const devicePref="amrodent-device-notifications-v1";
+function deviceSupported(){return window.isSecureContext&&"Notification" in window&&"serviceWorker" in navigator}
+function deviceEnabled(){try{return deviceSupported()&&Notification.permission==="granted"&&localStorage.getItem(devicePref)==="1"}catch{return false}}
+function deviceSnapshot(){return new Set([...db.leads.map(x=>"new:"+x.id),...alertRows().filter(r=>/^(follow|appointment|reminder|pro):/.test(r.key)).map(r=>r.key)])}
+function deviceSet(enabled){try{localStorage.setItem(devicePref,enabled?"1":"0")}catch{}}
+async function deviceShow(body,tag){const registration=await navigator.serviceWorker.getRegistration("/crm-full/");if(!registration?.active)throw Error("Worker unavailable");await registration.showNotification("AmroDent CRM",{body,tag,icon:"/media/amrodent-logo.png?v=2",data:{route:"/crm-full/#alerts"}})}
+const originalAlertsDevice=alertsPage;
+alertsPage=function(){
+ const supported=deviceSupported(),enabled=deviceEnabled();
+ const status=enabled?tr("مفعّلة على هذا الجهاز أثناء فتح CRM","פעילות במכשיר כאשר CRM פתוח"):supported&&Notification.permission==="denied"?tr("مرفوضة من إعدادات الجهاز","נדחו בהגדרות המכשיר"):tr("غير مفعّلة","לא פעילות");
+ return '<section class="card" style="margin-bottom:14px"><div class="sectionHead"><h2>'+tr("إشعارات الآيفون والجهاز","התראות אייפון והמכשיר")+'</h2><span class="pill '+(enabled?"arrived":"closed")+'">'+status+'</span></div><p class="hint">'+tr("على الآيفون افتح التطبيق من الشاشة الرئيسية ثم فعّل الإشعارات. تظهر التنبيهات عند تحديث البيانات والنظام مفتوح. لا توجد خدمة Push بالخلفية حاليًا؛ تنبيهات اللِّيد عبر ChatGPT تعمل بشكل منفصل. لا يظهر اسم المريض أو هاتفه على شاشة القفل.","באייפון פתחו את היישום ממסך הבית ואפשרו התראות. ההתראות מוצגות בעת עדכון נתונים כשהמערכת פתוחה. אין כרגע שירות Push ברקע; התראות ChatGPT נפרדות. שמות וטלפונים אינם מוצגים במסך הנעילה.")+'</p><div class="actions"><button class="primary" data-device="enable">'+tr("تفعيل إشعارات الجهاز","הפעלת התראות")+'</button><button class="outline" data-device="test" '+(enabled?"":"disabled")+'>'+tr("إرسال إشعار تجريبي","שליחת התראת ניסיון")+'</button><button class="outline" data-device="off" '+(enabled?"":"disabled")+'>'+tr("إيقاف","כיבוי")+'</button></div></section>'+originalAlertsDevice()
+};
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-device]");if(!b||!cloudReady||document.body.classList.contains("locked"))return;
+ if(b.dataset.device==="off"){deviceSet(false);deviceSeen=deviceSnapshot();render();return}
+ if(!deviceSupported()){toast(tr("أضف CRM للشاشة الرئيسية وافتحه من الأيقونة","הוסיפו למסך הבית ופתחו מהסמל"));return}
+ if(b.dataset.device==="enable"){try{const p=await Notification.requestPermission();if(p!=="granted"){toast(tr("لم يتم السماح بالإشعارات","ההרשאה לא ניתנה"));return}const reg=await navigator.serviceWorker.getRegistration("/crm-full/");if(!reg?.active)throw Error();deviceSeen=deviceSnapshot();deviceSet(true);render();toast(tr("تم تفعيل إشعارات الجهاز","ההתראות הופעלו"))}catch{toast(tr("تعذر تفعيل الإشعارات","לא ניתן להפעיל התראות"))}return}
+ if(b.dataset.device==="test"&&deviceEnabled())try{await deviceShow(tr("إشعار تجريبي من نظام العيادة","התראת ניסיון ממערכת המרפאה"),"amrodent-test");toast(tr("أرسل النظام إشعارًا تجريبيًا","נשלחה התראת ניסיון"))}catch{toast(tr("تعذر عرض الإشعار","לא ניתן להציג התראה"))}
+});
+const originalLoadDevice=loadCloud;
+loadCloud=async function(force=false){
+ const ok=await originalLoadDevice(force);if(!ok)return ok;
+ const snapshot=deviceSnapshot(),before=deviceSeen;deviceSeen=before?new Set([...before,...snapshot]):snapshot;
+ if(before&&!document.body.classList.contains("locked")&&deviceEnabled()){
+ const newKeys=[...snapshot].filter(k=>!before.has(k)),leads=newKeys.filter(k=>k.startsWith("new:")).length,other=newKeys.length-leads;
+ if(newKeys.length){const body=[leads?tr("ليدز جديدة: ","לידים חדשים: ")+leads:"",other?tr("متابعات أو تذكيرات جديدة: ","מעקבים או תזכורות חדשות: ")+other:""].filter(Boolean).join(" · ");deviceShow(body,"amrodent-updates").catch(()=>{})}
+ }
+ return ok
+};
+
 $("#newLead").disabled=true;init();
 function automatic(){if(document.body.classList.contains("locked")||document.visibilityState!=="visible"||cloudBusy||pullBusy||conflict)return;if(pending){pushCloud();return}if(!$("#dialog").open&&!document.activeElement?.matches("input,textarea,select"))loadCloud()}
 setInterval(automatic,60000);document.addEventListener("visibilitychange",automatic);
