@@ -340,6 +340,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   {/* Sunlit historic Emek Refaim / German Colony Jerusalem stone facade — natural depth, zero harsh scratches */}
                   <ResponsiveImage
                     src={BRAND_VISUALS.germanColonyBackdrop}
+                    sizes="(max-width: 639px) 270px, (max-width: 1023px) 336px, 396px"
                     alt="אווירת המושבה הגרמנית ועמק רפאים בירושלים"
                     loading="lazy"
                     className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[center_42%] blur-[0.8px] scale-[1.03] brightness-[0.94] contrast-[1.04] saturate-[0.9]"
@@ -362,6 +363,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
 
                   <ResponsiveImage
                     src={DOCTOR_PORTRAIT.heroTransparentCutout}
+                    sizes="(max-width: 639px) 249px, (max-width: 1023px) 310px, 365px"
                     alt={DOCTOR_PORTRAIT.altHe}
                     loading="lazy"
                     className="relative z-10 w-[92%] h-auto max-h-[89%] object-contain object-bottom block brightness-[0.98] contrast-[1.03] saturate-[0.96] drop-shadow-[0_20px_36px_rgba(18,12,8,0.48)]"
@@ -436,7 +438,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   <div className="flex flex-col items-center sm:items-start gap-1">
                     <ResponsiveImage
                       src={BRAND_VISUALS.signature}
-                      sizes="240px"
+                      sizes="90px"
                       alt="חתימת ד״ר סעדאללה עמרו"
                       className="h-12 sm:h-14 w-auto object-contain opacity-90 mix-blend-multiply"
                     />
@@ -469,6 +471,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               <div className="w-full sm:w-44 aspect-[4/5] shrink-0 rounded-2xl overflow-hidden bg-[#EFE8DD] ring-1 ring-[#D9BD91]/40">
                 <ResponsiveImage
                   src={CLINIC_POSTERS.planning.src}
+                  sizes="(max-width: 639px) calc(100vw - 70px), 176px"
                   alt={CLINIC_POSTERS.planning.altHe}
                   loading="lazy"
                   className="w-full h-full object-cover"
@@ -489,6 +492,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               <div className="w-full sm:w-44 aspect-[4/5] shrink-0 rounded-2xl overflow-hidden bg-[#EFE8DD] ring-1 ring-[#D9BD91]/40">
                 <ResponsiveImage
                   src={CLINIC_POSTERS.complex.src}
+                  sizes="(max-width: 639px) calc(100vw - 70px), 176px"
                   alt={CLINIC_POSTERS.complex.altHe}
                   loading="lazy"
                   className="w-full h-full object-cover"
@@ -770,6 +774,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 >
                   <ResponsiveImage
                     src={card.preview}
+                    sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 46vw, (max-width: 1400px) 30vw, 420px"
                     alt={card.alt}
                     loading="lazy"
                     className={`w-full h-full transition-transform duration-700 group-hover:scale-105 ${
@@ -819,6 +824,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 <div className="w-24 h-20 sm:w-28 sm:h-22 shrink-0 rounded-xl overflow-hidden bg-[#FAF6F0] p-1.5 flex items-center justify-center">
                   <ResponsiveImage
                     src={item.image}
+                    sizes="112px"
                     alt={item.alt}
                     loading="lazy"
                     className="w-full h-full object-contain"
@@ -876,6 +882,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 >
                   <ResponsiveImage
                     src={article.image}
+                    sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 46vw, (max-width: 1400px) 23vw, 300px"
                     alt={article.alt}
                     loading="lazy"
                     className={`w-full h-full transition-transform duration-700 group-hover:scale-105 ${

@@ -12,7 +12,7 @@ export function ResponsiveImage({src, sizes, width, height, decoding, onError, .
     {...rest}
     src={defaultVariant.url}
     srcSet={image.variants.map(v=>v.url+' '+v.width+'w').join(', ')}
-    sizes={sizes || '(max-width: 767px) 100vw, 50vw'}
+    sizes={rest.loading === 'lazy' ? 'auto, ' + (sizes || '(max-width: 767px) 100vw, 50vw') : (sizes || '(max-width: 767px) 100vw, 50vw')}
     width={width || image.width}
     height={height || image.height}
     decoding={decoding==='sync'?'async':decoding||'async'}
