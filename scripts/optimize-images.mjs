@@ -6,7 +6,7 @@ import sharp from 'sharp';
 const root = process.cwd();
 const output = path.join(root, 'public/media/optimized');
 const manifest = {};
-const widths = [160, 320, 480, 640, 960, 1280, 1672, 1920];
+const widths = [80, 120, 160, 320, 420, 480, 640, 768, 960, 1280, 1672, 1920];
 const extensions = /\.(jpe?g|png|webp)$/i;
 const references = new Set();
 async function findReferences(dir) {
@@ -37,15 +37,15 @@ for (let i=0; i<files.length; i+=4) {
     const maxWidth=Math.min(width,1920);
     const targetWidths=[...new Set([...widths.filter(w=>w<maxWidth),maxWidth])];
     // Content hash includes the encoding revision; long-lived browser cache is safe.
-    const hash=crypto.createHash('sha256').update(source).update('amrodent-webp-v1').digest('hex').slice(0,20);
+    const hash=crypto.createHash('sha256').update(source).update('amrodent-webp-v2').digest('hex').slice(0,20);
     const isGraphic=info.hasAlpha || /logo|mark|signature/i.test(url);
-    const quality=/hero-banner/i.test(url)?90:85;
+    const quality=/hero-banner/i.test(url)?85:78;
     const variants=[];
     for (const w of targetWidths) {
       const name=hash+'-'+w+'.webp';
       const dest=path.join(output,name);
       const result=await sharp(source).autoOrient().resize({width:w,withoutEnlargement:true})
-        .webp(isGraphic?{lossless:true,effort:4}:{quality,effort:4}).toBuffer();
+        .webp(isGraphic?{quality:85,alphaQuality:100,effort:4}:{quality,effort:4}).toBuffer();
       // Tiny optimizations that would increase bytes are not used at original size.
       if(w===width && result.length>=source.length && variants.length) continue;
       await fs.writeFile(dest,result);
