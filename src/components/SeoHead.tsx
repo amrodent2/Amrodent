@@ -134,6 +134,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
           },
         ],
         hasMap: SITE_CONFIG.googleMapsUrl,
+        mainEntityOfPage: {'@id': `${SITE_CONFIG.siteUrl}/#webpage`},
         sameAs: verifiedSameAs,
         amenityFeature: [
           {
@@ -195,7 +196,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
 
     if (!isNotFound) {
       graph.push({
-        '@type': page.schemaType,
+        '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
       ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: '2026-12-21'} : {}),
         '@id': `${canonicalUrl}#webpage`,
         url: canonicalUrl,
@@ -260,6 +261,8 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
       if (page.faqs.length > 0) {
         graph.push({
           '@type': 'FAQPage',
+          '@id': `${canonicalUrl}#faq`,
+          isPartOf: {'@id': `${canonicalUrl}#webpage`},
           mainEntity: page.faqs.map((faq) => ({
             '@type': 'Question',
             name: faq.question,
