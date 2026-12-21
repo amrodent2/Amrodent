@@ -145,22 +145,7 @@ export function initTrackingScriptsIfConfigured(): void {
     }
   }
 
-  if (metaPixelId && /^\d{8,20}$/.test(metaPixelId)) {
-    const fn: ((...args: unknown[]) => void) & {queue?: unknown[]; loaded?: boolean; version?: string} =
-      function (...args: unknown[]) {
-        fn.queue?.push(args);
-      };
-    fn.queue = [];
-    fn.loaded = true;
-    fn.version = '2.0';
-    window.fbq = fn;
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = 'https://connect.facebook.net/en_US/fbevents.js';
-    document.head.appendChild(script);
-    window.fbq('init', metaPixelId);
-    window.fbq('track', 'PageView');
-  }
+  // Meta website tracking remains disabled pending a verified healthcare privacy review.
 }
 
 // Strict privacy rule: never transmit names, phone numbers, cities, or medical details to analytics/ads.
@@ -188,13 +173,5 @@ export function trackNonPiiEvent(
     }
   }
 
-  if (window.fbq) {
-    if (eventName === 'appointment_submitted') {
-      window.fbq('track', 'Lead');
-    } else if (eventName === 'phone_click') {
-      window.fbq('track', 'Contact');
-    } else if (eventName === 'page_view') {
-      window.fbq('track', 'PageView');
-    }
-  }
+  // Never forward clinic appointment, contact or treatment-page events to Meta.
 }
