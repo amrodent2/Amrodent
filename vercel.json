@@ -1,14 +1,60 @@
 {
-  "redirects": [
+  "rewrites": [
     {
       "source": "/crm",
-      "destination": "https://script.google.com/macros/s/AKfycbwV_kF2F8VLYzCM8IKkjWUPP8kXazU4RnG1PAGv8aYY2OhXy9J1MuZlRmYc98idAvy7/exec",
-      "permanent": false
+      "destination": "/crm/index.html"
+    },
+    {
+      "source": "/crm/",
+      "destination": "/crm/index.html"
     },
     {
       "source": "/staff",
-      "destination": "https://script.google.com/macros/s/AKfycbwV_kF2F8VLYzCM8IKkjWUPP8kXazU4RnG1PAGv8aYY2OhXy9J1MuZlRmYc98idAvy7/exec",
-      "permanent": false
+      "destination": "/crm/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/crm/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; manifest-src 'self'"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/crm/sw.js",
+      "headers": [
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/crm/"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }
