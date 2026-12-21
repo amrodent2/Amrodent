@@ -113,6 +113,16 @@
       "source": "/staff",
       "destination": "/crm-full/",
       "permanent": false
+    },
+    {
+      "source": "/crm/",
+      "destination": "/crm-full/",
+      "permanent": false
+    },
+    {
+      "source": "/staff/",
+      "destination": "/crm-full/",
+      "permanent": false
     }
   ]
 }

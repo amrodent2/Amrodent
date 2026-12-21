@@ -32,6 +32,10 @@ export default function App() {
 
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
 
+  useEffect(() => {
+    if (pathname === '/crm' || pathname === '/staff') window.location.replace('/crm-full/');
+  }, [pathname]);
+
   const page = PAGE_BY_SLUG[pathname];
   const isNotFound = !page;
   const fallbackPage = page || PAGE_BY_SLUG['/'];
