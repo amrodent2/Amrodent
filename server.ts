@@ -111,7 +111,7 @@ function persistAppointmentLocally(entry: StoredAppointment): void {
 app.get('/staff', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.redirect(302, 'https://amrodent-crm-leads.spiffymile1024.chatgpt.site/');
+  res.redirect(302, '/crm/');
 });
 
 app.get('/api/health', (_req, res) => {
