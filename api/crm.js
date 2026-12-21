@@ -142,6 +142,20 @@ async function aiMarketing(req,res){
  }catch{return json(res,502,{error:'AI provider unavailable or timed out.'})}
 }
 
+
+// Read-only marketing insights. Only aggregate advertising statistics; never send patient data to Meta.
+function optMetaConfig(){let account=String(process.env.META_AD_ACCOUNT_ID||'').replace(/^act_/,'');let token=process.env.META_ADS_ACCESS_TOKEN||'';return /^\d{5,30}$/.test(account)&&token?{account,token}:null}
+async function optMetaInsights(req,res){
+ const c=optMetaConfig();if(!c)return json(res,503,{error:'Meta read-only connection is not configured.'});
+ const period=String(req.query.period||'last_7d');if(!['last_7d','last_30d','last_14d'].includes(period))return json(res,400,{error:'Invalid period'});
+ const get=async(path,params)=>{const u=new URL('https://graph.facebook.com/v27.0/act_'+c.account+path);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u,{headers:{Authorization:'Bearer '+c.token},redirect:'error',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Meta authorization or upstream error');return r.json()};
+ try{const [account,data]=await Promise.all([get('',{fields:'currency'}),get('/insights',{level:'campaign',date_preset:period,fields:'campaign_id,campaign_name,date_start,date_stop,spend,impressions,reach,clicks,actions',limit:'100'})]);
+ const num=x=>{const n=Number(x);return x!==null&&x!==undefined&&x!==''&&Number.isFinite(n)&&n>=0?n:null};
+ const rows=(Array.isArray(data.data)?data.data:[]).slice(0,100).filter(x=>/^\d+$/.test(x.campaign_id||'')).map(x=>({id:x.campaign_id,name:String(x.campaign_name||'').slice(0,150),start:String(x.date_start||'').slice(0,10),end:String(x.date_stop||'').slice(0,10),spend:num(x.spend),impressions:num(x.impressions),reach:num(x.reach),clicks:num(x.clicks),reportedLead:num((Array.isArray(x.actions)?x.actions:[]).find(a=>a.action_type==='lead')?.value)}));
+ return json(res,200,{rows,currency:/^[A-Z]{3}$/.test(account.currency||'')?account.currency:'',partial:!!data.paging?.next,at:new Date().toISOString()});
+ }catch{return json(res,502,{error:'Meta insights unavailable: verify account permissions and access token.'})}
+}
+
 export default async function handler(req,res){res.setHeader('Cache-Control','no-store, private');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Vary','Cookie');const c=env(),action=String(req.query?.action||'session'),session=ready(c)?open(c,cookie(req,MAIN)):null;
 try{
 if(req.headers.host!=='www.amrodent.co.il'&&req.headers.host!=='amrodent.co.il'){if(action==='session'&&req.method==='GET')return json(res,200,{configured:false,authenticated:false});return json(res,403,{error:'Preview does not access private records'})}
@@ -153,6 +167,8 @@ if(!session||session.email!==OWNER)return json(res,401,{error:'Unauthorized'});
 if(req.method==='POST'&&req.headers.origin!==ORIGIN)return json(res,403,{error:'Forbidden'});
 if(action==='logout'&&req.method==='POST'){res.setHeader('Set-Cookie',ck(MAIN,'',0));return json(res,200,{ok:true})}
 
+if(action==='full-opt-status'&&req.method==='GET')return json(res,200,{configured:!!optMetaConfig(),readOnly:true});
+if(action==='full-opt-insights'&&req.method==='GET')return await optMetaInsights(req,res);
 if(action==='full-ai-status'&&req.method==='GET')return json(res,200,{configured:!!aiCredential(req),model:AI_MODEL});
 if(action==='full-ai-marketing'&&req.method==='POST')return await aiMarketing(req,res);
 if(action==='full-audit'&&req.method==='GET')return json(res,200,await fullAudit(c,session.token));
