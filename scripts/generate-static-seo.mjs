@@ -129,6 +129,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
         name: SITE_CONFIG.doctorNameHe,
         alternateName: SITE_CONFIG.doctorNameEn,
         jobTitle: SITE_CONFIG.doctorRoleHe,
+          url: `${SITE_URL}/about-dr-amro`,
           knowsAbout: ['רופא שיניים', 'רפואת שיניים', 'השתלות שיניים', 'שיקום הפה', 'כירורגיה דנטלית'],
           knowsLanguage: ['he', 'ar', 'en'],
         image: `${SITE_URL}/media/images/dr-amro-portrait-2.jpg`,
@@ -196,11 +197,13 @@ function buildStaticJsonLd(page, canonical, ogImg) {
     for (const vid of videoList) {
       graph.push({
         '@type': 'VideoObject',
+        '@id': `${SITE_URL}${vid.localSrc}#video`,
+        about: {'@id': `${SITE_URL}/#clinic`},
         name: vid.titleHe,
         description: vid.descriptionHe,
         thumbnailUrl: [`${SITE_URL}${vid.posterSrc}`],
         contentUrl: `${SITE_URL}${vid.localSrc}`,
-        uploadDate: '2026-01-01T00:00:00+02:00',
+        // Upload date omitted until verified from original media records.
         duration: vid.durationSec ? `PT${vid.durationSec}S` : undefined,
         inLanguage: 'he-IL',
         publisher: {'@id': `${SITE_URL}/#clinic`},
