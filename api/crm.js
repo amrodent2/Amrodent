@@ -100,6 +100,39 @@ async function fullPut(c,token,b){if(!fullValid(b))return {status:400,error:'Inv
 
 function json(res,code,obj){res.status(code).json(obj)}
 function safeBody(req){if(typeof req.body==='string')return JSON.parse(req.body);return req.body||{}}
+
+const AI_MODEL='openai/gpt-4.1-mini';
+const AI_TOPICS=['implants','rehabilitation','consultation','general'];
+function aiCredential(req){return process.env.AI_GATEWAY_API_KEY||req.headers['x-vercel-oidc-token']||process.env.VERCEL_OIDC_TOKEN||''}
+function aiSanitize(b){
+ if(!b||typeof b!=='object'||!['analysis','creative','budget'].includes(b.mode)||!AI_TOPICS.includes(b.topic)||!['he','ar'].includes(b.language))return null;
+ const fields=['leads','contacted','booked','arrived','noShow','spend','impressions','clicks','dailyBudget'];
+ const metrics={};
+ for(const k of fields){const n=b.metrics?.[k];if(n===null||n===undefined){if(['leads','contacted','booked','arrived','noShow'].includes(k))return null;metrics[k]=null;continue}
+ if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>1000000000||(!['spend','dailyBudget'].includes(k)&&!Number.isInteger(n)))return null;metrics[k]=n}
+ if(['contacted','booked','arrived','noShow'].some(k=>metrics[k]>metrics.leads))return null;
+ if(metrics.clicks!==null&&metrics.impressions!==null&&metrics.clicks>metrics.impressions)return null;
+ const period=['7','30','90','all'].includes(b.period)?b.period:'all';
+ return {mode:b.mode,topic:b.topic,language:b.language,period,metrics};
+}
+function aiOutput(raw){if(typeof raw!=='string'||raw.length>24000)return null;let parsed;try{parsed=JSON.parse(raw.replace(/^\s*```(?:json)?\s*/i,'').replace(/\s*```\s*$/,''))}catch{return null}
+ const bounded=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
+ const recommendations=Array.isArray(parsed.recommendations)?parsed.recommendations.slice(0,6).map(r=>({title:bounded(r?.title,150),reason:bounded(r?.reason,800),action:bounded(r?.action,800)})).filter(r=>r.title&&r.action):[];
+ const ads=Array.isArray(parsed.ads)?parsed.ads.slice(0,4).map(a=>({headline:bounded(a?.headline,150),copy:bounded(a?.copy,1800),format:bounded(a?.format,100),reason:bounded(a?.reason,500)})).filter(a=>a.headline&&a.copy):[];
+ const summary=bounded(parsed.summary,2000);return summary?{summary,recommendations,ads}:null
+}
+async function aiMarketing(req,res){
+ const b=aiSanitize(safeBody(req));if(!b)return json(res,400,{error:'Invalid aggregate marketing inputs'});
+ const token=aiCredential(req);if(!token)return json(res,503,{error:'AI Gateway is not configured for this deployment.'});
+ // Only a fixed enum and numeric aggregate metrics can leave the CRM. No lead records, names, contact details, or free-text fields.
+ const sys='You are a dental clinic marketing analyst for AmroDent in Jerusalem. Use aggregate counts only. Return a single JSON object with keys summary (string, Arabic), recommendations (array of title,reason,action strings in Arabic), ads (array of headline,copy,format,reason strings). Ads should be in requested he or ar language, reasons Arabic. Give distinct practical recommendations based on supplied metrics. No invented metrics, no financial promises, no health guarantees, no personal-attribute targeting, no clinical advice. Do not present CRM cohort counts as Meta-attributed results. Missing values are unknown; say so. Budget guidance is hypothetical, never an instruction to publish or increase spend. For creative mode return three distinct ad variants; for analysis or budget mode ads are optional. No external tools. Keep it concise.';
+ try{const r=await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({model:AI_MODEL,messages:[{role:'system',content:sys},{role:'user',content:JSON.stringify(b)}],temperature:0.4,max_tokens:1800,response_format:{type:'json_object'}}),signal:AbortSignal.timeout(25000),redirect:'error'});
+ if(!r.ok)return json(res,502,{error:r.status===402?'AI Gateway credit or budget unavailable.':r.status===401||r.status===403?'AI Gateway authentication or account verification required.':r.status===429?'AI Gateway rate limit. Try again later.':'AI provider unavailable.'});
+ const v=await r.json(),report=aiOutput(v.choices?.[0]?.message?.content);if(!report)return json(res,502,{error:'AI response could not be validated.'});
+ return json(res,200,{model:AI_MODEL,report,generatedAt:new Date().toISOString()})
+ }catch{return json(res,502,{error:'AI provider unavailable or timed out.'})}
+}
+
 export default async function handler(req,res){res.setHeader('Cache-Control','no-store, private');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Vary','Cookie');const c=env(),action=String(req.query?.action||'session'),session=ready(c)?open(c,cookie(req,MAIN)):null;
 try{
 if(req.headers.host!=='www.amrodent.co.il'&&req.headers.host!=='amrodent.co.il'){if(action==='session'&&req.method==='GET')return json(res,200,{configured:false,authenticated:false});return json(res,403,{error:'Preview does not access private records'})}
@@ -111,6 +144,8 @@ if(!session||session.email!==OWNER)return json(res,401,{error:'Unauthorized'});
 if(req.method==='POST'&&req.headers.origin!==ORIGIN)return json(res,403,{error:'Forbidden'});
 if(action==='logout'&&req.method==='POST'){res.setHeader('Set-Cookie',ck(MAIN,'',0));return json(res,200,{ok:true})}
 
+if(action==='full-ai-status'&&req.method==='GET')return json(res,200,{configured:!!aiCredential(req),model:AI_MODEL});
+if(action==='full-ai-marketing'&&req.method==='POST')return await aiMarketing(req,res);
 if(action==='full-state'&&req.method==='GET')return json(res,200,await fullGet(c,session.token));
 if(action==='full-state'&&req.method==='POST'){const r=await fullPut(c,session.token,safeBody(req));return json(res,r.status,r.status===200?{revision:r.revision}:{error:r.error})}
 if(action==='full-sheet-config'&&req.method==='GET')return json(res,200,{connected:true,endpoint:''});
