@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/crm.mjs": { "includeFiles": "crm/assets/**", "maxDuration": 60 }
+  },
+  "rewrites": [
+    { "source": "/crm", "destination": "/api/crm?crmPath=" },
+    { "source": "/crm/:path*", "destination": "/api/crm?crmPath=:path*" }
+  ]
+}

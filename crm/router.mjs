@@ -49,23 +49,7 @@ function fileBucket(root){
  async put(key,value){const p=target(key),tmp=p+'.'+randomBytes(10).toString('hex');const bytes=typeof value==='string'?value:Buffer.from(value);try{fs.writeFileSync(tmp,bytes,{mode:0o600,flag:'wx'});fs.renameSync(tmp,p)}finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}}
  };
 }
-export function createCRM(config=process.env){
- let runtime;
- function setup(){
-  if(runtime)return runtime;
-  if(config.CRM_ENABLED!=='true'||!config.CRM_DATA_DIR||!path.isAbsolute(config.CRM_DATA_DIR))throw Error('Disabled');
-  let origin=new URL(config.CRM_ORIGIN||'');
-  if(origin.protocol!=='https:'||origin.origin!==config.CRM_ORIGIN||origin.username||origin.password)throw Error('Invalid origin');
-  const match=/^scrypt:([a-f0-9]{32}):([a-f0-9]{128})$/.exec(config.CRM_PASSWORD_HASH||'');
-  if(!match)throw Error('Missing password hash');
-  // Require a pre-existing private persistent directory outside this source checkout.
-  const root=fs.realpathSync(config.CRM_DATA_DIR),cwd=fs.realpathSync(process.cwd());
-  if(root===cwd||root.startsWith(cwd+path.sep)||!fs.statSync(root).isDirectory()||(fs.statSync(root).mode&0o077)!==0)throw Error('Unsafe storage directory');
-  const dbPath=path.join(root,'amrodent-crm.sqlite');
-  if(!fs.existsSync(dbPath)){const fd=fs.openSync(dbPath,'wx',0o600);fs.closeSync(fd)}
-  const dbInfo=fs.lstatSync(dbPath);
-  if(!dbInfo.isFile()||(dbInfo.mode&0o077)!==0)throw Error('Unsafe database permissions');
-  const sqlite=new DatabaseSync(dbPath);
+export function initializeDatabase(sqlite){
   sqlite.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
    CREATE TABLE IF NOT EXISTS crm_state (user_id TEXT PRIMARY KEY NOT NULL, revision INTEGER NOT NULL, payload TEXT NOT NULL, updated_at TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS sheet_connection (user_id TEXT PRIMARY KEY NOT NULL, endpoint TEXT NOT NULL, secret TEXT NOT NULL, updated_at TEXT NOT NULL);
@@ -73,9 +57,32 @@ export function createCRM(config=process.env){
    CREATE TABLE IF NOT EXISTS meta_campaign_jobs (user_id TEXT NOT NULL,draft_id TEXT NOT NULL,state TEXT NOT NULL,meta_id TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(user_id,draft_id));
    CREATE TABLE IF NOT EXISTS crm_sessions (token_hash TEXT PRIMARY KEY, expiry INTEGER NOT NULL);
    CREATE TABLE IF NOT EXISTS crm_login_limits (key TEXT PRIMARY KEY, failures INTEGER NOT NULL, expiry INTEGER NOT NULL);`);
+}
+export function createCRM(config=process.env, externalStorage=null){
+ let runtime;
+ function setup(){
+  if(runtime)return runtime;
+  if(config.CRM_ENABLED!=='true'||(!externalStorage&&(!config.CRM_DATA_DIR||!path.isAbsolute(config.CRM_DATA_DIR))))throw Error('Disabled');
+  let origin=new URL(config.CRM_ORIGIN||'');
+  if(origin.protocol!=='https:'||origin.origin!==config.CRM_ORIGIN||origin.username||origin.password)throw Error('Invalid origin');
+  const match=/^scrypt:([a-f0-9]{32}):([a-f0-9]{128})$/.exec(config.CRM_PASSWORD_HASH||'');
+  if(!match)throw Error('Missing password hash');
+  let sqlite,bucket;
+  if(externalStorage){sqlite=externalStorage.sqlite;bucket=externalStorage.bucket}
+  else{
+  // Require a pre-existing private persistent directory outside this source checkout.
+  const root=fs.realpathSync(config.CRM_DATA_DIR),cwd=fs.realpathSync(process.cwd());
+  if(root===cwd||root.startsWith(cwd+path.sep)||!fs.statSync(root).isDirectory()||(fs.statSync(root).mode&0o077)!==0)throw Error('Unsafe storage directory');
+  const dbPath=path.join(root,'amrodent-crm.sqlite');
+  if(!fs.existsSync(dbPath)){const fd=fs.openSync(dbPath,'wx',0o600);fs.closeSync(fd)}
+  const dbInfo=fs.lstatSync(dbPath);
+  if(!dbInfo.isFile()||(dbInfo.mode&0o077)!==0)throw Error('Unsafe database permissions');
+  sqlite=new DatabaseSync(dbPath);bucket=fileBucket(root);
+  }
+  initializeDatabase(sqlite);
   runtime={origin:origin.origin,username:config.CRM_USERNAME||'admin',authVersion:hash((config.CRM_USERNAME||'admin')+':'+config.CRM_PASSWORD_HASH),salt:Buffer.from(match[1],'hex'),password:Buffer.from(match[2],'hex'),sqlite,
    // Integrations are initially disabled. Enable separately after migration and explicit authorization.
-   env:{DB:sqliteAdapter(sqlite),BUCKET:fileBucket(root)}};
+   env:{DB:sqliteAdapter(sqlite),BUCKET:bucket}};
   return runtime;
  }
  function tokenFrom(req){
@@ -140,7 +147,7 @@ export function createCRM(config=process.env){
   return new Response(result.body,{status:result.status,headers});
  }
  return {async fetch(request,clientKey){try{return await serve(request,clientKey)}catch{return json({error:'CRM request could not be completed'},500)}},
- close(){runtime?.sqlite.close();runtime=undefined}};
+ close(){if(!externalStorage)runtime?.sqlite.close();runtime=undefined}};
 }
 // Express adapter: install BEFORE the marketing site's JSON parser, and never serve CRM files via public/.
 export function installCRM(app,express,config=process.env){
