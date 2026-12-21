@@ -56,12 +56,12 @@
   "redirects": [
     {
       "source": "/crm",
-      "destination": "https://script.google.com/macros/s/AKfycbwV_kF2F8VLYzCM8IKkjWUPP8kXazU4RnG1PAGv8aYY2OhXy9J1MuZlRmYc98idAvy7/exec",
+      "destination": "/crm-v2/",
       "permanent": false
     },
     {
       "source": "/staff",
-      "destination": "https://script.google.com/macros/s/AKfycbwV_kF2F8VLYzCM8IKkjWUPP8kXazU4RnG1PAGv8aYY2OhXy9J1MuZlRmYc98idAvy7/exec",
+      "destination": "/crm-v2/",
       "permanent": false
     }
   ]

@@ -111,7 +111,7 @@ function persistAppointmentLocally(entry: StoredAppointment): void {
 app.get(['/staff', '/crm'], (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  res.redirect(302, 'https://script.google.com/macros/s/AKfycbwV_kF2F8VLYzCM8IKkjWUPP8kXazU4RnG1PAGv8aYY2OhXy9J1MuZlRmYc98idAvy7/exec');
+  res.redirect(302, '/crm-v2/');
 });
 
 app.get('/api/health', (_req, res) => {
