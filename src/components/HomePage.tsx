@@ -323,7 +323,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             <p className="text-xs md:text-sm text-[#E8DFD0]/80">רפואת שיניים מתקדמת באווירה אישית</p>
           </div>
           <div className="rounded-[24px] p-2 sm:p-3 bg-gradient-to-br from-[#E5B08B]/40 via-[#FFFFFF]/5 to-[#B87345]/30 border border-[#E5B08B]/40 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)] backdrop-blur-xl">
-            <ClinicVideoPlayer video={CLINIC_VIDEOS.clinicPromo} theme="dark" compactCaption autoPlayOnView />
+            <ClinicVideoPlayer video={CLINIC_VIDEOS.clinicPromo} theme="dark" compactCaption />
           </div>
           <button type="button" onClick={onBookClick} className="btn-copper-glow w-full sm:w-auto mx-auto flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm font-semibold text-white cursor-pointer">
             <Calendar className="w-4 h-4" aria-hidden="true" />
