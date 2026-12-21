@@ -44,11 +44,13 @@ function CookieConsent() {
         הגדרות פרטיות
       </button>
 
+      <style>{`@media (max-width: 767px) { .amro-cookie-panel { padding: 12px !important; bottom: 64px !important; left: 8px !important; right: 8px !important; box-shadow: 0 2px 8px #0002 !important; } .amro-cookie-title { font-size: 16px !important; margin-bottom: 4px !important; } .amro-cookie-description { font-size: 12px !important; line-height: 1.45 !important; margin-bottom: 8px !important; } .amro-cookie-panel button { padding: 8px !important; font-size: 13px; } }`}</style>
       {visible && (
         <section
           dir="rtl"
           role="region"
           aria-label="הגדרות פרטיות ועוגיות"
+          className="amro-cookie-panel"
           style={{
             position: 'fixed',
             bottom: 20,
@@ -66,7 +68,7 @@ function CookieConsent() {
             fontFamily: 'Heebo, sans-serif'
           }}
         >
-          <h2 style={{
+          <h2 className="amro-cookie-title" style={{
             fontSize: 22,
             fontWeight: 700,
             marginBottom: 12
@@ -74,7 +76,7 @@ function CookieConsent() {
             הגדרות פרטיות ועוגיות
           </h2>
 
-          <p style={{
+          <p className="amro-cookie-description" style={{
             fontSize: 14,
             lineHeight: 1.8,
             marginBottom: 20
