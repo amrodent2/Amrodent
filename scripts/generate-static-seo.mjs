@@ -307,7 +307,7 @@ fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
 // robots.txt
 fs.writeFileSync(
   path.resolve(distDir, 'robots.txt'),
-  `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+  `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /crm-full/\nDisallow: /crm-v2/\nSitemap: ${SITE_URL}/sitemap.xml\n`,
   'utf8'
 );
 
@@ -324,7 +324,7 @@ console.log(`Generated ${ALL_PAGES.length} static SEO HTML pages (100% single-so
 const seen = new Set();
 for (const page of ALL_PAGES) {
   const url = SITE_URL + page.slug;
-  if (seen.has(url) || /^\/(crm|staff|api)(\/|$)/i.test(page.slug)) throw new Error('Invalid public SEO route: ' + page.slug);
+  if (seen.has(url) || /^\/(crm(?:-[^/]+)?|staff|api)(\/|$)/i.test(page.slug)) throw new Error('Invalid public SEO route: ' + page.slug);
   seen.add(url);
   const file = path.join(distDir, page.slug.replace(/^\//, ''), 'index.html');
   const html = fs.readFileSync(file, 'utf8');
