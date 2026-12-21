@@ -90,6 +90,15 @@ function fullValid(b){
   if(JSON.stringify(x).length>1200000)return false;
   let phones=new Set();for(const l of x.leads){const p=phone(l?.phone);if(!l||typeof l.id!=='string'||l.id.length>200||!p||!validName(s(l.name))||s(l.name).length>250||!status(l.status)||phones.has(p)||s(l.notes).length>10000)return false;phones.add(p)}return true
 }
+async function fullAudit(c,token){
+ const tab=(await tabs(token,c.storage)).find(x=>x.title===FULL_TAB);
+ if(!tab)return {total:0,entries:[],ignored:0};
+ const rows=tab.gridProperties?.rowCount||500;if(rows>20000)throw Error('State storage capacity reached');
+ const result=await google(root(c.storage)+'/values/'+encodeURIComponent("'"+FULL_TAB+"'!A1:C"+rows)+'?valueRenderOption=UNFORMATTED_VALUE',token);
+ let revision='0',total=0,ignored=0,entries=[];
+ for(const v of result.values||[]){if(!v[0])continue;if(!/^r[a-f0-9]{32}$/.test(v[0])||String(v[1])!==revision){ignored++;continue}revision=v[0];total++;const at=typeof v[2]==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v[2])?v[2]:null;entries.push({revision,at});if(entries.length>100)entries.shift()}
+ return {total,entries:entries.reverse(),ignored};
+}
 async function fullGet(c,token){let [current,records]=await Promise.all([fullHistory(c,token),list(c,token)]);const state=composeFull(current.state,records);return {revision:current.revision,state}}
 async function fullPut(c,token,b){if(!fullValid(b))return {status:400,error:'Invalid CRM state — check names and phone numbers'};let h=await fullHistory(c,token);if(h.revision!==b.revision)return {status:409,error:'Revision conflict'};await ensureFullTab(c,token);
   const records=await list(c,token);const state=composeFull(b.state,records);const encoded=zlib.gzipSync(Buffer.from(JSON.stringify(state))).toString('base64');const chunks=encoded.match(/.{1,40000}/g)||[];if(chunks.length>29)return {status:413,error:'CRM state exceeds storage capacity'};
@@ -146,6 +155,7 @@ if(action==='logout'&&req.method==='POST'){res.setHeader('Set-Cookie',ck(MAIN,''
 
 if(action==='full-ai-status'&&req.method==='GET')return json(res,200,{configured:!!aiCredential(req),model:AI_MODEL});
 if(action==='full-ai-marketing'&&req.method==='POST')return await aiMarketing(req,res);
+if(action==='full-audit'&&req.method==='GET')return json(res,200,await fullAudit(c,session.token));
 if(action==='full-state'&&req.method==='GET')return json(res,200,await fullGet(c,session.token));
 if(action==='full-state'&&req.method==='POST'){const r=await fullPut(c,session.token,safeBody(req));return json(res,r.status,r.status===200?{revision:r.revision}:{error:r.error})}
 if(action==='full-sheet-config'&&req.method==='GET')return json(res,200,{connected:true,endpoint:''});
