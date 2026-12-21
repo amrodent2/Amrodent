@@ -37,6 +37,9 @@ export const ROUTE_OG_IMAGE: Record<string, string> = {
 };
 
 export const SEO_KEYWORDS_HE = [
+  'רופא שיניים',
+  'השתלת שיניים',
+  'השתלות שיניים',
   'מרפאת שיניים בירושלים',
   'רופא שיניים בירושלים',
   'השתלות שיניים בירושלים',
