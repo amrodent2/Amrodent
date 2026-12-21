@@ -268,7 +268,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   src={BRAND_VISUALS.signature}
                   sizes="100px"
                   alt="חתימת ד״ר עמרו"
-                  className="w-auto h-10 sm:h-12 object-contain mix-blend-multiply"
+                  className="hero-doctor-quote-ink w-auto h-12 sm:h-14 object-contain"
                 />
                 <span>ד״ר עמרו</span>
               </div>

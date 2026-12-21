@@ -282,13 +282,26 @@
   width: calc(100% - 1.5rem);
   max-width: 25rem;
   padding: 0.9rem 1.1rem 0.85rem;
-  border: 1px solid #c38d62;
+  border: 1px solid rgba(229, 176, 139, 0.48);
   border-radius: 1rem;
-  background: linear-gradient(145deg, #fff8ef, #efdfce);
-  color: #39291f;
-  box-shadow: 0 12px 26px #17100d33, inset 0 1px 0 #fff9;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(64, 48, 37, .84), rgba(27, 22, 19, .93) 68%, rgba(48, 34, 25, .88));
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  backdrop-filter: blur(22px) saturate(125%);
+  color: #fff7ed;
+  box-shadow: 0 14px 38px #100b0780, inset 0 1px 0 #fce4ce38, inset 0 -1px 0 #bb805729;
   text-align: right;
   animation: hero-doctor-quote-arrive 750ms cubic-bezier(.2,.75,.25,1) 350ms both;
+}
+.hero-doctor-quote::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e9ba92d9, transparent);
+  pointer-events: none;
 }
 .hero-doctor-quote-close {
   position: absolute;
@@ -298,32 +311,43 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  color: #754931;
+  color: #e9c2a5;
   border-radius: 50%;
   cursor: pointer;
 }
-.hero-doctor-quote-close:hover { background: #b8734518; }
-.hero-doctor-quote-close:focus-visible { outline: 2px solid #8c4525; outline-offset: -4px; }
+.hero-doctor-quote-close:hover { background: #e5b08b20; }
+.hero-doctor-quote-close:focus-visible { outline: 2px solid #f3c299; outline-offset: -4px; }
 .hero-doctor-quote-mark {
   display: block;
   height: 1.4rem;
   font-size: 2.4rem;
   line-height: 1;
-  color: #a6532f;
+  color: #e5b08b;
 }
 .hero-doctor-quote-text {
   margin: 0.35rem 0 0;
   font-size: 1rem;
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 400;
+  text-shadow: 0 1px 8px #100b0766;
 }
 .hero-doctor-quote-signature {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.55rem;
-  color: #754931;
+  direction: ltr;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid #e5b08b26;
+  color: #e9c2a5;
   font-size: 0.76rem;
+}
+.hero-doctor-quote-signature span { direction: rtl; }
+.hero-doctor-quote-ink {
+  mix-blend-mode: screen;
+  filter: grayscale(1) invert(1) sepia(.8) saturate(1.5);
+  max-width: 100px;
 }
 @media (min-width: 1024px) {
   .hero-doctor-quote {
@@ -343,7 +367,7 @@
   .hero-doctor-quote-signature { margin-top: clamp(0.35rem, 1vw, 0.85rem); }
 }
 @keyframes hero-doctor-quote-arrive {
-  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  from { opacity: 0; transform: translateY(9px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
