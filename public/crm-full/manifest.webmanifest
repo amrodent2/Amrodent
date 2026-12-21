@@ -1,0 +1,20 @@
+{
+  "id": "/crm-full/",
+  "name": "AmroDent CRM",
+  "short_name": "AmroDent",
+  "start_url": "/crm-full/",
+  "scope": "/crm-full/",
+  "display": "standalone",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#f5f0e8",
+  "theme_color": "#161412",
+  "icons": [
+    {
+      "src": "/media/amrodent-logo.png?v=2",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 const ORIGIN='https://www.amrodent.co.il', CALLBACK=ORIGIN+'/api/crm?action=callback';
 const OWNER='amrodent2@gmail.com', MAIN='__Host-amrodent_crm', FLOW='__Host-amrodent_flow';
 const STATUSES=['new','contacted','booked','arrived','no_show','closed'];
@@ -25,6 +26,37 @@ async function list(c,token){let [main,local]=await Promise.all([read(token,c.so
 let copy=local.find(a=>a.range.includes('CRM Follow-up'));if(copy)merge(copy.values||[],map,false,true);
 let updates=local.find(a=>a.range.includes('Updates'));if(!updates)throw Error('Storage not available');for(let v of (updates.values||[]).slice(1)){let p=phone(v[1]);if(!p)continue;let old=map.get(p);if(!old&&validName(s(v[7]))){old={id:p,name:s(v[7]),phone:p,area:s(v[8]),source:'Manual',campaign:'',date:date(v[0])};map.set(p,old)}if(!old)continue;Object.assign(old,{status:status(v[2])||'new',notes:s(v[3]),next:date(v[4]),appointment:date(v[5]),owner:s(v[6]),lastFollowUp:s(v[0])})}
 return [...map.values()].map(r=>({...r,status:r.status||'new'})).sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+
+const FULL_TAB='FullCRM State', fullRoot=()=>({leads:[],he:false,sheet:'https://docs.google.com/spreadsheets/d/1eqfBeA48XwjcfvPp7dK-L-vDqrnL0ppCjH54anrjcE0/edit'});
+function composeFull(snapshot,records){
+  const state=snapshot&&Array.isArray(snapshot.leads)?{...snapshot,leads:[...snapshot.leads]}:fullRoot();
+  const byPhone=new Map();
+  for(const raw of state.leads){let p=phone(raw.phone);if(!p||!validName(s(raw.name)))continue;const x={...raw,phone:p,status:status(raw.status)||'new'};if(!byPhone.has(p))byPhone.set(p,x)}
+  for(const r of records){const p=phone(r.phone);if(!p)continue;let x=byPhone.get(p);
+    if(!x){x={...r,id:p,history:[],last:r.lastFollowUp?s(r.lastFollowUp).slice(0,16):'',everContacted:['contacted','booked','arrived','no_show'].includes(r.status),everBooked:['booked','arrived','no_show'].includes(r.status),everArrived:r.status==='arrived'};byPhone.set(p,x)}
+    else {for(let k of ['name','area','source','campaign','date','owner','notes','next','appointment'])if(!x[k]&&r[k])x[k]=r[k];if(!x.last&&r.lastFollowUp)x.last=s(r.lastFollowUp).slice(0,16)}
+  }
+  state.leads=[...byPhone.values()].sort((a,b)=>s(b.date).localeCompare(s(a.date)));return state
+}
+async function fullHistory(c,token){const t=(await tabs(token,c.storage)).find(x=>x.title===FULL_TAB);if(!t)return {revision:'0',state:null,exists:false};const rows=t.gridProperties?.rowCount||500;if(rows>20000)throw Error('State storage capacity reached');const uri=range=>root(c.storage)+'/values/'+encodeURIComponent("'"+FULL_TAB+"'!"+range)+'?valueRenderOption=UNFORMATTED_VALUE';const index=await google(uri('A1:B'+rows),token);
+  let revision='0',row=0;for(const [i,v] of (index.values||[]).entries()){if(v[0]&&String(v[1])===revision&&/^r[a-f0-9]{32}$/.test(v[0])){revision=v[0];row=i+1}}
+  if(!row)return {revision,state:null,exists:true};const data=await google(uri('A'+row+':AF'+row),token);const v=data.values?.[0];if(v?.[0]!==revision)throw Error('Concurrent state read');
+  try{const state=JSON.parse(zlib.gunzipSync(Buffer.from(v.slice(3).join(''),'base64'),{maxOutputLength:1500000}).toString());if(!Array.isArray(state.leads))throw Error('Invalid state');return {revision,state,exists:true}}catch{throw Error('State storage damaged')}
+}
+async function ensureFullTab(c,token){if((await tabs(token,c.storage)).some(x=>x.title===FULL_TAB))return;try{await google(root(c.storage)+':batchUpdate',token,{method:'POST',body:JSON.stringify({requests:[{addSheet:{properties:{title:FULL_TAB,gridProperties:{rowCount:500,columnCount:32}}}}]})})}catch(e){if(!(await tabs(token,c.storage)).some(x=>x.title===FULL_TAB))throw e}}
+function fullValid(b){
+  const x=b?.state;if(typeof b?.revision!=='string'||!x||!Array.isArray(x.leads)||x.leads.length>12000)return false;
+  if(JSON.stringify(x).length>1200000)return false;
+  let phones=new Set();for(const l of x.leads){const p=phone(l?.phone);if(!l||typeof l.id!=='string'||l.id.length>200||!p||!validName(s(l.name))||s(l.name).length>250||!status(l.status)||phones.has(p)||s(l.notes).length>10000)return false;phones.add(p)}return true
+}
+async function fullGet(c,token){let [current,records]=await Promise.all([fullHistory(c,token),list(c,token)]);const state=composeFull(current.state,records);return {revision:current.revision,state}}
+async function fullPut(c,token,b){if(!fullValid(b))return {status:400,error:'Invalid CRM state — check names and phone numbers'};let h=await fullHistory(c,token);if(h.revision!==b.revision)return {status:409,error:'Revision conflict'};await ensureFullTab(c,token);
+  const records=await list(c,token);const state=composeFull(b.state,records);const encoded=zlib.gzipSync(Buffer.from(JSON.stringify(state))).toString('base64');const chunks=encoded.match(/.{1,40000}/g)||[];if(chunks.length>29)return {status:413,error:'CRM state exceeds storage capacity'};
+  const revision='r'+crypto.randomBytes(16).toString('hex');
+  await google(root(c.storage)+'/values/'+encodeURIComponent("'"+FULL_TAB+"'!A:AF")+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',token,{method:'POST',body:JSON.stringify({values:[[revision,h.revision,new Date().toISOString(),...chunks]]})});
+  const readback=await fullHistory(c,token);if(readback.revision!==revision)return {status:409,error:'Revision conflict'};return {status:200,revision}
+}
+
 function json(res,code,obj){res.status(code).json(obj)}
 function safeBody(req){if(typeof req.body==='string')return JSON.parse(req.body);return req.body||{}}
 export default async function handler(req,res){res.setHeader('Cache-Control','no-store, private');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Vary','Cookie');const c=env(),action=String(req.query?.action||'session'),session=ready(c)?open(c,cookie(req,MAIN)):null;
@@ -32,11 +64,20 @@ try{
 if(req.headers.host!=='www.amrodent.co.il'&&req.headers.host!=='amrodent.co.il'){if(action==='session'&&req.method==='GET')return json(res,200,{configured:false,authenticated:false});return json(res,403,{error:'Preview does not access private records'})}
 if(action==='session'&&req.method==='GET')return json(res,200,{configured:ready(c),authenticated:session?.email===OWNER});
 if(!ready(c))return json(res,503,{error:'Google OAuth setup required'});
-if(action==='login'&&req.method==='GET'){const state=rnd(),verifier=rnd(),challenge=crypto.createHash('sha256').update(verifier).digest('base64url');res.setHeader('Set-Cookie',ck(FLOW,seal(c,{state,verifier,exp:Date.now()+600000}),600));let q=new URLSearchParams({client_id:c.client,redirect_uri:CALLBACK,response_type:'code',scope,state,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account',login_hint:OWNER});return res.redirect(302,'https://accounts.google.com/o/oauth2/v2/auth?'+q)}
-if(action==='callback'&&req.method==='GET'){let f=open(c,cookie(req,FLOW));res.setHeader('Set-Cookie',ck(FLOW,'',0));if(!f||req.query.state!==f.state||typeof req.query.code!=='string')return res.redirect(302,ORIGIN+'/crm-v2/?error=login');let tok=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code:req.query.code,client_id:c.client,client_secret:c.secret,redirect_uri:CALLBACK,grant_type:'authorization_code',code_verifier:f.verifier}),redirect:'error'});if(!tok.ok)return res.redirect(302,ORIGIN+'/crm-v2/?error=login');let t=await tok.json();if(!t.access_token||!t.scope?.split(' ').includes('https://www.googleapis.com/auth/spreadsheets'))return res.redirect(302,ORIGIN+'/crm-v2/?error=permission');let u=await google('https://openidconnect.googleapis.com/v1/userinfo',t.access_token);if(u.email?.toLowerCase()!==OWNER||u.email_verified!==true)return res.redirect(302,ORIGIN+'/crm-v2/?error=owner');let sec=Math.min(3300,Math.max(0,Number(t.expires_in)-60));if(!sec)throw Error('Invalid token expiry');res.setHeader('Set-Cookie',[ck(FLOW,'',0),ck(MAIN,seal(c,{email:OWNER,token:t.access_token,exp:Date.now()+sec*1000}),sec)]);return res.redirect(302,ORIGIN+'/crm-v2/')}
+if(action==='login'&&req.method==='GET'){const state=rnd(),verifier=rnd(),challenge=crypto.createHash('sha256').update(verifier).digest('base64url');res.setHeader('Set-Cookie',ck(FLOW,seal(c,{state,verifier,view:req.query.view==='full'?'full':'basic',exp:Date.now()+600000}),600));let q=new URLSearchParams({client_id:c.client,redirect_uri:CALLBACK,response_type:'code',scope,state,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account',login_hint:OWNER});return res.redirect(302,'https://accounts.google.com/o/oauth2/v2/auth?'+q)}
+if(action==='callback'&&req.method==='GET'){let f=open(c,cookie(req,FLOW));res.setHeader('Set-Cookie',ck(FLOW,'',0));if(!f||req.query.state!==f.state||typeof req.query.code!=='string')return res.redirect(302,ORIGIN+'/crm-v2/?error=login');let tok=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code:req.query.code,client_id:c.client,client_secret:c.secret,redirect_uri:CALLBACK,grant_type:'authorization_code',code_verifier:f.verifier}),redirect:'error'});if(!tok.ok)return res.redirect(302,ORIGIN+'/crm-v2/?error=login');let t=await tok.json();if(!t.access_token||!t.scope?.split(' ').includes('https://www.googleapis.com/auth/spreadsheets'))return res.redirect(302,ORIGIN+'/crm-v2/?error=permission');let u=await google('https://openidconnect.googleapis.com/v1/userinfo',t.access_token);if(u.email?.toLowerCase()!==OWNER||u.email_verified!==true)return res.redirect(302,ORIGIN+'/crm-v2/?error=owner');let sec=Math.min(3300,Math.max(0,Number(t.expires_in)-60));if(!sec)throw Error('Invalid token expiry');res.setHeader('Set-Cookie',[ck(FLOW,'',0),ck(MAIN,seal(c,{email:OWNER,token:t.access_token,exp:Date.now()+sec*1000}),sec)]);return res.redirect(302,ORIGIN+(f.view==='full'?'/crm-full/':'/crm-v2/'))}
 if(!session||session.email!==OWNER)return json(res,401,{error:'Unauthorized'});
 if(req.method==='POST'&&req.headers.origin!==ORIGIN)return json(res,403,{error:'Forbidden'});
 if(action==='logout'&&req.method==='POST'){res.setHeader('Set-Cookie',ck(MAIN,'',0));return json(res,200,{ok:true})}
+
+if(action==='full-state'&&req.method==='GET')return json(res,200,await fullGet(c,session.token));
+if(action==='full-state'&&req.method==='POST'){const r=await fullPut(c,session.token,safeBody(req));return json(res,r.status,r.status===200?{revision:r.revision}:{error:r.error})}
+if(action==='full-sheet-config'&&req.method==='GET')return json(res,200,{connected:true,endpoint:''});
+if(action==='full-catalog-status'&&req.method==='GET')return json(res,200,{available:true});
+if(action==='full-meta-status'&&req.method==='GET')return json(res,200,{configured:false,canCreate:false,canActivate:false});
+if(action==='full-whatsapp-status'&&req.method==='GET')return json(res,200,{configured:false,sendEnabled:false});
+if(action==='full-market-report'&&req.method==='GET'){let report=null;try{const v=JSON.parse(process.env.CRM_MARKET_SNAPSHOT||'null');if(v&&Array.isArray(v.ads)&&Array.isArray(v.recommendations))report=v}catch{}return json(res,200,{report,snapshot:true})}
+
 if(action==='leads'&&req.method==='GET')return json(res,200,{records:await list(c,session.token)});
 if(action==='save'&&req.method==='POST'){let b=safeBody(req),p=phone(b.phone),n=s(b.name).slice(0,120),st=status(b.status);if(!p||!st||(!validName(n)&&b.create===true)||s(b.notes).length>4000||s(b.owner).length>120||s(b.area).length>120||(b.next&&!date(b.next))||(b.appointment&&!date(b.appointment)))return json(res,400,{error:'Invalid fields'});let records=await list(c,session.token),old=records.find(r=>r.phone===p);if(!old&&b.create!==true)return json(res,404,{error:'Lead not found'});if(old&&b.create===true)return json(res,409,{error:'Lead already exists'});if(old&&s(b.version)!==s(old.lastFollowUp))return json(res,409,{error:'Record changed; refresh'});let row=[new Date().toISOString(),p,st,s(b.notes),date(b.next),date(b.appointment),s(b.owner),old?'':n,old?'':s(b.area)];await google(root(c.storage)+'/values/'+encodeURIComponent('Updates!A:I')+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',session.token,{method:'POST',body:JSON.stringify({values:[row]})});return json(res,200,{ok:true})}
 return json(res,404,{error:'Not found'});

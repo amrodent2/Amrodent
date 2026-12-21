@@ -7,6 +7,14 @@
     {
       "source": "/crm-v2/",
       "destination": "/crm-v2/index.html"
+    },
+    {
+      "source": "/crm-full",
+      "destination": "/crm-full/index.html"
+    },
+    {
+      "source": "/crm-full/",
+      "destination": "/crm-full/index.html"
     }
   ],
   "headers": [
@@ -51,17 +59,59 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/crm-full/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; manifest-src 'self'"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/crm-full/sw.js",
+      "headers": [
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/crm-full/"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "redirects": [
     {
       "source": "/crm",
-      "destination": "/crm-v2/",
+      "destination": "/crm-full/",
       "permanent": false
     },
     {
       "source": "/staff",
-      "destination": "/crm-v2/",
+      "destination": "/crm-full/",
       "permanent": false
     }
   ]
