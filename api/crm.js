@@ -62,8 +62,14 @@ function archiveRows(rows,records,title){
  }
 }
 
-async function list(c,token){let [main,local]=await Promise.all([read(token,c.source,t=>t==='Leads'||t==='CRM Follow-up'?'P':t.startsWith('AmroDent |')||t.startsWith('טופס שנוצר')||t==='Website Leads'?'Z':/^Archive \d+$/.test(t)?'BJ':null),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':null)]);let map=new Map();for(let t of ['Leads','CRM Follow-up','AmroDent | פגישת ייעוץ | 2027 | A–D','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){archiveRows(r.values||[],map,t);continue}merge(r.values||[],map,t.startsWith('AmroDent |'))}
+async function list(c,token){let [main,local]=await Promise.all([read(token,c.source,t=>t==='Leads'||t==='CRM Follow-up'?'P':t.startsWith('AmroDent |')||t.startsWith('טופס שנוצר')||t==='Website Leads'?'Z':/^Archive \d+$/.test(t)?'BJ':null),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':t==='Meta Inbox'?'I':null)]);let map=new Map();for(let t of ['Leads','CRM Follow-up','AmroDent | פגישת ייעוץ | 2027 | A–D','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){archiveRows(r.values||[],map,t);continue}merge(r.values||[],map,t.startsWith('AmroDent |'))}
 for(let r of main){const title=r.range.split('!')[0].replace(/^'|'$/g,'').replace(/''/g,"'");if(title.startsWith('טופס שנוצר')||/^Archive \d+$/.test(title)||(title.startsWith('AmroDent |')&&title!=='AmroDent | פגישת ייעוץ | 2027 | A–D'))archiveRows(r.values||[],map,title);}
+const inbox=local.find(a=>a.range.includes('Meta Inbox'));
+for(const v of inbox?.values||[]){
+ const [id,created,name,raw,area,account,campaign,page,form]=v,p=phone(raw);
+ if(!/^meta-\d+$/.test(id)||!p||!validName(s(name))||map.has(p))continue;
+ map.set(p,{id,name:s(name),phone:p,area:s(area),source:'Meta',campaign:s(campaign)||s(account),date:date(created),status:'new',notes:'',owner:'',appointment:'',next:'',metaPage:s(page),metaForm:s(form),metaAccount:s(account)});
+}
 let copy=local.find(a=>a.range.includes('CRM Follow-up'));if(copy)merge(copy.values||[],map,false,true);
 let updates=local.find(a=>a.range.includes('Updates'));if(!updates)throw Error('Storage not available');for(let v of (updates.values||[]).slice(1)){let p=phone(v[1]);if(!p)continue;let old=map.get(p);if(!old&&validName(s(v[7]))){old={id:p,name:s(v[7]),phone:p,area:s(v[8]),source:'Manual',campaign:'',date:date(v[0])};map.set(p,old)}if(!old)continue;Object.assign(old,{status:status(v[2])||'new',notes:s(v[3]),next:date(v[4]),appointment:date(v[5]),owner:s(v[6]),lastFollowUp:s(v[0])})}
 return [...map.values()].map(r=>({...r,status:r.status||'new'})).sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
