@@ -7,6 +7,8 @@ import {ALL_PAGES} from '../src/data/allPages';
 import {SITE_CONFIG} from '../src/config/siteConfig';
 import {CLINIC_VIDEOS} from '../src/config/mediaManifest';
 import {JERUSALEM_AREAS, SEO_KEYWORDS_HE, SEO_KEYWORDS_STRING, getRouteOgImagePath} from '../src/config/seoAssets';
+import {optimizedImages} from '../src/config/optimizedImages';
+import {getMedicalContentMetadata, getMedicalProcedureId} from '../src/config/medicalContent';
 
 const distDir = path.resolve(process.cwd(), 'dist');
 const baseHtmlPath = path.resolve(distDir, 'index.html');
@@ -31,9 +33,10 @@ const verifiedSameAs = SITE_CONFIG.profiles
   .map((p) => p.url);
 
 function buildStaticJsonLd(page, canonical, ogImg) {
+  const procedureId = getMedicalProcedureId(page, SITE_URL);
   const graph = [
     {
-      '@type': ['Dentist', 'MedicalBusiness', 'LocalBusiness'],
+      '@type': 'Dentist',
       '@id': `${SITE_URL}/#clinic`,
       name: `${SITE_CONFIG.brandEn} — ${SITE_CONFIG.brandHe}`,
       alternateName: ['AmroDent Jerusalem', 'עמרודנט ירושלים', 'מרפאת ד״ר סעדאללה עמרו'],
@@ -148,7 +151,6 @@ function buildStaticJsonLd(page, canonical, ogImg) {
     },
     {
       '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
-      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: '2026-12-21'} : {}),
       '@id': `${canonical}#webpage`,
       url: canonical,
       name: page.h1,
@@ -156,12 +158,29 @@ function buildStaticJsonLd(page, canonical, ogImg) {
       inLanguage: 'he-IL',
       isPartOf: {'@id': `${SITE_URL}/#website`},
       about: {'@id': `${SITE_URL}/#clinic`},
+      ...(procedureId ? {mainEntity: {'@id': procedureId}} : {}),
+      ...(page.medicalMetadata?.author ? {author: {'@type': 'Person', name: page.medicalMetadata.author}} : {}),
+      ...(page.medicalMetadata?.reviewedBy ? {reviewedBy: {'@type': 'Person', name: page.medicalMetadata.reviewedBy}} : {}),
+      ...(getMedicalContentMetadata(page).medicalReferences.length ? {citation: getMedicalContentMetadata(page).medicalReferences} : {}),
+      ...(page.medicalMetadata?.datePublished ? {datePublished: page.medicalMetadata.datePublished} : {}),
+      ...(page.medicalMetadata?.dateModified ? {dateModified: page.medicalMetadata.dateModified} : {}),
+      ...(page.medicalMetadata?.lastReviewed ? {lastReviewed: page.medicalMetadata.lastReviewed} : {}),
       primaryImageOfPage: {
         '@type': 'ImageObject',
         url: ogImg,
       },
     },
   ];
+
+  if (procedureId) {
+    graph.push({
+      '@type': 'MedicalProcedure',
+      '@id': procedureId,
+      name: page.h1,
+      description: page.metaDescription,
+      url: canonical,
+    });
+  }
 
   if (['implant', 'treatment'].includes(page.category) || ["/dental-implants-jerusalem","/same-day-implants","/full-mouth-rehabilitation-jerusalem","/all-on-4","/all-on-6","/single-tooth-implant","/bone-grafting","/open-sinus-lift","/closed-sinus-lift","/implants-low-bone","/deep-sedation","/dental-anxiety","/digital-dentistry","/computer-guided-implants","/zirconia-crowns","/dental-veneers","/clear-aligners","/root-canal-treatment","/wisdom-tooth-extraction","/emergency-dentist-jerusalem"].includes(page.slug)) {
     graph.push({'@type': 'Service', '@id': `${SITE_URL}${page.slug}#service`, name: page.h1, description: page.metaDescription, url: `${SITE_URL}${page.slug}`, provider: {'@id': `${SITE_URL}/#clinic`}, areaServed: {'@type': 'City', name: 'ירושלים'}});
@@ -240,6 +259,10 @@ for (const page of ALL_PAGES) {
   const ogImg = `${SITE_URL}${ogPath}`;
   const ogAlt = `${page.h1} — מרפאת השיניים AmroDent במושבה הגרמנית, ירושלים`;
   const jsonLdScript = `<script id="amrodent-json-ld" type="application/ld+json">${buildStaticJsonLd(page, canonical, ogImg)}</script>`;
+  const heroVariants = optimizedImages['/media/brand/hero-banner-fixed.jpg']?.avifVariants || [];
+  const lcpPreload = page.slug === '/' && heroVariants.length
+    ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${heroVariants.map(({url, width}) => `${url} ${width}w`).join(', ')}" imagesizes="(max-width: 1672px) 100vw, 1672px" fetchpriority="high" />`
+    : '';
 
   const cleanedBase = baseHtml
     .replace(/\s*<script id="amrodent-json-ld"[^>]*>[\s\S]*?<\/script>/g, '')
@@ -263,7 +286,7 @@ for (const page of ALL_PAGES) {
     .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${esc(page.metaDescription)}" />`)
     .replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image" content="${esc(ogImg)}" />`)
     .replace(/<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image:alt" content="${esc(ogAlt)}" />`)
-    .replace('</head>', `  ${jsonLdScript}\n  </head>`)
+    .replace('</head>', `  ${lcpPreload}\n  ${jsonLdScript}\n  </head>`)
     .replace('<div id="root"></div>', () => {
       const markup = renderToString(createElement(App, {initialPath: page.slug}));
       if (!/<h1[\s>]/i.test(markup) || !/<h2[\s>]/i.test(markup) || !/<a\s[^>]*href="\//i.test(markup)) {
@@ -299,6 +322,7 @@ ${ALL_PAGES.map((p) => {
   const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
   return `  <url>
     <loc>${esc(loc)}</loc>
+    ${p.medicalMetadata?.dateModified ? `<lastmod>${esc(p.medicalMetadata.dateModified)}</lastmod>` : ''}
     <image:image>
       <image:loc>${esc(imgUrl)}</image:loc>
       </image:image>

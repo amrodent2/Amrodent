@@ -18,6 +18,13 @@ const SITE_URL = (process.env.SITE_URL || SITE_CONFIG.siteUrl).replace(/\/+$/, '
 app.set('trust proxy', 1);
 app.use(express.json({limit: '32kb'}));
 
+// Private and dynamic API responses must never enter a shared cache.
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, private');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
 // Basic security headers for iframe-compatible preview and production
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -236,12 +243,11 @@ app.post('/api/appointments', async (req, res) => {
 
 // Dynamic sitemap.xml with Google Image Sitemap extension
 app.get('/sitemap.xml', (_req, res) => {
-  const today = new Date().toISOString().split('T')[0];
   const urls = ALL_PAGES.map((p) => {
     const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
     return `  <url>
     <loc>${escapeHtml(`${SITE_URL}${p.slug === '/' ? '/' : p.slug}`)}</loc>
-    <lastmod>${today}</lastmod>
+    ${p.medicalMetadata?.dateModified ? `<lastmod>${escapeHtml(p.medicalMetadata.dateModified)}</lastmod>` : ''}
     <changefreq>${p.slug === '/' ? 'weekly' : 'monthly'}</changefreq>
     <priority>${p.priority.toFixed(2)}</priority>
     <image:image>
