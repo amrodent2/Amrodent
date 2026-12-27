@@ -3,6 +3,7 @@ import {SitePage} from '../data/types';
 import {SITE_CONFIG} from '../config/siteConfig';
 import {CLINIC_VIDEOS} from '../config/mediaManifest';
 import {JERUSALEM_AREAS, SEO_KEYWORDS_HE, SEO_KEYWORDS_STRING, getRouteOgImagePath} from '../config/seoAssets';
+import {getMedicalContentMetadata, getMedicalProcedureId} from '../config/medicalContent';
 
 interface SeoHeadProps {
   page: SitePage;
@@ -81,7 +82,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
 
     const graph: Record<string, unknown>[] = [
       {
-        '@type': ['Dentist', 'MedicalBusiness', 'LocalBusiness'],
+        '@type': 'Dentist',
         '@id': `${SITE_CONFIG.siteUrl}/#clinic`,
         name: `${SITE_CONFIG.brandEn} — ${SITE_CONFIG.brandHe}`,
         alternateName: ['AmroDent Jerusalem', 'עמרודנט ירושלים', 'מרפאת ד״ר סעדאללה עמרו'],
@@ -197,9 +198,10 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
     ];
 
     if (!isNotFound) {
+      const medicalMetadata = getMedicalContentMetadata(page);
+      const procedureId = getMedicalProcedureId(page, SITE_CONFIG.siteUrl);
       graph.push({
         '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
-      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: '2026-12-21'} : {}),
         '@id': `${canonicalUrl}#webpage`,
         url: canonicalUrl,
         name: page.h1,
@@ -207,11 +209,28 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         inLanguage: 'he-IL',
         isPartOf: {'@id': `${SITE_CONFIG.siteUrl}/#website`},
         about: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`},
+        ...(procedureId ? {mainEntity: {'@id': procedureId}} : {}),
+        ...(page.medicalMetadata?.author ? {author: {'@type': 'Person', name: page.medicalMetadata.author}} : {}),
+        ...(page.medicalMetadata?.reviewedBy ? {reviewedBy: {'@type': 'Person', name: page.medicalMetadata.reviewedBy}} : {}),
+        ...(medicalMetadata.medicalReferences.length ? {citation: medicalMetadata.medicalReferences} : {}),
+        ...(page.medicalMetadata?.datePublished ? {datePublished: page.medicalMetadata.datePublished} : {}),
+        ...(page.medicalMetadata?.dateModified ? {dateModified: page.medicalMetadata.dateModified} : {}),
+        ...(page.medicalMetadata?.lastReviewed ? {lastReviewed: page.medicalMetadata.lastReviewed} : {}),
         primaryImageOfPage: {
           '@type': 'ImageObject',
           url: ogImage,
         },
       });
+
+      if (procedureId) {
+        graph.push({
+          '@type': 'MedicalProcedure',
+          '@id': procedureId,
+          name: page.h1,
+          description: page.metaDescription,
+          url: canonicalUrl,
+        });
+      }
 
   if (['implant', 'treatment'].includes(page.category) || ["/dental-implants-jerusalem","/same-day-implants","/full-mouth-rehabilitation-jerusalem","/all-on-4","/all-on-6","/single-tooth-implant","/bone-grafting","/open-sinus-lift","/closed-sinus-lift","/implants-low-bone","/deep-sedation","/dental-anxiety","/digital-dentistry","/computer-guided-implants","/zirconia-crowns","/dental-veneers","/clear-aligners","/root-canal-treatment","/wisdom-tooth-extraction","/emergency-dentist-jerusalem"].includes(page.slug)) {
     graph.push({'@type': 'Service', '@id': `${SITE_CONFIG.siteUrl}${page.slug}#service`, name: page.h1, description: page.metaDescription, url: `${SITE_CONFIG.siteUrl}${page.slug}`, provider: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`}, areaServed: {'@type': 'City', name: 'ירושלים'}});

@@ -46,7 +46,7 @@ export function ClinicVideoPlayer({
           shadow-[0_20px_50px_-15px_rgba(0,0,0,0.45)]"
         >
           {activated ? (
-            <video key={video.localSrc} controls playsInline autoPlay preload="none"
+            <video key={video.localSrc} controls playsInline autoPlay muted preload="none"
               poster={poster} aria-label={video.titleHe}
               className={`w-full block bg-[#0F0E0D] ${isPortrait ? 'aspect-[9/16] object-contain' : 'aspect-video object-contain'}`}
               onError={() => setAvailability('missing')}>

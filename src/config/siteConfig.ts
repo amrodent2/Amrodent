@@ -38,6 +38,7 @@ export const SITE_CONFIG = {
   googleMapsUrl:
     'https://www.google.com/maps/search/?api=1&query=AmroDent+Emek+Refaim+43+Jerusalem',
   googleBusinessUrl: 'https://share.google/VlcyM4YgtVJumUrj5',
+  b144ReviewsUrl: 'https://www.b144.co.il/b144_sip/businessreviews/4A1404134470655D4C160C1A4772655D4D/',
   wazeUrl:
     'https://waze.com/ul?q=AmroDent%20Emek%20Refaim%2043%20Jerusalem&navigate=yes',
   email: null as string | null,

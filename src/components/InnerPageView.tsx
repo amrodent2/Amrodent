@@ -11,6 +11,7 @@ import {FaqAccordion} from './FaqAccordion';
 import {AppointmentForm} from './AppointmentForm';
 import {SocialLinksBar} from './SocialLinksBar';
 import {trackNonPiiEvent} from '../lib/analytics';
+import {getMedicalContentMetadata} from '../config/medicalContent';
 
 interface InnerPageViewProps {
   page: SitePage;
@@ -324,6 +325,39 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
                       {p}
                     </p>
                   ))}
+
+            {page.comparisonTables &&
+                  page.comparisonTables.map((table) => (
+                    <div key={table.heading} className="space-y-5 pt-10 border-t border-[#EEE8DC]">
+                      <h2 className="font-display text-2xl md:text-3xl font-normal text-[#141210]">
+                        {table.heading}
+                      </h2>
+                      <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-sm text-[#5F584E]">
+                          <thead>
+                            <tr className="bg-[#F7F4EE] text-[#141210]">
+                              {table.columns.map((column) => (
+                                <th key={column} scope="col" className="border border-[#D8CEBE] px-4 py-3 text-right font-medium">
+                                  {column}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {table.rows.map((row, rowIndex) => (
+                              <tr key={rowIndex}>
+                                {row.map((cell, cellIndex) => (
+                                  <td key={cellIndex} className="border border-[#D8CEBE] px-4 py-3 leading-relaxed">
+                                    {cell}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ))}
                   {section.bullets && (
                     <ul className="space-y-3 text-sm md:text-base text-[#5F584E] leading-relaxed pt-1">
                       {section.bullets.map((b) => (
@@ -337,21 +371,37 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
                 </div>
               ))}
 
-            {/* Verified public patient information; no unverified outcomes or clinical-review claims. */}
-            {['/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) && (
+            {/* Public medical metadata: never displays unverified publication or review dates. */}
+            {page.schemaType === 'MedicalWebPage' && (() => {
+              const metadata = getMedicalContentMetadata(page);
+              return (
               <div className="pt-5 border-t border-[#EEE8DC] text-sm text-[#5F584E] leading-relaxed space-y-2">
-                <p className="font-medium text-[#141210]">מידע ומקורות לעיון</p>
-                <p>עדכון מידע וקישורים: <time dateTime="2026-12-21">21.12.2026</time></p>
-                {page.slug !== '/about-dr-amro' && (
+                <p className="font-medium text-[#141210]">הערה רפואית ומקורות לעיון</p>
+                <p>תוכן מידע כללי; התאמה אישית, חלופות, סיכונים וצפי החלמה נקבעים בבדיקת רופא בלבד.</p>
+                {page.medicalMetadata?.author && <p>מחבר: {page.medicalMetadata.author}</p>}
+                {page.medicalMetadata?.reviewedBy && <p>נבדק רפואית על ידי: {page.medicalMetadata.reviewedBy}</p>}
+                {page.medicalMetadata?.datePublished && <p>פורסם: <time dateTime={page.medicalMetadata.datePublished}>{page.medicalMetadata.datePublished}</time></p>}
+                {page.medicalMetadata?.dateModified && <p>עודכן: <time dateTime={page.medicalMetadata.dateModified}>{page.medicalMetadata.dateModified}</time></p>}
+                {page.medicalMetadata?.lastReviewed && <p>נבדק לאחרונה: <time dateTime={page.medicalMetadata.lastReviewed}>{page.medicalMetadata.lastReviewed}</time></p>}
+                {metadata.medicalReferences.length > 0 && (
                   <>
                     <p>כדאי לשוחח עם הרופא על התאמה אישית, חלופות, סיכונים וזמן החלמה. התוצאה והצורך בשיקום זמני משתנים בין מטופלים; התמונות והדוגמאות אינן מבטיחות תוצאה זהה.</p>
-                    <p><a className="underline underline-offset-4" href="https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know" target="_blank" rel="noopener noreferrer">FDA – מידע למטופלים על השתלות שיניים</a> · <a className="underline underline-offset-4" href="https://www.mouthhealthy.org/all-topics-a-z/implants" target="_blank" rel="noopener noreferrer">ADA – מידע על שתלים דנטליים</a></p>
+                    <p>{metadata.medicalReferences.map((reference, index) => (
+                      <span key={reference}>
+                        {index > 0 && ' · '}
+                        <a className="underline underline-offset-4" href={reference} target="_blank" rel="noopener noreferrer">
+                          {reference.includes('fda.gov') ? 'FDA – מידע למטופלים על שתלים' :
+                            reference.includes('mouthhealthy.org') ? 'ADA – מידע על שתלים דנטליים' :
+                              'משרד הבריאות – מאגר בעלי רישיון'}
+                        </a>
+                      </span>
+                    ))}</p>
                     <p><a href="/dental-implant-prices" className="underline underline-offset-4">מה כוללת הצעת המחיר להשתלות ושיקום?</a></p>
                   </>
                 )}
-                <p><a className="underline underline-offset-4" href="https://www.gov.il/he/service/licensed-medical-practitioners" target="_blank" rel="noopener noreferrer">משרד הבריאות – מאגר בעלי רישיון ברפואת שיניים</a></p>
               </div>
-            )}
+              );
+            })()}
 
             {(page.risksAndLimitations?.length || page.recoveryAndMaintenance?.length) && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-12 pt-10 border-t border-[#EEE8DC]">

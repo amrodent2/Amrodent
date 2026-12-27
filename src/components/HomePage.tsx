@@ -31,6 +31,7 @@ import {FaqAccordion} from './FaqAccordion';
 import {AppointmentForm} from './AppointmentForm';
 import {SocialLinksBar} from './SocialLinksBar';
 import {trackNonPiiEvent} from '../lib/analytics';
+import {B144ReviewsSection} from './B144ReviewsSection';
 
 interface HomePageProps {
   onNavigate: (slug: string) => void;
@@ -1006,6 +1007,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           />
         </div>
       </section>
+
+      <B144ReviewsSection />
 
       {/* 9. OFFICIAL PDFs & FAQ */}
       <section className="surface-alabaster-glow py-16 md:py-28">
