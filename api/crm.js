@@ -1,3 +1,4 @@
+import receiveWebsiteLead from './appointments.js';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 const ORIGIN='https://www.amrodent.co.il', CALLBACK=ORIGIN+'/api/crm?action=callback';
@@ -62,7 +63,21 @@ function archiveRows(rows,records,title){
  }
 }
 
-async function list(c,token){let [main,local]=await Promise.all([read(token,c.source,t=>t==='Leads'||t==='CRM Follow-up'?'P':t.startsWith('AmroDent |')||t.startsWith('טופס שנוצר')||t==='Website Leads'?'Z':/^Archive \d+$/.test(t)?'BJ':null),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':t==='Meta Inbox'?'I':null)]);let map=new Map();for(let t of ['Leads','CRM Follow-up','AmroDent | פגישת ייעוץ | 2027 | A–D','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){archiveRows(r.values||[],map,t);continue}merge(r.values||[],map,t.startsWith('AmroDent |'))}
+async function list(c,token){let [main,local]=await Promise.all([read(token,c.source,t=>t==='Leads'||t==='CRM Follow-up'?'P':t.startsWith('AmroDent |')||t.startsWith('טופס שנוצר')||t==='Website Leads'?'Z':/^Archive \d+$/.test(t)?'BJ':null),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':t==='Meta Inbox'?'I':null)]);let map=new Map();for(let t of ['Leads','CRM Follow-up','AmroDent | פגישת ייעוץ | 2027 | A–D','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){
+ const rows=r.values||[],h=(rows[0]||[]).map(headerKey);
+ if(['id','date','name','phone','area','source','campaign','status','owner','next','appointment','notes'].every((k,i)=>h[i]===k)){
+  for(const row of rows.slice(1)){
+   const [id,created,name,raw,area,source,campaign,st,owner,next,appointment,notes]=row;
+   const p=phone(raw);
+   if(!p||!validName(s(name))||/test lead|dummy data|placeholder|sample|בדיקה|اختبار/i.test(s(name)))continue;
+   const incoming={id:s(id)||p,name:s(name),phone:p,area:s(area),source:'Website',campaign:s(campaign),date:date(created),status:status(st)||'new',owner:s(owner),next:date(next),appointment:date(appointment),notes:s(notes).slice(0,4000),websiteRef:s(id),websiteSource:s(source)};
+   const old=map.get(p);
+   if(!old)map.set(p,incoming);
+   else for(const k of ['area','source','campaign','date','websiteRef','websiteSource'])if(!old[k]&&incoming[k])old[k]=incoming[k];
+  }
+ }else archiveRows(rows,map,t);
+ continue
+}merge(r.values||[],map,t.startsWith('AmroDent |'))}
 for(let r of main){const title=r.range.split('!')[0].replace(/^'|'$/g,'').replace(/''/g,"'");if(title.startsWith('טופס שנוצר')||/^Archive \d+$/.test(title)||(title.startsWith('AmroDent |')&&title!=='AmroDent | פגישת ייעוץ | 2027 | A–D'))archiveRows(r.values||[],map,title);}
 const inbox=local.find(a=>a.range.includes('Meta Inbox'));
 for(const v of inbox?.values||[]){
@@ -81,7 +96,7 @@ function composeFull(snapshot,records){
   for(const raw of state.leads){let p=phone(raw.phone);if(!p||!validName(s(raw.name)))continue;const x={...raw,phone:p,status:status(raw.status)||'new'};if(!byPhone.has(p))byPhone.set(p,x)}
   for(const r of records){const p=phone(r.phone);if(!p)continue;let x=byPhone.get(p);
     if(!x){x={...r,id:p,history:[],last:r.lastFollowUp?s(r.lastFollowUp).slice(0,16):'',everContacted:['contacted','booked','arrived','no_show'].includes(r.status),everBooked:['booked','arrived','no_show'].includes(r.status),everArrived:r.status==='arrived'};byPhone.set(p,x)}
-    else {for(let k of ['name','area','source','campaign','date','owner','notes','next','appointment'])if(!x[k]&&r[k])x[k]=r[k];if(!x.last&&r.lastFollowUp)x.last=s(r.lastFollowUp).slice(0,16)}
+    else {for(let k of ['name','area','source','campaign','date','owner','notes','next','appointment','websiteRef','websiteSource'])if(!x[k]&&r[k])x[k]=r[k];if(!x.last&&r.lastFollowUp)x.last=s(r.lastFollowUp).slice(0,16)}
   }
   state.leads=[...byPhone.values()].sort((a,b)=>s(b.date).localeCompare(s(a.date)));return state
 }
@@ -151,6 +166,8 @@ async function aiMarketing(req,res){
 export default async function handler(req,res){res.setHeader('Cache-Control','no-store, private');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Vary','Cookie');const c=env(),action=String(req.query?.action||'session'),session=ready(c)?open(c,cookie(req,MAIN)):null;
 try{
 if(req.headers.host!=='www.amrodent.co.il'&&req.headers.host!=='amrodent.co.il'){if(action==='session'&&req.method==='GET')return json(res,200,{configured:false,authenticated:false});return json(res,403,{error:'Preview does not access private records'})}
+// Public write-only intake. All other CRM actions retain their existing authentication.
+if(action==='website-lead')return await receiveWebsiteLead(req,res);
 if(action==='session'&&req.method==='GET')return json(res,200,{configured:ready(c),authenticated:session?.email===OWNER});
 if(!ready(c))return json(res,503,{error:'Google OAuth setup required'});
 if(action==='login'&&req.method==='GET'){const state=rnd(),verifier=rnd(),challenge=crypto.createHash('sha256').update(verifier).digest('base64url');res.setHeader('Set-Cookie',ck(FLOW,seal(c,{state,verifier,view:req.query.view==='full'?'full':'basic',exp:Date.now()+600000}),600));let q=new URLSearchParams({client_id:c.client,redirect_uri:CALLBACK,response_type:'code',scope,state,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account',login_hint:OWNER});return res.redirect(302,'https://accounts.google.com/o/oauth2/v2/auth?'+q)}
