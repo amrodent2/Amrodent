@@ -105,7 +105,7 @@ export function AppointmentForm({
     setSubmitting(true);
 
     try {
-      const response = await fetch('/api/appointments', {
+      const response = await fetch('/api/crm?action=website-lead', {
         method: 'POST',
 
         headers: {
