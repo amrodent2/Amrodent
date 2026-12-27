@@ -30,7 +30,7 @@ Copy `.env.example` and populate only verified IDs:
 - `VITE_GOOGLE_ADS_PHONE_LABEL`
 - `VITE_META_PIXEL_ID`
 
-The AmroDent GTM and GA4 IDs are configured. On 2026-12-21, GTM version 8 was published with user-provided data capabilities and automatic form interactions off. GA4 confirmed user-provided data collection is unavailable for the clinic industry; form interactions and site search are off, email redaction and 17 URL parameter redactions are active. Tracking is enabled only on amrodent.co.il and www.amrodent.co.il, after affirmative visitor consent. The initial custom event amrodent_analytics_consent matches the published GTM trigger; no duplicate direct GA4 script is loaded. Advertising storage and personalization remain denied. Set `VITE_TRACKING_PRIVACY_VERIFIED=false` to disable. Test the live deployment using Tag Assistant and GA4 DebugView before relying on conversion data. Never install trackers in the owner-private CRM.
+Analytics and advertising tracking are disabled in the production code until the clinic explicitly authorizes re-enabling. No GA4/GTM, Meta Pixel or advertising scripts are loaded by default. Do not enable trackers on the owner-private CRM. If a future deployment enables them, obtain explicit medical/privacy approval, retain affirmative consent, keep advertising storage denied, and test the live deployment with Tag Assistant and GA4 DebugView before relying on conversion data.
 
 ## 5. Pending Items Before Replacing `amrodent.co.il`
 1. Upload the official logo converted from `AMRODENT_German_Colony.pdf` to `public/media/amrodent-logo.svg` (or `.png`).

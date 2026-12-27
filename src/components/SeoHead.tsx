@@ -178,6 +178,11 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
           alternateName: SITE_CONFIG.doctorNameEn,
           jobTitle: SITE_CONFIG.doctorRoleHe,
           identifier: {'@type': 'PropertyValue', propertyID: 'Israeli dental license', value: '2138775'},
+          hasCredential: [
+            {'@type': 'EducationalOccupationalCredential', credentialCategory: 'license', name: 'רישיון רופא שיניים 2138775', url: 'https://registries.health.gov.il/Practitioners/1'},
+            {'@type': 'EducationalOccupationalCredential', credentialCategory: 'professional profile', name: 'פרופיל ד״ר סעדאללה עמרו בהסתדרות הרפואית', url: 'https://www.ida.org.il/doctor/3732/single-doctor/'},
+          ],
+          sameAs: ['https://www.ida.org.il/doctor/3732/single-doctor/', 'https://registries.health.gov.il/Practitioners/1'],
           url: `${SITE_CONFIG.siteUrl}/about-dr-amro`,
           knowsAbout: ['רופא שיניים', 'רפואת שיניים', 'השתלות שיניים', 'שיקום הפה', 'כירורגיה דנטלית'],
           knowsLanguage: ['he', 'ar', 'en'],
@@ -199,7 +204,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
     if (!isNotFound) {
       graph.push({
         '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
-      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: '2026-12-21'} : {}),
+      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: '2026-12-27'} : {}),
         '@id': `${canonicalUrl}#webpage`,
         url: canonicalUrl,
         name: page.h1,

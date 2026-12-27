@@ -8,14 +8,21 @@ export function ResponsiveImage({src, sizes, width, height, decoding, onError, .
     return <img {...rest} src={src} sizes={sizes} width={width} height={height} decoding={decoding || 'async'} onError={onError} />;
   }
   const defaultVariant = image.variants.find(v=>v.width>=640)||image.variants[image.variants.length-1];
-  return <img
-    {...rest}
-    src={defaultVariant.url}
-    srcSet={image.variants.map(v=>v.url+' '+v.width+'w').join(', ')}
-    sizes={rest.loading === 'lazy' ? 'auto, ' + (sizes || '(max-width: 767px) 100vw, 50vw') : (sizes || '(max-width: 767px) 100vw, 50vw')}
-    width={width || image.width}
-    height={height || image.height}
-    decoding={decoding==='sync'?'async':decoding||'async'}
-    onError={()=>setFailedSrc(src)}
-  />;
+  const avifSrcSet=image.avifVariants?.map(v=>v.url+' '+v.width+'w').join(', ');
+  const webpSrcSet=image.variants.map(v=>v.url+' '+v.width+'w').join(', ');
+  const intrinsicSizes=rest.loading === 'lazy' ? 'auto, ' + (sizes || '(max-width: 767px) 100vw, 50vw') : (sizes || '(max-width: 767px) 100vw, 50vw');
+  return (
+    <picture>
+      {avifSrcSet && <source type="image/avif" srcSet={avifSrcSet} sizes={intrinsicSizes} />}
+      <source type="image/webp" srcSet={webpSrcSet} sizes={intrinsicSizes} />
+      <img
+        {...rest}
+        src={defaultVariant.url}
+        width={width || image.width}
+        height={height || image.height}
+        decoding={decoding==='sync'?'async':decoding||'async'}
+        onError={()=>setFailedSrc(src)}
+      />
+    </picture>
+  );
 }

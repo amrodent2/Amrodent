@@ -341,15 +341,25 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
             {['/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) && (
               <div className="pt-5 border-t border-[#EEE8DC] text-sm text-[#5F584E] leading-relaxed space-y-2">
                 <p className="font-medium text-[#141210]">מידע ומקורות לעיון</p>
-                <p>עדכון מידע וקישורים: <time dateTime="2026-12-21">21.12.2026</time></p>
+                <p>עדכון מידע וקישורים: <time dateTime="2026-12-27">27.12.2026</time></p>
                 {page.slug !== '/about-dr-amro' && (
                   <>
                     <p>כדאי לשוחח עם הרופא על התאמה אישית, חלופות, סיכונים וזמן החלמה. התוצאה והצורך בשיקום זמני משתנים בין מטופלים; התמונות והדוגמאות אינן מבטיחות תוצאה זהה.</p>
-                    <p><a className="underline underline-offset-4" href="https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know" target="_blank" rel="noopener noreferrer">FDA – מידע למטופלים על השתלות שיניים</a> · <a className="underline underline-offset-4" href="https://www.mouthhealthy.org/all-topics-a-z/implants" target="_blank" rel="noopener noreferrer">ADA – מידע על שתלים דנטליים</a></p>
+                    <p>
+                      <a className="underline underline-offset-4" href="https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know" target="_blank" rel="noopener noreferrer">FDA – מידע למטופלים על השתלות שיניים</a>
+                      {' · '}<a className="underline underline-offset-4" href="https://www.mouthhealthy.org/all-topics-a-z/implants" target="_blank" rel="noopener noreferrer">ADA – מידע על שתלים דנטליים</a>
+                      {' · '}<a className="underline underline-offset-4" href="https://pubmed.ncbi.nlm.nih.gov/?term=dental+implants" target="_blank" rel="noopener noreferrer">PubMed – מחקרים על שתלים דנטליים</a>
+                      {' · '}<a className="underline underline-offset-4" href="https://www.cochranelibrary.com/search?q=dental%20implants" target="_blank" rel="noopener noreferrer">Cochrane – סקירות על השתלות</a>
+                    </p>
                     <p><a href="/dental-implant-prices" className="underline underline-offset-4">מה כוללת הצעת המחיר להשתלות ושיקום?</a></p>
                   </>
                 )}
-                <p><a className="underline underline-offset-4" href="https://www.gov.il/he/service/licensed-medical-practitioners" target="_blank" rel="noopener noreferrer">משרד הבריאות – מאגר בעלי רישיון ברפואת שיניים</a></p>
+                <p>
+                  <a className="underline underline-offset-4" href={SITE_CONFIG.idaProfileUrl} target="_blank" rel="noopener noreferrer">IDA – פרופיל ד״ר סעדאללה עמרו</a>
+                  {' · '}<a className="underline underline-offset-4" href={SITE_CONFIG.ministryLicenseUrl} target="_blank" rel="noopener noreferrer">משרד הבריאות – מאגר הרישוי 2138775</a>
+                  {' · '}<a className="underline underline-offset-4" href="https://www.iti.org/" target="_blank" rel="noopener noreferrer">ITI – ארגון להשתלות שיניים</a>
+                  {' · '}<a className="underline underline-offset-4" href="https://www.eao.org/" target="_blank" rel="noopener noreferrer">EAO – האקדמיה האירופית להשתלות</a>
+                </p>
               </div>
             )}
 

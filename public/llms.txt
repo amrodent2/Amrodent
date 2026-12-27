@@ -11,3 +11,12 @@
 - [Patient questions](https://www.amrodent.co.il/faq)
 - [Contact](https://www.amrodent.co.il/contact)
 - [Sitemap](https://www.amrodent.co.il/sitemap.xml)
+
+## Professional and evidence links
+- [Dr. Saadallah Amro — IDA profile](https://www.ida.org.il/doctor/3732/single-doctor/)
+- [Israeli Ministry of Health practitioner registry](https://registries.health.gov.il/Practitioners/1)
+- [Dental implant evidence in PubMed](https://pubmed.ncbi.nlm.nih.gov/?term=dental+implants)
+- [Cochrane dental implant reviews](https://www.cochranelibrary.com/search?q=dental%20implants)
+
+## Editorial integrity
+Clinical pages describe general information, alternatives, risks and limitations. Individual suitability requires examination and imaging. The clinic does not publish fabricated outcomes or reviews.

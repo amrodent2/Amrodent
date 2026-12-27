@@ -77,6 +77,7 @@ export const FOOTER_NAV_GROUPS = [
     title: 'המרפאה ומידע משפטי',
     slugs: [
       '/about-dr-amro',
+      '/editorial-policy',
       '/insurance-jerusalem',
       '/gallery-patient-stories',
       '/articles',

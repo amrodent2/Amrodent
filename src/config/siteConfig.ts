@@ -11,6 +11,9 @@ export const SITE_CONFIG = {
   doctorNameHe: 'ד״ר סעדאללה עמרו',
   doctorNameEn: 'Dr. Saadallah Amro',
   doctorRoleHe: 'רופא שיניים ומייסד המרפאה',
+  dentalLicense: '2138775',
+  idaProfileUrl: 'https://www.ida.org.il/doctor/3732/single-doctor/',
+  ministryLicenseUrl: 'https://registries.health.gov.il/Practitioners/1',
   experienceHe: '12 שנות ניסיון קליני',
   taglineHe: 'הניסיון שלנו. הביטחון שלך.',
   mottoHe: 'ידע. דיוק. אנושיות.',
@@ -57,7 +60,7 @@ export const SITE_CONFIG = {
     {
       key: 'b144',
       label: 'בזק B144',
-      url: 'https://www.b144.co.il/b144_sip/401D0D1A4370655D401C07174D/',
+      url: 'https://www.b144.co.il/b144_sip/businessreviews/4A1404134470655D4C160C1A4772655D4D/',
       verified: true,
     },
     {
@@ -99,7 +102,8 @@ export const SITE_CONFIG = {
     webVideos: 'https://drive.google.com/drive/folders/1sK2lhsk5CNmnkS5EA2ql9ZZlD538_s3O',
   },
   tracking: {
-    enabled: (typeof import.meta.env === 'undefined' || (import.meta.env.VITE_TRACKING_PRIVACY_VERIFIED as string) !== 'false'),
+    // Tracking remains opt-in until explicitly authorized by the clinic.
+    enabled: false,
     ga4Id: (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GA4_ID as string)) || 'G-RPSBHJDSMW',
     gtmId: (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GTM_ID as string)) || 'GTM-TGHBVSVL',
     googleAdsId: (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GOOGLE_ADS_ID as string)) || '',
