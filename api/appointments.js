@@ -50,6 +50,14 @@ export default async function handler(req,res){
   }
   const response=await result.json();
   if(!result.ok||response?.ok!==true||response.id!==id)throw Error('Unconfirmed write');
+  // Delivery of an owner-only alert must never undo a confirmed intake.
+  if(req.headers.host==='www.amrodent.co.il'||req.headers.host==='amrodent.co.il'){
+   try{
+    const {notifyOwner}=await import('../lib/owner-push.js');
+    const {waitUntil}=await import('@vercel/functions');
+    waitUntil(notifyOwner().catch(()=>console.warn('Owner push unavailable')));
+   }catch{console.warn('Owner notification unavailable')}
+  }
   return answer(res,200,{ok:true,referenceId:id});
  }catch{console.error('Appointment webhook delivery not confirmed');return answer(res,502,{ok:false,error:ERROR});}
 }

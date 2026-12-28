@@ -358,17 +358,66 @@ function deviceEnabled(){try{return deviceSupported()&&Notification.permission==
 function deviceSnapshot(){return new Set([...db.leads.map(x=>"new:"+x.id),...alertRows().filter(r=>/^(follow|appointment|reminder|pro):/.test(r.key)).map(r=>r.key)])}
 function deviceSet(enabled){try{localStorage.setItem(devicePref,enabled?"1":"0")}catch{}}
 async function deviceShow(body,tag){const registration=await navigator.serviceWorker.getRegistration("/crm-full/");if(!registration?.active)throw Error("Worker unavailable");await registration.showNotification("AmroDent CRM",{body,tag,icon:"/media/amrodent-logo.png?v=2",data:{route:"/crm-full/#alerts"}})}
+let pushKey="",pushBusy=false,pushState="unknown",pushChecking=false;
+const supportsPush=()=>deviceSupported()&&"PushManager" in window;
+const pushKeyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));
+function pushLabel(){
+ if(!supportsPush())return tr("افتح من الشاشة الرئيسية","יש לפתוח ממסך הבית");
+ if(Notification.permission==="denied")return tr("الإذن مرفوض في الإعدادات","ההרשאה נדחתה בהגדרות");
+ if(pushBusy||pushChecking)return tr("جارٍ التحقق…","בבדיקה…");
+ if(pushState==="unknown")return tr("افتح التنبيهات للتحقق","פתחו התראות לבדיקה");
+ if(pushState==="error")return tr("تعذر التحقق، أعد المحاولة","הבדיקה נכשלה, נסו שוב");
+ return pushState==="on"&&Notification.permission==="granted"?tr("الجهاز مسجّل","המכשיר רשום"):tr("غير مسجّل","לא רשום");
+}
+async function inspectPush(){
+ if(!supportsPush()||pushChecking||pushBusy||!hubAllowed())return;
+ pushChecking=true;
+ try{
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription();
+  if(!pushKey)pushKey=(await api("owner-push",{op:"setup"})).publicKey;
+  pushState=sub&&(await api("owner-push",{op:"status",subscription:sub.toJSON()})).registered?"on":"off";
+ }catch{pushState="error"}finally{
+  pushChecking=false;
+  if(hubAllowed()&&["security","alerts"].includes(page()))render();
+ }
+}
 const originalAlertsDevice=alertsPage;
 alertsPage=function(){
- const supported=deviceSupported(),enabled=deviceEnabled();
- const status=enabled?tr("مفعّلة على هذا الجهاز أثناء فتح CRM","פעילות במכשיר כאשר CRM פתוח"):supported&&Notification.permission==="denied"?tr("مرفوضة من إعدادات الجهاز","נדחו בהגדרות המכשיר"):tr("غير مفعّلة","לא פעילות");
- return '<section class="card" style="margin-bottom:14px"><div class="sectionHead"><h2>'+tr("إشعارات الآيفون والجهاز","התראות אייפון והמכשיר")+'</h2><span class="pill '+(enabled?"arrived":"closed")+'">'+status+'</span></div><p class="hint">'+tr("على الآيفون افتح التطبيق من الشاشة الرئيسية ثم فعّل الإشعارات. تظهر التنبيهات عند تحديث البيانات والنظام مفتوح. لا توجد خدمة Push بالخلفية حاليًا؛ تنبيهات اللِّيد عبر ChatGPT تعمل بشكل منفصل. لا يظهر اسم المريض أو هاتفه على شاشة القفل.","באייפון פתחו את היישום ממסך הבית ואפשרו התראות. ההתראות מוצגות בעת עדכון נתונים כשהמערכת פתוחה. אין כרגע שירות Push ברקע; התראות ChatGPT נפרדות. שמות וטלפונים אינם מוצגים במסך הנעילה.")+'</p><div class="actions"><button class="primary" data-device="enable">'+tr("تفعيل إشعارات الجهاز","הפעלת התראות")+'</button><button class="outline" data-device="test" '+(enabled?"":"disabled")+'>'+tr("إرسال إشعار تجريبي","שליחת התראת ניסיון")+'</button><button class="outline" data-device="off" '+(enabled?"":"disabled")+'>'+tr("إيقاف","כיבוי")+'</button></div></section>'+originalAlertsDevice()
+ if(pushState==="unknown"&&supportsPush()&&!pushChecking)queueMicrotask(inspectPush);
+ const disabled=pushBusy||pushChecking?"disabled":"";
+ const active=pushState==="on"&&deviceEnabled();
+ return '<section class="card" style="margin-bottom:14px"><div class="sectionHead"><h2>'+tr("تنبيهات طلبات الموقع","התראות על פניות מהאתר")+'</h2><span role="status" class="pill '+(active?"arrived":"closed")+'">'+pushLabel()+'</span></div><p class="hint">'+tr("على الآيفون افتح النظام من أيقونة الشاشة الرئيسية، واضغط تفعيل ثم سماح. بعد التسجيل يصلك اختبار وتنبيه عند حفظ طلب من الموقع حتى بوجود شاشة القفل. تنبيهات الشيت والمتابعات تعمل أثناء فتح النظام. لا تظهر بيانات المرضى.","באייפון פתחו ממסך הבית ואשרו התראות. לאחר הרישום תישלח בדיקה ופניות מהאתר יוכלו להופיע גם במסך נעול. מעקבים וגיליונות מתעדכנים כשהיישום פתוח. ללא פרטי מטופלים.")+'</p><div class="actions"><button class="primary" data-device="enable" '+disabled+'>'+tr("تفعيل إشعارات الآيفون","הפעלת התראות")+'</button><button class="outline" data-device="test" '+(active?disabled:"disabled")+'>'+tr("اختبار من الخادم","בדיקה מהשרת")+'</button><button class="outline" data-device="off" '+disabled+'>'+tr("إيقاف على هذا الجهاز","כיבוי במכשיר זה")+'</button></div></section>'+originalAlertsDevice()
 };
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-device]");if(!b||!cloudReady||document.body.classList.contains("locked"))return;
- if(b.dataset.device==="off"){deviceSet(false);deviceSeen=deviceSnapshot();render();return}
- if(!deviceSupported()){toast(tr("أضف CRM للشاشة الرئيسية وافتحه من الأيقونة","הוסיפו למסך הבית ופתחו מהסמל"));return}
- if(b.dataset.device==="enable"){try{const p=await Notification.requestPermission();if(p!=="granted"){toast(tr("لم يتم السماح بالإشعارات","ההרשאה לא ניתנה"));return}const reg=await navigator.serviceWorker.getRegistration("/crm-full/");if(!reg?.active)throw Error();deviceSeen=deviceSnapshot();deviceSet(true);render();toast(tr("تم تفعيل إشعارات الجهاز","ההתראות הופעלו"))}catch{toast(tr("تعذر تفعيل الإشعارات","לא ניתן להפעיל התראות"))}return}
- if(b.dataset.device==="test"&&deviceEnabled())try{await deviceShow(tr("إشعار تجريبي من نظام العيادة","התראת ניסיון ממערכת המרפאה"),"amrodent-test");toast(tr("أرسل النظام إشعارًا تجريبيًا","נשלחה התראת ניסיון"))}catch{toast(tr("تعذر عرض الإشعار","לא ניתן להציג התראה"))}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-device]");if(!b||!hubAllowed()||pushBusy||pushChecking)return;
+ const op=b.dataset.device;
+ if(!supportsPush()){if(op==="off")deviceSet(false);toast(tr("افتح من أيقونة الشاشة الرئيسية على الآيفون","פתחו ממסך הבית באייפון"));return}
+ pushBusy=true;
+ try{
+  if(op==="enable"&&await Notification.requestPermission()!=="granted"){pushState="off";return}
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(op==="off"){
+   deviceSet(false);
+   if(sub){
+    try{await api("owner-push",{op:"disable",subscription:sub.toJSON()})}
+    finally{await sub.unsubscribe()}
+   }
+   pushState="off";return
+  }
+  if(!pushKey)pushKey=(await api("owner-push",{op:"setup"})).publicKey;
+  const bytes=pushKeyBytes(pushKey);
+  if(op==="enable"){
+   if(sub&&sub.options.applicationServerKey&&new Uint8Array(sub.options.applicationServerKey).join()!==bytes.join()){await sub.unsubscribe();sub=null}
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+  }
+  if(!sub)throw Error();
+  await api("owner-push",{op,publicKey:pushKey,subscription:sub.toJSON()});
+  deviceSeen=deviceSnapshot();deviceSet(true);pushState="on";
+  toast(tr("قُبل إشعار الاختبار، تحقق من وصوله","הבדיקה נשלחה, בדקו את קבלתה"));
+ }catch{pushState="error";pushKey="";toast(tr("تعذر إتمام العملية. راجع الإذن والاتصال ثم أعد المحاولة","בדקו הרשאה וחיבור ונסו שוב"))}
+ finally{pushBusy=false;if(hubAllowed())render()}
 });
 const originalLoadDevice=loadCloud;
 loadCloud=async function(force=false){
@@ -404,14 +453,15 @@ function hubLastUnanswered(x){
 function hubDueRows(cfg=hubConfig(),wall=dateWall()){
  const rows=[];for(const x of db.leads){
   if(!validContact(x.name,x.phone)||x.doNotContact||["closed","arrived"].includes(x.status))continue;
-  const add=(k,due)=>{if(cfg[k]&&due&&!x.messageLog?.[messageKey(x,k)])rows.push({x,k,due,ready:due<=wall})};
+  const replied=!!hubLatest(x,"incoming");
+  const add=(k,due)=>{if(replied&&["welcome","intro","catalog"].includes(k))return;if(cfg[k]&&due&&!x.messageLog?.[messageKey(x,k)])rows.push({x,k,due,ready:due<=wall})};
   if(x.status==="new"){const d=String(x.date||wall).slice(0,10);add("welcome",d+"T00:00");if(x.messageLog?.welcome?.state==="sent"){add("intro",wall);add("catalog",wall)}}
   if(x.status==="contacted"&&x.messageLog?.welcome?.state==="sent"){add("intro",wall);add("catalog",wall)}
   if(x.status==="booked"&&appointmentInfo(x)?.key>wall){
    // Do not present stale reminders with misleading "tomorrow"/"two days" wording.
    for(const k of ["two","one","morning"]){const due=scheduledFor(x,k);if(due&&due.slice(0,10)>=wall.slice(0,10))add(k,due)}
   }
-  if(["new","contacted"].includes(x.status)){const last=hubLastUnanswered(x);if(last){const due=shiftDate(last.slice(0,10),Math.min(7,Math.max(1,Number(cfg.retryDays)||2)))+"T09:00";if(!x.next||String(x.next).slice(0,10)<=wall.slice(0,10))add("retry",due)}}
+  if(["new","contacted"].includes(x.status)){const last=hubLastUnanswered(x);if(last){const due=shiftDate(last.slice(0,10),Math.min(7,Math.max(1,Number(cfg.retryDays)||2)))+"T09:00";const planned=x.next?.length===10?x.next+"T09:00":x.next;add("retry",planned&&planned>due?planned:due)}}
   if(x.status==="no_show"){const d=String(x.last||x.appointment||x.date||wall).slice(0,10);add("noShow",d+"T00:00")}
  }
  return rows.sort((a,b)=>Number(b.ready)-Number(a.ready)||a.due.localeCompare(b.due)||workPriority(a.x)-workPriority(b.x));
@@ -515,7 +565,7 @@ function securityScreen(){
  [tr("Google Ads API","Google Ads API"),tr("غير مفعّل","לא מופעל")],
  [tr("WhatsApp API","WhatsApp API"),tr("غير مربوط","לא מחובר")],
  [tr("إشعارات الجهاز (أثناء فتح التطبيق)","התראות מכשיר (בעת פתיחת האפליקציה)"),deviceEnabled()?tr("مفعّلة","מופעל"):tr("غير مفعّلة","לא מופעל")],
- [tr("Push عند إغلاق التطبيق","Push כאשר האפליקציה סגורה"),tr("غير مفعّل","לא מופעל")]
+ [tr("تنبيه الموقع بالخلفية","התראות מהאתר ברקע"),pushLabel()]
  ].map(([k,v])=>'<div><small>'+k+'</small><strong style="font-size:16px">'+v+'</strong></div>').join("")+'</div><div class="hubQuick">'+secLink("https://business.facebook.com/latest/inbox",tr("صندوق Meta","תיבת Meta"))+secLink("https://adsmanager.facebook.com/",tr("مدير إعلانات Meta","מנהל פרסומות Meta"))+secLink("https://ads.google.com/",tr("Google Ads","Google Ads"))+'<button class="outline" data-go="alerts">'+tr("إعدادات الإشعارات","הגדרות התראות")+'</button></div></section>'+
  '<section class="card"><div class="sectionHead"><h2>'+tr("النسخ الاحتياطي الخاص","גיבוי פרטי")+'</h2>'+secLink("https://drive.google.com/drive/folders/1B4LSdgBOAf8kWUxdG0FKYS1s9VHOkOkJ",tr("فتح النسخ الاحتياطية","פתיחת גיבויים"))+'</div><p class="hint">'+tr("نسخ دورية للشيت الرسمي وتخزين المتابعات؛ الوصول من Google Drive بصلاحية المالك. تحقق من تواريخ النسخ في المجلد.","גיבוי תקופתי לגיליון הראשי ולמעקבים. גישה דרך Drive לבעלים בלבד; בדקו את תאריכי העותקים בתיקייה.")+'</p></section>'+
  '<section class="card"><div class="sectionHead"><h2>'+tr("سجل حفظ النسخ","יומן גרסאות שמורות")+'</h2><button class="outline" data-security-audit '+(securityAuditBusy?'disabled':'')+'>'+tr("قراءة السجل","טעינת יומן")+'</button></div><p class="hint">'+tr("سجل مراجعات الحالة المقبولة في Google Sheets، لا يتضمن أسماء أو أرقامًا ولا يدعي تسجيل كل عملية منفردة.","גרסאות מצב מאושרות ב-Google Sheets, ללא שמות או טלפונים; לא יומן של כל פעולה בודדת.")+'</p>'+
@@ -532,6 +582,40 @@ document.addEventListener("click",async e=>{
  if(!e.target.closest("[data-security-audit]")||!hubAllowed()||securityAuditBusy)return;securityAuditBusy=true;securityAuditError=false;render();try{securityAudit=await api("full-audit")}catch{securityAudit=null;securityAuditError=true}finally{securityAuditBusy=false;if(page()==="security")render()}
 });
 
+// Owner-only summaries use existing CRM records. No external analytics requests.
+function campaignFunnel(rows){
+ const groups=new Map();
+ for(const x of rows){
+  const label=String(x.campaign||"").trim()||tr("دون حملة","ללא קמפיין");
+  const key=label.toLowerCase();
+  if(!groups.has(key))groups.set(key,{label,leads:[]});
+  groups.get(key).leads.push(x);
+ }
+ return [...groups.values()].map(({label,leads})=>({label,...metrics(leads),paid:leads.reduce((sum,x)=>sum+hubMoney(x).paid,0)})).sort((a,b)=>b.arr-a.arr||b.book-a.book||b.total-a.total)
+}
+const priorCampaigns=campaignsPage;
+campaignsPage=function(){
+ const rows=campaignFunnel(filtered());
+ return '<section class="card"><h2>'+tr("من الإعلان للحضور","מהמודעה להגעה")+'</h2><p class="hint">'+tr("حسب اسم الحملة في السجلات المفلترة. النسب من مجموع الليدات، والمقبوضات من التسجيل اليدوي.","לפי שם הקמפיין ברשומות המסוננות. האחוזים מכלל הפניות והתקבולים מהזנה ידנית.")+'</p><div style="overflow-x:auto"><table><thead><tr>'+[tr("الحملة","קמפיין"),tr("ليدات","פניות"),tr("حجز","נקבעו"),tr("حضر","הגיעו"),tr("مقبوض ₪","התקבל ₪")].map(v=>'<th>'+v+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+r.total+'</td><td>'+r.book+' ('+pct(r.book,r.total)+'%)</td><td>'+r.arr+' ('+pct(r.arr,r.total)+'%)</td><td>'+r.paid.toLocaleString("he-IL")+'</td></tr>').join("")+'</tbody></table></div></section>'+priorCampaigns()
+};
+function slotTaken(rows,id,time){
+ return /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(time)&&rows.some(x=>x.id!==id&&x.status==="booked"&&appointmentInfo(x)?.key===time.slice(0,16))
+}
+document.addEventListener("submit",e=>{
+ const f=e.target;
+ if(!hubAllowed()||!["leadForm","workSchedule"].includes(f.id))return;
+ const x=db.leads.find(l=>l.id===f.dataset.id);
+ const time=f.elements.appointment?.value||(!f.elements.appointment&&x?.appointment)||"";
+ if(f.elements.status?.value!=="booked"||(x?.status==="booked"&&time===x.appointment))return;
+ if(slotTaken(db.leads,f.dataset.id,time)&&!confirm(tr("في حجز آخر بنفس وقت البداية. هل تريد حفظ حجز متزامن؟","קיים תור נוסף באותה שעה. לשמור תור מקביל?"))){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+const priorCalendar=calendar;
+calendar=function(){
+ const start=dateWall(),todayKey=start.slice(0,10);
+ const upcoming=db.leads.filter(x=>x.status==="booked"&&appointmentInfo(x)?.key>=start).sort((a,b)=>a.appointment.localeCompare(b.appointment)).slice(0,6);
+ return '<section class="card" style="margin-bottom:14px"><div class="sectionHead"><h2>'+tr("أقرب المواعيد بتوقيت القدس","התורים הקרובים לפי שעון ירושלים")+'</h2><button class="outline" data-today>'+tr("اليوم","היום")+'</button></div>'+upcoming.map(x=>'<div class="calendarItem"><button class="nameButton" data-detail="'+esc(x.id)+'">'+esc(x.name)+'</button><bdi>'+esc(x.appointment.slice(0,10)===todayKey?tr("اليوم","היום"):x.appointment.slice(0,10))+' · '+esc(x.appointment.slice(11,16))+'</bdi>'+(slotTaken(db.leads,x.id,x.appointment)?'<span class="pill no_show">'+tr("تعارض","התנגשות")+'</span>':'')+'</div>').join("")+(!upcoming.length?'<p class="hint">'+tr("لا مواعيد قادمة بساعة محددة","אין תורים קרובים עם שעה")+'</p>':"")+'</section>'+priorCalendar()
+};
+document.addEventListener("click",e=>{if(hubAllowed()&&e.target.closest("[data-today]")){month=new Date(dateWall().slice(0,10)+"T12:00");render()}});
 $("#newLead").disabled=true;init();
 function automatic(){if(document.body.classList.contains("locked")||document.visibilityState!=="visible"||cloudBusy||pullBusy||conflict)return;if(pending){pushCloud();return}if(!$("#dialog").open&&!document.activeElement?.matches("input,textarea,select"))loadCloud()}
 setInterval(automatic,60000);document.addEventListener("visibilitychange",automatic);

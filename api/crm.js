@@ -176,6 +176,11 @@ if(!session||session.email!==OWNER)return json(res,401,{error:'Unauthorized'});
 if(req.method==='POST'&&req.headers.origin!==ORIGIN)return json(res,403,{error:'Forbidden'});
 if(action==='logout'&&req.method==='POST'){res.setHeader('Set-Cookie',ck(MAIN,'',0));return json(res,200,{ok:true})}
 
+if(action==='owner-push'&&req.method==='POST'){
+ if(!req.headers['content-type']?.startsWith('application/json')||JSON.stringify(req.body||{}).length>6000)return json(res,400,{error:'Invalid request'});
+ try{const {managePush}=await import('../lib/owner-push.js');return json(res,200,await managePush(safeBody(req)))}
+ catch{return json(res,503,{error:'Push unavailable'})}
+}
 if(action==='full-ai-status'&&req.method==='GET')return json(res,200,{configured:!!aiCredential(req),model:AI_MODEL});
 if(action==='full-ai-marketing'&&req.method==='POST')return await aiMarketing(req,res);
 if(action==='full-audit'&&req.method==='GET')return json(res,200,await fullAudit(c,session.token));
