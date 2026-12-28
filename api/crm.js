@@ -1,3 +1,4 @@
+import {sheetPreferences} from '../lib/meta-sheet.js';
 import {readMetaForm,mergeMetaForm} from '../lib/meta-form-intake.js';
 import {metaAds} from '../lib/meta-ads.js';
 import {intakeDay, intakeReport, websiteAttribution} from '../lib/lead-attribution.js';
@@ -131,7 +132,9 @@ async function fullGet(c,token){
  let tracking=null;
  try{tracking=intakeReport(feeds.main,state.leads,{phone,date,headerKey,validName})}
  catch{ /* Reporting must never prevent access to follow-ups. */ }
- return {revision:current.revision,state,tracking,metaFormState:direct.state}
+ let sheetForm=null;
+ try{sheetForm=sheetPreferences(feeds.main,state.leads,{phone,validName})}catch{ /* optional sheet fields */ }
+ return {revision:current.revision,state,tracking,metaFormState:direct.state,sheetForm}
 }
 async function fullPut(c,token,b){if(!fullValid(b))return {status:400,error:'Invalid CRM state — check names and phone numbers'};let h=await fullHistory(c,token);if(h.revision!==b.revision)return {status:409,error:'Revision conflict'};await ensureFullTab(c,token);
   const records=await list(c,token);const state=composeFull(b.state,records);const encoded=zlib.gzipSync(Buffer.from(JSON.stringify(state))).toString('base64');const chunks=encoded.match(/.{1,40000}/g)||[];if(chunks.length>29)return {status:413,error:'CRM state exceeds storage capacity'};
