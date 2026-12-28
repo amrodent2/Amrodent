@@ -12,10 +12,13 @@ const references = new Set();
 async function findReferences(dir) {
   for (const e of await fs.readdir(dir, {withFileTypes:true})) {
     const file = path.join(dir,e.name);
+    if (file === path.join(root,'src/config/optimizedImages.ts')) continue;
     if (e.isDirectory()) { if (e.name !== 'assets') await findReferences(file); }
     else if (/\.(tsx?|css)$/.test(e.name)) {
       const text = await fs.readFile(file,'utf8');
-      for (const match of text.matchAll(/\/(?:media|assets|src\/assets)\/[^'"\s`<>?#]+?\.(?:jpe?g|png|webp)(?=[?'"`\s<>)},;]|$)/gi)) references.add(match[0]);
+      for (const match of text.matchAll(/\/(?:media|assets|src\/assets)\/[^'"\s`<>?#]+?\.(?:jpe?g|png|webp)(?=[?'"`\s<>)},;]|$)/gi)) {
+        if (!match[0].startsWith('/media/optimized/')) references.add(match[0]);
+      }
     }
   }
 }
