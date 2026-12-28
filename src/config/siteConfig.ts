@@ -111,8 +111,9 @@ export const SITE_CONFIG = {
       (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GOOGLE_ADS_LEAD_LABEL as string)) || '',
     googleAdsPhoneLabel:
       (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GOOGLE_ADS_PHONE_LABEL as string)) || '',
-    // Public AmroDent dataset. Only this ID can receive the homepage pixel.
+    // Fixed, public AmroDent datasets for the opt-in homepage PageView only.
     metaPixelId: '1110310128616802',
+    additionalHomepagePixelId: '2808600819519552',
   },
 } as const;
 

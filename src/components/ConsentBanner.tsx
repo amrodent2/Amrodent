@@ -34,7 +34,7 @@ export function ConsentBanner({settings = false}: {settings?: boolean}) {
         <div className="flex-1">
           <h2 className="text-base font-medium mb-1">מדידת ביקורים בדף הבית</h2>
           <p className="text-sm leading-relaxed text-[#F2E6D7]">
-            רק באישורכם נשלח ל־Meta דיווח על ביקור בדף הבית למדידת פרסום. Meta תקבל את כתובת האתר, כתובת ה־IP ופרטי הדפדפן, ללא פרטי טפסים או טיפולים. אפשר לסרב ולהמשיך להזמין תור כרגיל.{' '}
+            רק באישורכם נדווח ל־Meta על ביקור בדף הבית לצורך מדידה בשני חשבונות פרסום המשמשים את המרפאה. Meta תקבל את כתובת האתר, כתובת ה־IP ופרטי הדפדפן. הדיווח נשלח ללא עוגיות וללא פרטי טפסים, תורים או טיפולים. אפשר לסרב ולהמשיך להזמין תור כרגיל.{' '}
             {!settings && <a href="/privacy#meta-privacy" className="underline underline-offset-4">מדיניות פרטיות ושינוי הבחירה</a>}
           </p>
           {settings && <p role="status" className="text-sm mt-2">
@@ -43,9 +43,9 @@ export function ConsentBanner({settings = false}: {settings?: boolean}) {
                 choice === 'denied' ? 'המדידה כבויה בלשונית זו.' : 'טרם נבחרה העדפה. המדידה כבויה.'}
           </p>}
           {attempt && <p className="text-sm mt-2">
-            {attempt === 'failed' ? 'בקשת המדידה האחרונה נכשלה בדפדפן. אפשר להמשיך להשתמש באתר כרגיל.' :
-              attempt === 'pending' ? 'הדפדפן התחיל בקשת מדידה. טרם התקבלה תשובה.' :
-                'הדפדפן ביצע בקשת מדידה לדף הבית. רק Meta יכולה לאשר שהביקור נרשם.'}
+            {attempt === 'failed' ? 'לפחות אחת מבקשות המדידה נכשלה בדפדפן. אפשר להמשיך להשתמש באתר כרגיל.' :
+              attempt === 'pending' ? 'הדפדפן שולח את בקשות המדידה.' :
+                'הדפדפן שלח את שתי בקשות המדידה לדף הבית. רק Meta יכולה לאשר שהביקור נרשם.'}
           </p>}
         </div>
         {choice !== 'unavailable' && (
