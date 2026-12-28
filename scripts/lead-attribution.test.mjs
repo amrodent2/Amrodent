@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import handler from '../api/crm.js';
+import receiveWebsiteLead from '../api/appointments.js';
 import * as tracking from '../lib/lead-attribution.js';
 
 const id='123400000000000007', ad='123400000000000009', adset='123400000000000008';
@@ -66,6 +67,65 @@ test('organic, missing tags and ties have no ad credit. Earlier bookings are not
  assert.equal(a.find(x=>x.day===today&&x.ad).matched,0);
  assert.equal(a.reduce((n,x)=>n+x.arrived,0),0);
 });
+test('same-day web and form receipts survive a tie, read duplicates and a returning number',async()=>{
+ const original=form(testContact,'2026-11-15');
+ const again=form(testContact);
+ again[0]='l:1234567890123457';
+ const another=web(testContact,'');
+ another[0]='AMD-100000000000000000000002';
+ const a=web(testContact);
+ const r=await simulate([original,again,again],[a,another,a]);
+ assert.equal(r.state.leads.length,1);
+ assert.equal(r.tracking.rows.length,1);
+ assert.equal(r.tracking.rows[0].day,'2026-11-15');
+ const received=r.tracking.receipts.filter(x=>x.day===today);
+ assert.equal(received.length,3);
+ assert.equal(received.filter(x=>x.ad===ad).length,2);
+ assert.equal(received.reduce((n,r)=>n+r.total,0),3);
+ assert.equal(received.find(x=>!x.ad).channel,'web');
+ assert.doesNotMatch(JSON.stringify(received),/AMD-|1234567890123457|Example|0500000|notes|phone/);
+ const tied=await simulate([again],[a]);
+ assert.equal(tied.tracking.rows[0].channel,'mixed');
+ assert.equal(tied.tracking.receipts.length,2);
+ const rejected=web(testContact);
+ rejected[0]='not-a-receipt';
+ const self=web(testContact);
+ self[2]='AmroDent';
+ assert.equal((await simulate([],[rejected,self])).tracking.receipts.length,0);
+});
+test('website confirmation requires an exact receipt and sends tags only to the clinic bridge',async t=>{
+ const original={...process.env};
+ process.env.GOOGLE_SHEETS_WEBHOOK_URL='https://script.google.com/macros/s/example/exec';
+ process.env.WEBSITE_WRITE_KEY='x'.repeat(40);
+ t.after(()=>{for(const k of ['GOOGLE_SHEETS_WEBHOOK_URL','WEBSITE_WRITE_KEY']){
+   if(original[k]===undefined)delete process.env[k];else process.env[k]=original[k];
+ }});
+ const req={method:'POST',headers:{origin:'https://www.amrodent.co.il','content-type':'application/json'},
+  body:{fullName:'Example',phone:testContact,consent:true,utm:{...utm,fbclid:'discard'}}};
+ const res={setHeader(){},status(code){this.code=code;return this},json(body){this.body=body}};
+ const writes=[];
+ t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  assert.equal(url.href,process.env.GOOGLE_SHEETS_WEBHOOK_URL);
+  const {entry}=JSON.parse(opts.body);
+  writes.push(entry);
+  return Response.json({ok:true,id:writes.length===1?'mismatch':entry.id});
+ });
+ t.mock.method(console,'error',()=>{});
+ await receiveWebsiteLead(req,res);
+ assert.equal(res.code,502);
+ assert.equal(res.body.ok,false);
+ assert.equal(res.body.referenceId,undefined);
+ await receiveWebsiteLead(req,res);
+ assert.equal(res.code,200);
+ assert.equal(writes.length,2);
+ assert.equal(writes[1].utm.utm_campaign,value);
+ assert.equal(writes[1].utm.fbclid,undefined);
+ assert.equal(res.body.referenceId,writes[1].id);
+ const row=web(testContact,writes[1].utm.utm_campaign);
+ row[0]=res.body.referenceId;
+ const {tracking:report}=await simulate([],[row,row]);
+ assert.deepEqual(report.receipts,[{channel:'web',day:today,campaign:id,adset,ad,total:1}]);
+});
 test('render Arabic and Hebrew with isolated period controls and no contact fields',async()=>{
  const r=await simulate([form(testContact)],[web('0500000002')]);
  const stub=()=>{};
@@ -73,13 +133,29 @@ test('render Arabic and Hebrew with isolated period controls and no contact fiel
  const ui=vm.createContext({document:{body:el,documentElement:el,createElement:()=>el,querySelector:()=>el,querySelectorAll:()=>[],addEventListener:stub},window:{addEventListener:stub},navigator:{},location:{hash:'#campaigns'},URL,URLSearchParams,Intl,addEventListener:stub,setTimeout:stub,setInterval:stub,localStorage:{getItem:()=>null},sessionStorage:{getItem:()=>null},queueMicrotask:stub,report:r.tracking});
  const code=readCode('../public/crm-full/app.js').split('$("#newLead").disabled=true;init();')[0];
  vm.runInContext(code,ui);
+ ui.Date=class extends Date { constructor(...args){super(...(args.length?args:[today+'T13:00:00Z']))} };
  for(const he of [true,false]){
   const out=vm.runInContext('db.he='+he+';intakeStats=report;intakePeriod="all";reportPanel()',ui);
   assert.ok(out.includes(ad)&&out.includes(id)&&out.includes(adset));
   assert.ok(out.includes(he?'מעקב אחר פניות ממודעות':'تتبّع طلبات الإعلانات'));
+  assert.ok(out.includes(he?'פניות שהתקבלו':'الطلبات المستلمة'));
+  assert.match(out,/receiptTrend/);
   assert.doesNotMatch(out,/Example|0500000|NaN|undefined/);
   assert.match(vm.runInContext('campaignsPage()',ui),/adReport/);
  }
+ const repeat=form(testContact);
+ repeat[0]='l:1234567890123457';
+ const previous=form(testContact,'2026-10-01');
+ previous[6]='c:123400000000000006';
+ ui.report=(await simulate([previous,repeat],[web(testContact,'')])).tracking;
+ const output=vm.runInContext('db.he=false;intakeStats=report;intakePeriod="all";intakeCampaign="'+id+'";reportPanel()',ui);
+ assert.ok(output.includes('value="'+id+'" selected'));
+ assert.ok(output.includes('فورم ميتا 1 · الموقع 0'));
+ assert.ok(output.includes('ما في طلبات أولى'));
+ assert.doesNotMatch(output,/طلبات موقع بدون ربط|NaN|undefined|Example|0500000/);
+ const everything=vm.runInContext('intakeCampaign="";reportPanel()',ui);
+ assert.ok(everything.includes("طلبات موقع بدون ربط واضح بإعلان"));
+ assert.doesNotMatch(vm.runInContext('intakePeriod="1";reportPanel()',ui),/receiptTrend|123400000000000006/);
  ui.report=(await simulate([form(testContact)],[],[{phone:testContact,name:'Example',status:'booked',date:'2026-10-01'}])).tracking;
  for(const he of [true,false]){
   const out=vm.runInContext('db.he='+he+';intakeStats=report;reportPanel()',ui);

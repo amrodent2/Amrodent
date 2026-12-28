@@ -42,7 +42,10 @@ The production CRM reads the original Meta form tabs and Website Leads during it
 authenticated refresh. Complete paid-social tags use a text envelope in the existing
 campaign cell so Sheets preserves the numeric IDs. The order is
 `meta:v1:campaign:adset:ad:source`. Other campaign names retain their original
-format. The owner report uses the first intake date per phone, excludes conflicting
+format. The owner report counts distinct form or site receipt IDs, including
+returning contacts. Only totals grouped by day, channel and ad identifiers leave
+the reporting function. Website entries without complete tags stay unassigned.
+The separate funnel uses the first intake date per phone, excludes conflicting
 same-day sources from ad totals and reports stage counts only on matching CRM dates.
 Tags indicate referral and cannot prove ad delivery. No conversion data goes back
 to Meta. Run `node --test scripts/lead-attribution.test.mjs` to check the mapping.

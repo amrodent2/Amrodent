@@ -84,4 +84,17 @@ body.locked .loginGate{display:block;margin-inline:auto;width:calc(100% - 28px)}
 .adReport summary{font-weight:600;padding:14px 0;cursor:pointer}
 .adReport details p{margin:2px 0 12px}
 .adReport .hint{margin:8px 0 0;font-size:13px}
+.adReport h3{font-size:16px;margin:15px 0 8px}
+.receiptPanel{border-bottom:1px solid var(--line);padding-bottom:16px}
+.receiptPanel .adCounts div:first-child{background:#f6e8df;color:#843d20}
+.receiptPanel .adCounts div:nth-child(2){background:#e4f2ec;color:#20554b}
+.receiptLegend,.receiptTrend{display:flex;align-items:center;font-size:12px;gap:10px}
+.receiptLegend{flex-wrap:wrap;margin-bottom:10px}
+.receiptLegend b{margin-inline-end:auto}
+.receiptLegend span:before{content:"";display:inline-block;border-radius:50%;height:9px;width:9px;margin-inline-end:5px}
+.receiptTrend{gap:3px;text-align:center;font-variant-numeric:tabular-nums;margin:0 0 16px}
+.receiptTrend>div{flex:1;min-width:0;font-size:clamp(10px,2.8vw,13px)}
+.receiptTrend>div>div{height:72px;background:#f5f1ec;max-width:34px;margin:5px auto;display:flex;flex-direction:column;justify-content:flex-end;border-radius:6px;overflow:hidden}
+.receiptTrend i:first-child,.receiptLegend span:last-child:before{background:#347568}
+.receiptTrend i:last-child,.receiptLegend span:first-of-type:before{background:#af542e}
 @media(max-width:520px){.adPick{grid-template-columns:1fr}.adCounts{gap:6px}.adReport .funnelLabel{gap:8px;flex-wrap:wrap}}
