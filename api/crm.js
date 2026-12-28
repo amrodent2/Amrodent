@@ -1,3 +1,4 @@
+import {metaAds} from '../lib/meta-ads.js';
 import {intakeDay, intakeReport, websiteAttribution} from '../lib/lead-attribution.js';
 import receiveWebsiteLead from './appointments.js';
 import crypto from 'node:crypto';
@@ -197,7 +198,10 @@ if(action==='full-state'&&req.method==='GET')return json(res,200,await fullGet(c
 if(action==='full-state'&&req.method==='POST'){const r=await fullPut(c,session.token,safeBody(req));return json(res,r.status,r.status===200?{revision:r.revision}:{error:r.error})}
 if(action==='full-sheet-config'&&req.method==='GET')return json(res,200,{connected:true,endpoint:''});
 if(action==='full-catalog-status'&&req.method==='GET')return json(res,200,{available:true});
-if(action==='full-meta-status'&&req.method==='GET')return json(res,200,{configured:false,canCreate:false,canActivate:false});
+if(action.startsWith('full-meta-')){
+ const result=await metaAds(action,req);
+ return json(res,result.status,result.data);
+}
 if(action==='full-whatsapp-status'&&req.method==='GET')return json(res,200,{configured:false,sendEnabled:false});
 if(action==='full-market-report'&&req.method==='GET'){let report=null;try{const v=JSON.parse(process.env.CRM_MARKET_SNAPSHOT||'null');if(v&&Array.isArray(v.ads)&&Array.isArray(v.recommendations))report=v}catch{}return json(res,200,{report,snapshot:true})}
 
