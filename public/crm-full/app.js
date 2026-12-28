@@ -625,13 +625,17 @@ function reportPanel(){
  const updated=new Date(report.asOf).toLocaleString("en-GB",{timeZone:"Asia/Jerusalem",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
  const stats=[[tr("نموذج ميتا","טופס מיידי"),report.metaFeeds?sum(ads,"form"):"—"],[tr("الموقع","אתר"),report.websiteFeed?sum(ads,"web"):"—"],[tr("إجمالي الأرقام الفريدة","מספרים ייחודיים"),total]];
  const cards='<div class="adCounts">'+stats.map(([k,n])=>'<div><strong>'+n+'</strong><span>'+k+'</span></div>').join("")+'</div>';
- const stages=[[tr("مطابقة تاريخ الطلب مع السجل","תאריך הפנייה תואם לרשומה"),matched],[tr("تم التواصل","נוצר קשר"),sum(rows,"contacted")],[tr("حجز","נקבע תור"),sum(rows,"booked")],[tr("حضر","הגיעו"),sum(rows,"arrived")]];
- const bars='<div class="funnel">'+stages.map(([k,n])=>'<div><div class="funnelLabel"><span>'+k+'</span><bdi>'+n+' / '+matched+'</bdi></div><div class="track"><div class="fill" style="width:'+pct(n,matched)+'%"></div></div></div>').join("")+'</div>';
- const entries=ads.map(g=>'<details><summary>'+tr("إعلان","מודעה")+' <bdi>'+esc(g.ad)+'</bdi> · '+(g.web+g.form)+'</summary><p>'+tr("الحملة","קמפיין")+' <bdi>'+esc(g.campaign)+'</bdi> · '+tr("المجموعة","סדרת מודעות")+' <bdi>'+esc(g.adset||"—")+'</bdi></p><p>'+tr("آخر طلب","פנייה אחרונה")+' <bdi>'+esc(g.day)+'</bdi> · '+tr("نموذج","טופס")+' '+g.form+' · '+tr("موقع","אתר")+' '+g.web+' · '+tr("مطابقة","התאמה")+' '+g.matched+' · '+tr("حجز","נקבעו")+' '+g.booked+' · '+tr("حضر","הגיעו")+' '+g.arrived+'</p></details>').join("");
+ const stages=stats.slice(0,2).filter(([,n])=>Number.isFinite(n)).map(([label,n])=>[label,n,total]);
+ stages.push([tr("مطابقة تاريخ الطلب مع السجل","תאריך הפנייה תואם לרשומה"),matched,total]);
+ if(matched)stages.push([tr("تم التواصل","נוצר קשר"),sum(rows,"contacted"),matched],[tr("حجز","נקבע תור"),sum(rows,"booked"),matched],[tr("حضر","הגיעו"),sum(rows,"arrived"),matched]);
+ const bars='<div class="funnel">'+stages.map(([k,n,base])=>'<div><div class="funnelLabel"><span>'+k+'</span><bdi>'+n+' / '+base+'</bdi></div><div class="track"><div class="fill" style="width:'+pct(n,base)+'%"></div></div></div>').join("")+'</div>';
+ const excluded=total>matched?'<p class="hint">'+tr("عدد الطلبات التي تعذّرت مطابقة تاريخها مع السجل","פניות ללא תאריך תואם ברשומה")+' · '+(total-matched)+'. '+tr("ما حسبنا متابعتها أو حجوزاتها ضمن نتائج الإعلان.","המעקב והתורים שלהן לא נכללו בתוצאות המודעה.")+'</p>':"";
+ const outcomes=g=>g.matched?tr("مطابقة","התאמה")+' '+g.matched+' · '+tr("حجز","נקבעו")+' '+g.booked+' · '+tr("حضر","הגיעו")+' '+g.arrived:tr("لا توجد متابعة بتاريخ مطابق","אין מעקב עם תאריך תואם");
+ const entries=ads.map(g=>'<details><summary>'+tr("إعلان","מודעה")+' <bdi>'+esc(g.ad)+'</bdi> · '+(g.web+g.form)+'</summary><p>'+tr("الحملة","קמפיין")+' <bdi>'+esc(g.campaign)+'</bdi> · '+tr("المجموعة","סדרת מודעות")+' <bdi>'+esc(g.adset||"—")+'</bdi></p><p>'+tr("آخر طلب","פנייה אחרונה")+' <bdi>'+esc(g.day)+'</bdi> · '+tr("نموذج","טופס")+' '+g.form+' · '+tr("موقع","אתר")+' '+g.web+' · '+outcomes(g)+'</p></details>').join("");
  const note=tr("كل رقم مرة واحدة، حسب أول طلب في نماذج ميتا والموقع. المتابعات تخص السجلات المطابقة بتاريخها فقط. الأعداد من سجلات العيادة، وقد تختلف عن ميتا.","כל מספר נספר פעם אחת לפי הפנייה הראשונה בטפסים ובאתר. המעקב מוצג רק כשתאריך הרשומה תואם. נתוני המרפאה עשויים להיות שונים מהדיווח במטא.");
  const coverage=(report.metaFeeds&&report.websiteFeed)?"":'<p class="hint">'+tr("التغطية جزئية، تعذّرت مطابقة أحد مصادر الطلبات.","כיסוי חלקי, אחד ממקורות הפניות אינו זמין.")+'</p>';
  return '<section class="card adReport"><div class="sectionHead"><h2>'+title+'</h2><small>'+tr("آخر قراءة بتوقيت القدس","עדכון בשעון ירושלים")+' <bdi>'+esc(updated)+'</bdi></small></div>'+selector+coverage+cards+
-  (total?(matched?bars:"")+entries:'<p>'+tr("ما في طلبات برقم إعلان واضح للفترة المحددة.","אין פניות עם מזהה מודעה ברור בתקופה שנבחרה.")+'</p>')+
+  (total?bars+excluded+entries:'<p>'+tr("ما في طلبات برقم إعلان واضح للفترة المحددة.","אין פניות עם מזהה מודעה ברור בתקופה שנבחרה.")+'</p>')+
   '<p class="hint">'+note+(intakeCampaign?"":'<br>'+tr("خارج أعداد الإعلانات في هذه الفترة","מחוץ לספירת המודעות בתקופה זו")+' · '+tr("بدون ربط واضح","ללא שיוך ברור")+' '+unassigned+' · '+tr("تعارض بنفس اليوم","שיוך כפול באותו יום")+' '+ambiguous)+'</p></section>';
 }
 document.addEventListener("change",e=>{

@@ -77,6 +77,8 @@ export function measureHomepage(): void {
   remember('pending');
   void window.fetch(pixel, {
     method: 'GET', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'strict-origin',
-    cache: 'no-store', keepalive: true, redirect: 'error',
+    // Fetch requires "follow" for cross-origin no-cors requests. All hops
+    // remain credentialless with the origin-only referrer policy.
+    cache: 'no-store', keepalive: true, redirect: 'follow',
   }).then(() => remember('attempted'), () => remember('failed'));
 }

@@ -80,6 +80,14 @@ test('render Arabic and Hebrew with isolated period controls and no contact fiel
   assert.doesNotMatch(out,/Example|0500000|NaN|undefined/);
   assert.match(vm.runInContext('campaignsPage()',ui),/adReport/);
  }
+ ui.report=(await simulate([form(testContact)],[],[{phone:testContact,name:'Example',status:'booked',date:'2026-10-01'}])).tracking;
+ for(const he of [true,false]){
+  const out=vm.runInContext('db.he='+he+';intakeStats=report;reportPanel()',ui);
+  assert.match(out,/1 \/ 1/);
+  assert.match(out,/0 \/ 1/);
+  assert.ok(out.includes(he?'אין מעקב עם תאריך תואם':'لا توجد متابعة بتاريخ مطابق'));
+  assert.doesNotMatch(out,/0 \/ 0|حجز 0|נקבעו 0|NaN|undefined/);
+ }
 });
 test('anonymous requests cannot read tracking or CRM state',async()=>{
  const res={setHeader(){},status(code){this.code=code;return this},json(body){this.body=body}};

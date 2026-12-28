@@ -97,7 +97,9 @@ test('one origin-only PageView, with campaign attribution confined to the clinic
   assert.equal(dest, expected);
   const req = new Request(dest, opts);
   assert.equal(req.method, 'GET');
-  assert.equal(req.redirect, 'error');
+  // Fetch main fetch step: no-cors combined with any other redirect mode
+  // fails before the browser makes an HTTP request.
+  assert.equal(req.redirect, 'follow');
   assert.equal(req.credentials, 'omit');
   assert.equal(req.mode, 'no-cors');
   assert.equal(req.referrerPolicy, 'strict-origin');
