@@ -7,7 +7,8 @@ export function ResponsiveImage({src, sizes, width, height, decoding, onError, .
   if (!image || !image.variants.length) {
     return <img {...rest} src={src} sizes={sizes} width={width} height={height} decoding={decoding || 'async'} onError={onError} />;
   }
-  const defaultVariant = image.variants.find(v=>v.width>=640)||image.variants[image.variants.length-1];
+  const fixedWidth = sizes?.match(/^(\d+)px$/)?.[1];
+  const defaultVariant = image.variants.find(v=>v.width>=Number(fixedWidth || 640))||image.variants[image.variants.length-1];
   const avifSrcSet=image.avifVariants?.map(v=>v.url+' '+v.width+'w').join(', ');
   const webpSrcSet=image.variants.map(v=>v.url+' '+v.width+'w').join(', ');
   const intrinsicSizes=rest.loading === 'lazy' ? 'auto, ' + (sizes || '(max-width: 767px) 100vw, 50vw') : (sizes || '(max-width: 767px) 100vw, 50vw');
@@ -18,8 +19,10 @@ export function ResponsiveImage({src, sizes, width, height, decoding, onError, .
       <img
         {...rest}
         src={defaultVariant.url}
-        width={width || image.width}
-        height={height || image.height}
+        srcSet={webpSrcSet}
+        sizes={intrinsicSizes}
+        width={image.width}
+        height={image.height}
         decoding={decoding==='sync'?'async':decoding||'async'}
         onError={()=>setFailedSrc(src)}
       />

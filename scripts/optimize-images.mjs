@@ -6,7 +6,7 @@ import sharp from 'sharp';
 const root = process.cwd();
 const output = path.join(root, 'public/media/optimized');
 const manifest = {};
-const widths = [80, 120, 160, 320, 420, 480, 640, 768, 960, 1280, 1672, 1920];
+const widths = [64, 80, 120, 160, 224, 320, 420, 480, 640, 768, 960, 1280, 1672, 1920];
 const extensions = /\.(jpe?g|png|webp)$/i;
 const references = new Set();
 async function findReferences(dir) {

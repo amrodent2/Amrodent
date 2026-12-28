@@ -439,6 +439,10 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 </div>
                 <p className="text-xs sm:text-sm text-[#544A41] leading-[1.75] pt-3 sm:pt-0 border-t sm:border-t-0 border-[#D9BD91]/40">
                   {SITE_CONFIG.educationHe}
+                  <span className="block mt-2">
+                    רישיון רופא שיניים מס׳ <bdi>{SITE_CONFIG.dentalLicense}</bdi>
+                    {' · '}<a href={SITE_CONFIG.ministryLicenseUrl} className="underline underline-offset-4 text-[#7F3E22]">בדיקת רישיון במאגר משרד הבריאות</a>
+                  </span>
                 </p>
               </div>
 
@@ -615,7 +619,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                       sizes="160px"
                       alt={partner.logoAltHe}
                       loading="lazy"
-                      className="max-h-14 sm:max-h-16 w-auto max-w-full object-contain block"
+                      className="max-h-14 sm:max-h-16 w-auto h-auto max-w-full object-contain block"
                     />
                   </div>
                   <p className="font-display text-2xl font-normal text-[#FFFFFF] pt-1">
@@ -1064,6 +1068,32 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               </a>
             </div>
             <FaqAccordion items={homeData.faqs} />
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="implant-planning" className="bg-[#F5F0E8] px-5 py-10 md:py-14">
+        <div className="mx-auto max-w-5xl text-[#161412]">
+          <h2 id="implant-planning" className="font-display text-3xl md:text-4xl">השתלות שיניים ביום אחד בירושלים – מה מקבלים באותו יום?</h2>
+          <p className="mt-4 leading-7">במקרים מתאימים אפשר לחבר לשתלים גשר זמני קבוע ביום ההשתלה. הגשר מחובר לשתלים, אך הוא זמני. ההחלמה נמשכת גם אחרי שיוצאים מהמרפאה, ולעיתים אורכת כמה חודשים. את מועד השיקום הסופי קובעים לפי קצב ההחלמה.</p>
+          <p className="mt-5 mb-3 text-sm text-[#544A41]">שתי דוגמאות להמחשה של תכנון שיקום ללסת ללא שיניים</p>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="glass-editorial rounded-2xl p-5">
+              <h3 className="text-lg font-semibold">מתי אפשר לשקול גשר זמני מיד?</h3>
+              <p className="mt-2 leading-7">אם הבדיקה והתכנון מתאימים, בודקים בזמן ההשתלה את היציבות הראשונית של כל שתל. כשיש יציבות מספקת אפשר לשקול חיבור גשר זמני. לכן אי אפשר להבטיח מראש שהגשר יחובר באותו יום.</p>
+              <a className="inline-block mt-3 text-sm text-[#7F3E22] underline underline-offset-4" href="https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&amp;recFromId=1216">המלצות ITI על העמסה של שתלים בלסת ללא שיניים</a>
+            </div>
+            <div className="glass-editorial rounded-2xl p-5">
+              <h3 className="text-lg font-semibold">מה קורה אם צריך להמתין?</h3>
+              <p className="mt-2 leading-7">אם היציבות אינה מספקת, אפשר לדחות את חיבור הגשר ולדון בפתרון זמני אחר. בפגישת הייעוץ כדאי לברר מה יקרה בתקופת ההחלמה, מתי תתקיים ביקורת ומה כלול במחיר השיקום הסופי.</p>
+              <a className="inline-block mt-3 text-sm text-[#7F3E22] underline underline-offset-4" href="https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know">מדריך ה־FDA למטופלים על החלמה וסיכונים בשתלים</a>
+            </div>
+          </div>
+          <p className="mt-5 text-sm leading-7">לפגישת ייעוץ עם {SITE_CONFIG.doctorNameHe} במרפאת AmroDent בעמק רפאים 43, המושבה הגרמנית, ירושלים, אפשר להביא צילומים קיימים ותוכנית טיפול קודמת. ההתאמה נקבעת בבדיקה אישית.</p>
+          <div className="mt-3 flex flex-wrap gap-5 text-[#7F3E22] underline underline-offset-4">
+            <a href="/same-day-implants">שלבי ההשתלה ביום אחד</a>
+            <a href="/dental-implant-prices">מה כוללת הצעת המחיר?</a>
+            <a href="/editorial-policy">מדיניות עריכת המידע הרפואי</a>
           </div>
         </div>
       </section>

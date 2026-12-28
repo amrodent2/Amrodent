@@ -18,6 +18,15 @@ if (!fs.existsSync(baseHtmlPath)) {
 
 const SITE_URL = SITE_CONFIG.siteUrl.replace(/\/+$/, '');
 const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
+// Keep the hashed stylesheet for internal routes. On first visit to the
+// homepage, ship the same CSS with the HTML to avoid a blocking request.
+const homeHtml = baseHtml.replace(/<link\b[^>]*\brel="stylesheet"[^>]*>/gi, tag => {
+  const file = tag.match(/\bhref="\/assets\/([\w.-]+\.css)"/)?.[1];
+  if (!file) return tag;
+  const css = fs.readFileSync(path.join(distDir, 'assets', file), 'utf8');
+  if (!css || css.length > 180000 || /<\/style|@import|url\(\s*['"]?(?!['"/])(?!(?:data:|https?:|#))/i.test(css)) return tag;
+  return '<style data-site-css>' + css + '</style>';
+});
 
 const esc = (s) =>
   String(s)
@@ -153,7 +162,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
     },
     {
       '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
-      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: '2026-12-27'} : {}),
+      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: page.slug === '/' ? '2026-12-28' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
       '@id': `${canonical}#webpage`,
       url: canonical,
       name: page.h1,
@@ -246,7 +255,7 @@ for (const page of ALL_PAGES) {
   const ogAlt = `${page.h1} — מרפאת השיניים AmroDent במושבה הגרמנית, ירושלים`;
   const jsonLdScript = `<script id="amrodent-json-ld" type="application/ld+json">${buildStaticJsonLd(page, canonical, ogImg)}</script>`;
 
-  const cleanedBase = baseHtml
+  const cleanedBase = (page.slug === '/' ? homeHtml : baseHtml)
     .replace(/\s*<script id="amrodent-json-ld"[^>]*>[\s\S]*?<\/script>/g, '')
     ;
 
@@ -304,7 +313,7 @@ ${ALL_PAGES.map((p) => {
   const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
   return `  <url>
     <loc>${esc(loc)}</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>${p.slug === '/' ? '2026-12-28' : '2026-12-27'}</lastmod>
     <priority>${esc(String(p.priority || 0.5))}</priority>
     <image:image>
       <image:loc>${esc(imgUrl)}</image:loc>
