@@ -1,3 +1,4 @@
+import {ConsentBanner} from './ConsentBanner';
 import {ResponsiveImage} from './ResponsiveImage';
 import {useState} from 'react';
 import {
@@ -314,7 +315,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
 
       </section>
 
-      {/* Clinic promo — immediately after hero */}
+      <ConsentBanner />
+
+      {/* Clinic promo */}
       <section id="clinic-video-section" className="relative scroll-mt-24 bg-gradient-to-b from-[#211914] via-[#302219] to-[#211914] px-4 sm:px-6 py-8 md:py-14">
         <div className="max-w-5xl mx-auto space-y-5">
           <div className="text-center space-y-2">

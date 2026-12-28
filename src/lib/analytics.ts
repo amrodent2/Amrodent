@@ -11,15 +11,12 @@ export interface UtmPayload {
   utm_campaign?: string;
   utm_term?: string;
   utm_content?: string;
-  gclid?: string;
-  fbclid?: string;
 }
 
 declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
-    fbq?: (...args: unknown[]) => void;
   }
 }
 
@@ -61,8 +58,6 @@ export function captureUtmParams(): void {
       'utm_campaign',
       'utm_term',
       'utm_content',
-      'gclid',
-      'fbclid',
     ];
     const found: UtmPayload = {};
     let hasAny = false;
@@ -87,7 +82,10 @@ export function getStoredUtmParams(): UtmPayload {
     const raw = window.sessionStorage.getItem(UTM_STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    return typeof parsed === 'object' && parsed !== null ? parsed : {};
+    if (!parsed || typeof parsed !== 'object') return {};
+    // Older tabs may still hold click IDs. Send only campaign fields to the clinic.
+    const {utm_source, utm_medium, utm_campaign, utm_term, utm_content} = parsed;
+    return {utm_source, utm_medium, utm_campaign, utm_term, utm_content};
   } catch {
     return {};
   }
@@ -118,8 +116,8 @@ export function initTrackingScriptsIfConfigured(): void {
   if (typeof window === 'undefined' || trackingInitialized) return;
   if (!trackingEnabledForOrigin() || getConsentState() !== 'granted') return;
 
-  const {ga4Id, gtmId, googleAdsId, metaPixelId} = SITE_CONFIG.tracking;
-  if (!ga4Id && !gtmId && !googleAdsId && !metaPixelId) return;
+  const {ga4Id, gtmId, googleAdsId} = SITE_CONFIG.tracking;
+  if (!ga4Id && !gtmId && !googleAdsId) return;
 
   trackingInitialized = true;
   window.dataLayer = window.dataLayer || [];
@@ -159,7 +157,7 @@ export function initTrackingScriptsIfConfigured(): void {
   }
 
   recordAiReferral();
-  // Meta website tracking remains disabled pending a verified healthcare privacy review.
+  // The homepage-only Meta pixel has a separate consent boundary.
 }
 
 // Strict privacy rule: never transmit names, phone numbers, cities, or medical details to analytics/ads.

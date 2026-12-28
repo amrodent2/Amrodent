@@ -1,3 +1,4 @@
+import {ConsentBanner} from './ConsentBanner';
 import {ResponsiveImage} from './ResponsiveImage';
 import {ArrowLeft, ChevronLeft, Download, MapPin, Phone, Car, MessageCircle, ShieldCheck} from 'lucide-react';
 import {SitePage} from '../data/types';
@@ -413,6 +414,11 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
               </div>
             )}
 
+            {isPrivacy && (
+              <div id="meta-privacy" className="scroll-mt-32">
+                <ConsentBanner settings />
+              </div>
+            )}
             {isPrivacy && (
               <div className="py-6 border-y border-[#D8CEBE] text-xs text-[#5F584E] leading-relaxed space-y-1">
                 <p className="text-[#141210] font-medium">כתובת רשמית לטפסי Meta Instant Forms</p>

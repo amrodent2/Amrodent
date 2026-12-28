@@ -102,7 +102,7 @@ export const SITE_CONFIG = {
     webVideos: 'https://drive.google.com/drive/folders/1sK2lhsk5CNmnkS5EA2ql9ZZlD538_s3O',
   },
   tracking: {
-    // Tracking remains opt-in until explicitly authorized by the clinic.
+    // Keep Google analytics and advertising scripts disabled. Meta has a separate opt-in.
     enabled: false,
     ga4Id: (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GA4_ID as string)) || 'G-RPSBHJDSMW',
     gtmId: (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GTM_ID as string)) || 'GTM-TGHBVSVL',
@@ -111,7 +111,8 @@ export const SITE_CONFIG = {
       (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GOOGLE_ADS_LEAD_LABEL as string)) || '',
     googleAdsPhoneLabel:
       (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_GOOGLE_ADS_PHONE_LABEL as string)) || '',
-    metaPixelId: (typeof import.meta.env !== 'undefined' && (import.meta.env.VITE_META_PIXEL_ID as string)) || '',
+    // Public AmroDent dataset. Only this ID can receive the homepage pixel.
+    metaPixelId: '1110310128616802',
   },
 } as const;
 

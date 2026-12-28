@@ -158,6 +158,10 @@ export function SiteFooter({currentSlug, onNavigate}: SiteFooterProps) {
               מדיניות פרטיות
             </a>
             <span className="text-[#E8DFD0]/30" aria-hidden="true">·</span>
+            <a href="/privacy#meta-privacy" className="hover:text-[#F5F0E8] underline underline-offset-4 decoration-[#D9BD91]/35">
+              העדפות מדידה
+            </a>
+            <span className="text-[#E8DFD0]/30" aria-hidden="true">·</span>
             <a href="/accessibility" onClick={(e) => handleNav(e, '/accessibility')} className="hover:text-[#F5F0E8] underline underline-offset-4 decoration-[#D9BD91]/35">
               הצהרת נגישות
             </a>

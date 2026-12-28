@@ -1,65 +1,56 @@
-import {useState} from 'react';
-import {SITE_CONFIG} from '../config/siteConfig';
-import {getConsentState, setConsentState, trackingEnabledForOrigin} from '../lib/analytics';
+import {useEffect, useState} from 'react';
+import {measureHomepage, readMetaPreference, saveMetaPreference, type Preference} from '../lib/metaPageView';
 
-interface ConsentBannerProps {
-  onNavigate: (slug: string) => void;
-}
+export function ConsentBanner({settings = false}: {settings?: boolean}) {
+  // The static site never embeds a tracker or assumes consent.
+  const [choice, setChoice] = useState<Preference | null>(null);
+  useEffect(() => {
+    function sync() {
+      const current = readMetaPreference();
+      setChoice(current);
+      if (!settings && current === 'granted') measureHomepage();
+    }
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pageshow', sync);
+    return () => {
+      document.removeEventListener('visibilitychange', sync);
+      window.removeEventListener('pageshow', sync);
+    };
+  }, [settings]);
 
-export function ConsentBanner({onNavigate}: ConsentBannerProps) {
-  const hasAnyTracking = trackingEnabledForOrigin() && Boolean(
-    SITE_CONFIG.tracking.ga4Id ||
-      SITE_CONFIG.tracking.gtmId ||
-      SITE_CONFIG.tracking.googleAdsId ||
-      SITE_CONFIG.tracking.metaPixelId
-  );
+  function choose(value: 'granted' | 'denied') {
+    const saved = saveMetaPreference(value);
+    setChoice(saved);
+    if (!settings && saved === 'granted') measureHomepage();
+  }
 
-  const [visible, setVisible] = useState(() => hasAnyTracking && getConsentState() === 'unset');
-
-  if (!visible) return null;
-
+  if (!choice || (!settings && choice !== 'unset')) return null;
+  const button = 'rounded-full border border-[#DBC3A9] min-h-11 px-5 py-2 text-sm font-medium hover:bg-white/10 focus-visible:outline focus-visible:outline-2 cursor-pointer';
   return (
-    <div
-      role="region"
-      aria-label="העדפות פרטיות ועוגיות"
-      className="fixed bottom-16 lg:bottom-6 right-4 left-4 lg:left-auto lg:max-w-md z-40 bg-[#101010] text-[#F7F4EE] border border-[#F7F4EE]/20 p-5"
-    >
-      <p className="text-xs leading-relaxed text-[#E8DFD0]/90">
-        אתר זה עשוי להשתמש בכלי מדידה אנונימיים (ללא מידע רפואי או פרטים מזהים) בהתאם ל
-        <a
-          href="/privacy"
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigate('/privacy');
-          }}
-          className="underline underline-offset-4 text-[#F7F4EE] mx-1"
-        >
-          מדיניות הפרטיות
-        </a>
-        . באפשרותכם לאשר או לדחות.
-      </p>
-      <div className="flex items-center gap-3 mt-4">
-        <button
-          type="button"
-          onClick={() => {
-            setConsentState('granted');
-            setVisible(false);
-          }}
-          className="px-4 py-2 text-xs font-medium bg-[#B87345] text-[#FFFFFF] hover:bg-[#9E5F36] cursor-pointer"
-        >
-          אישור מדידה
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setConsentState('denied');
-            setVisible(false);
-          }}
-          className="px-4 py-2 text-xs font-medium border border-[#F7F4EE]/30 text-[#F7F4EE] hover:bg-[#191919] cursor-pointer"
-        >
-          דחייה
-        </button>
+    <section aria-label="העדפות מדידה" className="bg-[#211914] text-[#F7F4EE] px-5 py-5">
+      <div className="max-w-5xl mx-auto flex flex-col lg:flex-row items-start lg:items-center gap-4 lg:gap-8">
+        <div className="flex-1">
+          <h2 className="text-base font-medium mb-1">מדידת ביקורים בדף הבית</h2>
+          <p className="text-sm leading-relaxed text-[#F2E6D7]">
+            רק באישורכם נשלח ל־Meta דיווח על ביקור בדף הבית למדידת פרסום. Meta תקבל את כתובת האתר, כתובת ה־IP ופרטי הדפדפן, ללא פרטי טפסים או טיפולים. אפשר לסרב ולהמשיך להזמין תור כרגיל.{' '}
+            {!settings && <a href="/privacy#meta-privacy" className="underline underline-offset-4">מדיניות פרטיות ושינוי הבחירה</a>}
+          </p>
+          {settings && <p role="status" className="text-sm mt-2">
+            {choice === 'unavailable' ? 'המדידה חסומה בדפדפן זה.' :
+              choice === 'granted' ? 'המדידה מאושרת בלשונית זו. אפשר לבטל בכל עת.' :
+                choice === 'denied' ? 'המדידה כבויה בלשונית זו.' : 'טרם נבחרה העדפה. המדידה כבויה.'}
+          </p>}
+        </div>
+        {choice !== 'unavailable' && (
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className={button} onClick={() => choose('denied')}>
+              {choice === 'granted' ? 'ביטול האישור' : 'ללא מדידה'}
+            </button>
+            <button type="button" className={button} onClick={() => choose('granted')}>אישור מדידה</button>
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 }

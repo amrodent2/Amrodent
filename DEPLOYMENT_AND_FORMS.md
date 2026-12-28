@@ -28,9 +28,18 @@ Copy `.env.example` and populate only verified IDs:
 - `VITE_GOOGLE_ADS_ID`
 - `VITE_GOOGLE_ADS_LEAD_LABEL`
 - `VITE_GOOGLE_ADS_PHONE_LABEL`
-- `VITE_META_PIXEL_ID`
 
-Analytics and advertising tracking are disabled in the production code until the clinic explicitly authorizes re-enabling. No GA4/GTM, Meta Pixel or advertising scripts are loaded by default. Do not enable trackers on the owner-private CRM. If a future deployment enables them, obtain explicit medical/privacy approval, retain affirmative consent, keep advertising storage denied, and test the live deployment with Tag Assistant and GA4 DebugView before relying on conversion data.
+Google scripts stay disabled. On the production www homepage only, an explicit, separate
+tab-session preference permits one lightweight Meta PageView per document. Its public
+dataset ID is pinned in siteConfig.ts. No SDK, third-party cookies or advanced matching.
+The request discloses the site origin, IP and browser metadata to Meta. Never transmit
+treatment details, form submissions, CRM data or contact events. Campaign tags on
+website requests stay with the clinic. A PageView is not a Lead.
+
+Run `node --import tsx --test scripts/meta-privacy.test.mjs` before changing the
+guard. On production, use the site's measurement preference and Events Manager to
+verify PageView for the correct domain without submitting an appointment. Never
+reclassify a healthcare site or rename a blocked event to bypass data restrictions.
 
 ## 5. Pending Items Before Replacing `amrodent.co.il`
 1. Upload the official logo converted from `AMRODENT_German_Colony.pdf` to `public/media/amrodent-logo.svg` (or `.png`).
