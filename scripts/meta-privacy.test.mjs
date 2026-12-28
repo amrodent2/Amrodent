@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {ConsentBanner} from '../src/components/ConsentBanner.tsx';
-import {measureHomepage, readMetaPreference, saveMetaPreference} from '../src/lib/metaPageView.ts';
+import {homepageAttempt, measureHomepage, readMetaPreference, saveMetaPreference} from '../src/lib/metaPageView.ts';
 import {captureUtmParams, getStoredUtmParams, initTrackingScriptsIfConfigured, trackNonPiiEvent} from '../src/lib/analytics.ts';
 
 const url = 'https://www.amrodent.co.il/';
-const expected = 'https://www.facebook.com/tr?id=1110310128616802&ev=PageView';
+const expected = 'https://www.facebook.com/tr?id=1110310128616802&ev=PageView&dl=' + encodeURIComponent(url);
 const calls = [];
 function storage() {
   const values = new Map();
-  return {getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value)};
+  return {getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem:key=>values.delete(key)};
 }
 function browser(t) {
   const win = {
@@ -79,7 +79,7 @@ test('no private routes, treatment pages, preview hosts, unknown parameters or d
   assert.equal(calls.length, 0);
 });
 
-test('one origin-only PageView, with campaign attribution confined to the clinic', t => {
+test('one origin-only PageView, with campaign attribution confined to the clinic', async t => {
   const win = browser(t);
   win.location = new URL('?utm_source=ig&utm_medium=paid_social&utm_campaign=example&utm_content=creative&utm_term=set&fbclid=private&gclid=private', url);
   saveMetaPreference('granted');
@@ -97,11 +97,35 @@ test('one origin-only PageView, with campaign attribution confined to the clinic
   assert.equal(dest, expected);
   const req = new Request(dest, opts);
   assert.equal(req.method, 'GET');
-  assert.equal(req.redirect, 'follow');
+  assert.equal(req.redirect, 'error');
   assert.equal(req.credentials, 'omit');
   assert.equal(req.mode, 'no-cors');
   assert.equal(req.referrerPolicy, 'strict-origin');
   assert.equal(req.body, null);
   assert.equal(req.cache, 'no-store');
   assert.equal(win.gtag, undefined);
+  await Promise.resolve();
+  assert.equal(homepageAttempt(), 'attempted');
+  saveMetaPreference('denied');
+  assert.equal(homepageAttempt(), null);
+  saveMetaPreference('granted');
+  assert.equal(homepageAttempt(), null);
+  win.location = new URL('?fbclid=other', url);
+  captureUtmParams();
+  assert.deepEqual(getStoredUtmParams(), {});
+});
+
+test('a blocked request is not retried and never counted as delivered', async t => {
+  const win = browser(t);
+  const isolated = await import('../src/lib/metaPageView.ts?failure-case');
+  let attempts = 0;
+  win.fetch = async () => { attempts++; throw new Error('network unavailable'); };
+  isolated.saveMetaPreference('granted');
+  isolated.measureHomepage();
+  await Promise.resolve();
+  isolated.measureHomepage();
+  assert.equal(attempts, 1);
+  assert.equal(isolated.homepageAttempt(), 'failed');
+  isolated.saveMetaPreference('denied');
+  assert.equal(isolated.homepageAttempt(), null);
 });

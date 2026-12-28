@@ -1,3 +1,4 @@
+import {intakeDay, intakeReport, websiteAttribution} from '../lib/lead-attribution.js';
 import receiveWebsiteLead from './appointments.js';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
@@ -22,7 +23,7 @@ async function google(url,token,opts={}){let r=await fetch(url,{...opts,headers:
 const root=id=>'https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(id);
 async function tabs(token,id){let x=await google(root(id)+'?fields=sheets(properties(title,gridProperties(rowCount,columnCount)) )'.replace(/ /g,''),token);return x.sheets?.map(a=>a.properties)||[]}
 async function read(token,id,titles){let meta=await tabs(token,id),ranges=[];for(let t of meta){let cols=titles(t.title);if(!cols)continue;let n=t.gridProperties?.rowCount||0;if(n>20000)throw Error('Sheet too large; configuration needed');ranges.push("'"+t.title.replace(/'/g,"''")+"'!A1:"+cols+n)}if(!ranges.length)throw Error('Source tab not found');let q=new URLSearchParams();ranges.forEach(r=>q.append('ranges',r));q.set('valueRenderOption','FORMATTED_VALUE');let x=await google(root(id)+'/values:batchGet?'+q,token);return x.valueRanges||[]}
-function merge(rows,records,meta=false,overlay=false){for(let v of rows.slice(1)){let p=phone(v[meta?15:3]),name=s(v[meta?14:2]);if(!p||!validName(name))continue;let r={id:s(v[0])||p,name,phone:p,area:s(v[meta?16:4]),source:s(v[meta?11:5]),campaign:s(v[meta?7:6]),date:date(v[1]),status:status(v[meta?17:8]),owner:meta?'':s(v[9]),next:meta?'':date(v[10]),appointment:meta?'':date(v[11]),notes:meta?'':s(v[15])};let old=records.get(p);if(!old)records.set(p,r);else for(let k of Object.keys(r))if(r[k]&&(!old[k]||(overlay&&['status','owner','next','appointment','notes'].includes(k))))old[k]=r[k]}}
+function merge(rows,records,meta=false,overlay=false){for(let v of rows.slice(1)){let p=phone(v[meta?15:3]),name=s(v[meta?14:2]);if(!p||!validName(name))continue;let r={id:s(v[0])||p,name,phone:p,area:s(v[meta?16:4]),source:s(v[meta?11:5]),campaign:s(v[meta?7:6]),date:meta?intakeDay(v[1],date(v[1])):date(v[1]),status:status(v[meta?17:8]),owner:meta?'':s(v[9]),next:meta?'':date(v[10]),appointment:meta?'':date(v[11]),notes:meta?'':s(v[15])};let old=records.get(p);if(!old)records.set(p,r);else for(let k of Object.keys(r))if(r[k]&&(!old[k]||(overlay&&['status','owner','next','appointment','notes'].includes(k))))old[k]=r[k]}}
 
 const headerKey=x=>s(x).toLowerCase().replace(/[_\s-]+/g,' ').replace(/[״"'׳]/g,'').trim();
 const archiveAliases={
@@ -56,21 +57,21 @@ function archiveRows(rows,records,title){
   for(let f of mappings){
    const raw=s(row[f.phone]).replace(/^p:\s*/i,'');if(!/^[+\d\s().-]+$/.test(raw))continue;
    const p=phone(raw),name=s(row[f.name]);if(!p||!validName(name)||/test lead|dummy data|placeholder|sample|בדיקה|اختبار/i.test(name)||name.length>250||/^\s*(?:name|שם|اسم)\s*$/i.test(name))continue;
-   const r={id:p,name,phone:p,area:s(row[f.area]),source:s(row[f.source]),campaign:s(row[f.campaign]),date:date(row[f.date]),status:status(row[f.status]),owner:s(row[f.owner]),next:date(row[f.next]),appointment:date(row[f.appointment]),notes:s(row[f.notes]).slice(0,10000)};
+   const r={id:p,name,phone:p,area:s(row[f.area]),source:s(row[f.source]),campaign:s(row[f.campaign]),date:title.startsWith('AmroDent |')?intakeDay(row[f.date],date(row[f.date])):date(row[f.date]),status:status(row[f.status]),owner:s(row[f.owner]),next:date(row[f.next]),appointment:date(row[f.appointment]),notes:s(row[f.notes]).slice(0,10000)};
    if(!r.source&&title==='Website Leads')r.source='Website';
    const old=records.get(p);if(!old)records.set(p,r);else for(const k of Object.keys(r))if(!old[k]&&r[k])old[k]=r[k];
   }
  }
 }
 
-async function list(c,token){let [main,local]=await Promise.all([read(token,c.source,t=>t==='Leads'||t==='CRM Follow-up'?'P':t.startsWith('AmroDent |')||t.startsWith('טופס שנוצר')||t==='Website Leads'?'Z':/^Archive \d+$/.test(t)?'BJ':null),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':t==='Meta Inbox'?'I':null)]);let map=new Map();for(let t of ['Leads','CRM Follow-up','AmroDent | פגישת ייעוץ | 2027 | A–D','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){
+async function list(c,token,feeds){let [main,local]=await Promise.all([read(token,c.source,t=>t==='Leads'||t==='CRM Follow-up'?'P':t.startsWith('AmroDent |')||t.startsWith('טופס שנוצר')||t==='Website Leads'?'Z':/^Archive \d+$/.test(t)?'BJ':null),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':t==='Meta Inbox'?'I':null)]);if(feeds)feeds.main=main;let map=new Map();for(let t of ['Leads','CRM Follow-up','AmroDent | פגישת ייעוץ | 2027 | A–D','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){
  const rows=r.values||[],h=(rows[0]||[]).map(headerKey);
  if(['id','date','name','phone','area','source','campaign','status','owner','next','appointment','notes'].every((k,i)=>h[i]===k)){
   for(const row of rows.slice(1)){
    const [id,created,name,raw,area,source,campaign,st,owner,next,appointment,notes]=row;
    const p=phone(raw);
    if(!p||!validName(s(name))||/test lead|dummy data|placeholder|sample|בדיקה|اختبار/i.test(s(name)))continue;
-   const incoming={id:s(id)||p,name:s(name),phone:p,area:s(area),source:'Website',campaign:s(campaign),date:date(created),status:status(st)||'new',owner:s(owner),next:date(next),appointment:date(appointment),notes:s(notes).slice(0,4000),websiteRef:s(id),websiteSource:s(source)};
+   const incoming={id:s(id)||p,name:s(name),phone:p,area:s(area),source:'Website',campaign:websiteAttribution(campaign)?.campaign||s(campaign),date:date(created),status:status(st)||'new',owner:s(owner),next:date(next),appointment:date(appointment),notes:s(notes).slice(0,4000),websiteRef:s(id),websiteSource:s(source)};
    const old=map.get(p);
    if(!old)map.set(p,incoming);
    else for(const k of ['area','source','campaign','date','websiteRef','websiteSource'])if(!old[k]&&incoming[k])old[k]=incoming[k];
@@ -120,7 +121,15 @@ async function fullAudit(c,token){
  for(const v of result.values||[]){if(!v[0])continue;if(!/^r[a-f0-9]{32}$/.test(v[0])||String(v[1])!==revision){ignored++;continue}revision=v[0];total++;const at=typeof v[2]==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v[2])?v[2]:null;entries.push({revision,at});if(entries.length>100)entries.shift()}
  return {total,entries:entries.reverse(),ignored};
 }
-async function fullGet(c,token){let [current,records]=await Promise.all([fullHistory(c,token),list(c,token)]);const state=composeFull(current.state,records);return {revision:current.revision,state}}
+async function fullGet(c,token){
+ const feeds={};
+ const [current,records]=await Promise.all([fullHistory(c,token),list(c,token,feeds)]);
+ const state=composeFull(current.state,records);
+ let tracking=null;
+ try{tracking=intakeReport(feeds.main,state.leads,{phone,date,headerKey,validName})}
+ catch{ /* Reporting must never prevent access to follow-ups. */ }
+ return {revision:current.revision,state,tracking}
+}
 async function fullPut(c,token,b){if(!fullValid(b))return {status:400,error:'Invalid CRM state — check names and phone numbers'};let h=await fullHistory(c,token);if(h.revision!==b.revision)return {status:409,error:'Revision conflict'};await ensureFullTab(c,token);
   const records=await list(c,token);const state=composeFull(b.state,records);const encoded=zlib.gzipSync(Buffer.from(JSON.stringify(state))).toString('base64');const chunks=encoded.match(/.{1,40000}/g)||[];if(chunks.length>29)return {status:413,error:'CRM state exceeds storage capacity'};
   const revision='r'+crypto.randomBytes(16).toString('hex');

@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {measureHomepage, readMetaPreference, saveMetaPreference, type Preference} from '../lib/metaPageView';
+import {homepageAttempt, measureHomepage, readMetaPreference, saveMetaPreference, type Preference} from '../lib/metaPageView';
 
 export function ConsentBanner({settings = false}: {settings?: boolean}) {
   // The static site never embeds a tracker or assumes consent.
@@ -26,6 +26,7 @@ export function ConsentBanner({settings = false}: {settings?: boolean}) {
   }
 
   if (!choice || (!settings && choice !== 'unset')) return null;
+  const attempt = settings && choice === 'granted' ? homepageAttempt() : null;
   const button = 'rounded-full border border-[#DBC3A9] min-h-11 px-5 py-2 text-sm font-medium hover:bg-white/10 focus-visible:outline focus-visible:outline-2 cursor-pointer';
   return (
     <section aria-label="העדפות מדידה" className="bg-[#211914] text-[#F7F4EE] px-5 py-5">
@@ -40,6 +41,11 @@ export function ConsentBanner({settings = false}: {settings?: boolean}) {
             {choice === 'unavailable' ? 'המדידה חסומה בדפדפן זה.' :
               choice === 'granted' ? 'המדידה מאושרת בלשונית זו. אפשר לבטל בכל עת.' :
                 choice === 'denied' ? 'המדידה כבויה בלשונית זו.' : 'טרם נבחרה העדפה. המדידה כבויה.'}
+          </p>}
+          {attempt && <p className="text-sm mt-2">
+            {attempt === 'failed' ? 'בקשת המדידה האחרונה נכשלה בדפדפן. אפשר להמשיך להשתמש באתר כרגיל.' :
+              attempt === 'pending' ? 'הדפדפן התחיל בקשת מדידה. טרם התקבלה תשובה.' :
+                'הדפדפן ביצע בקשת מדידה לדף הבית. רק Meta יכולה לאשר שהביקור נרשם.'}
           </p>}
         </div>
         {choice !== 'unavailable' && (

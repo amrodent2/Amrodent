@@ -1,6 +1,7 @@
 import {SITE_CONFIG} from '../config/siteConfig';
 
 const KEY = 'amrodent_meta_homepage_v1';
+const RESULT = 'amrodent_meta_homepage_attempt_v1';
 const ORIGIN = 'https://www.amrodent.co.il';
 type Choice = 'granted' | 'denied';
 export type Preference = Choice | 'unset' | 'unavailable';
@@ -30,10 +31,27 @@ export function saveMetaPreference(value: Choice): Preference {
   if (!allowedBrowser()) return 'unavailable';
   try {
     window.sessionStorage.setItem(KEY, value);
+    if (value === 'denied') window.sessionStorage.removeItem(RESULT);
     return readMetaPreference();
   } catch {
     return 'unavailable';
   }
+}
+
+// A no-cors response cannot confirm acceptance or processing by the platform.
+// Store only a tab-scoped delivery hint, never a URL, identity or timestamp.
+type Attempt = 'attempted' | 'failed' | 'pending';
+export function homepageAttempt(): Attempt | null {
+  if (readMetaPreference() !== 'granted') return null;
+  try {
+    const result = window.sessionStorage.getItem(RESULT);
+    return result === 'attempted' || result === 'failed' || result === 'pending' ? result : null;
+  } catch { return null; }
+}
+
+function remember(result: Attempt) {
+  if (readMetaPreference() !== 'granted') return;
+  try { window.sessionStorage.setItem(RESULT, result); } catch { /* optional */ }
 }
 
 // Only a generic PageView. Never load a third-party SDK into the clinic SPA,
@@ -52,9 +70,13 @@ export function measureHomepage(): void {
   requested = true;
   // GET the lightweight pixel with cookies disabled. Only the site's origin
   // is sent as referrer so Meta can enforce its domain restrictions.
-  const pixel = 'https://www.facebook.com/tr?id=' + SITE_CONFIG.tracking.metaPixelId + '&ev=PageView';
+  // Supply a stable document URL for domain matching. Never read location.href
+  // or document.referrer here, even for a tagged landing page.
+  const pixel = 'https://www.facebook.com/tr?id=' + SITE_CONFIG.tracking.metaPixelId +
+    '&ev=PageView&dl=' + encodeURIComponent(ORIGIN + '/');
+  remember('pending');
   void window.fetch(pixel, {
     method: 'GET', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'strict-origin',
-    cache: 'no-store', keepalive: true,
-  }).catch(() => { /* Ad blockers and network failures must not affect booking. */ });
+    cache: 'no-store', keepalive: true, redirect: 'error',
+  }).then(() => remember('attempted'), () => remember('failed'));
 }

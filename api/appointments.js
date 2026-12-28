@@ -1,3 +1,4 @@
+import {bridgeCampaign} from '../lib/lead-attribution.js';
 import crypto from 'node:crypto';
 
 const ERROR='לא הצלחנו להעביר את הפנייה כרגע. אנא נסו שוב או חייגו 02-6510251.';
@@ -39,6 +40,8 @@ export default async function handler(req,res){
   return answer(res,503,{ok:false,error:ERROR});
  const id='AMD-'+crypto.randomBytes(12).toString('hex').toUpperCase();
  const utm={};for(const k of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content']){const v=clean(b.utm?.[k],120);if(v)utm[k]=v;}
+ // Preserve Meta IDs as a single text value in the bridge's existing campaign cell.
+ if(utm.utm_campaign)utm.utm_campaign=bridgeCampaign(utm);
  const entry={id,createdAt:new Date().toISOString(),fullName,phone,city:clean(b.city,80),treatment:clean(b.treatment,140),callbackWindow:clean(b.callbackWindow,80),consent:true,sourcePage:clean(b.sourcePage,120),utm};
  try{
   const upstream=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'append',secret,entry}),redirect:'manual',signal:AbortSignal.timeout(15000)});

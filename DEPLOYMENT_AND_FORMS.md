@@ -34,7 +34,18 @@ tab-session preference permits one lightweight Meta PageView per document. Its p
 dataset ID is pinned in siteConfig.ts. No SDK, third-party cookies or advanced matching.
 The request discloses the site origin, IP and browser metadata to Meta. Never transmit
 treatment details, form submissions, CRM data or contact events. Campaign tags on
-website requests stay with the clinic. A PageView is not a Lead.
+website requests stay with the clinic. The document URL is the fixed public root.
+The local delivery hint describes only the browser request. Confirm processing in
+Events Manager under the correct domain. Page views and leads are separate metrics.
+
+The production CRM reads the original Meta form tabs and Website Leads during its
+authenticated refresh. Complete paid-social tags use a text envelope in the existing
+campaign cell so Sheets preserves the numeric IDs. The order is
+`meta:v1:campaign:adset:ad:source`. Other campaign names retain their original
+format. The owner report uses the first intake date per phone, excludes conflicting
+same-day sources from ad totals and reports stage counts only on matching CRM dates.
+Tags indicate referral and cannot prove ad delivery. No conversion data goes back
+to Meta. Run `node --test scripts/lead-attribution.test.mjs` to check the mapping.
 
 Run `node --import tsx --test scripts/meta-privacy.test.mjs` before changing the
 guard. On production, use the site's measurement preference and Events Manager to

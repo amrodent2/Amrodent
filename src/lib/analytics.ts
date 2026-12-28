@@ -70,6 +70,9 @@ export function captureUtmParams(): void {
     }
     if (hasAny) {
       window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(found));
+    } else if (params.has('gclid') || params.has('fbclid') || keys.some(k => params.has(k))) {
+      // Never carry attribution from a previous campaign into an untagged ad click.
+      window.sessionStorage.removeItem(UTM_STORAGE_KEY);
     }
   } catch {
     // ignore
