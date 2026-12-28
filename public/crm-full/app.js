@@ -80,7 +80,7 @@ async function pushCloud(){
 async function loadCloud(force=false){
  if(pullBusy||cloudBusy||pending&&!force&&cloudReady)return;
  pullBusy=true;const version=editVersion;try{const v=await api("/api/state");if(version!==editVersion||pending&&!force)return;
- intakeStats=v.tracking||null;
+ intakeStats=v.tracking||null;directFormState=v.metaFormState||"not_configured";
  const initial=db;db=v.state?{...initial,...v.state}:initial;
  revision=v.revision;cloudReady=true;conflict=false;pending=false;sheetReady=true;
  cloudMessage("Google Sheets · متصل تلقائيًا");render();banner();return true
@@ -153,7 +153,13 @@ const money=v=>Number(v).toLocaleString("en",{maximumFractionDigits:2})+" ₪";
 function campaignCost(d){const days=campaignDays(d),budget=Number(d.budget);return days&&Number.isFinite(budget)?days*budget:null}
 function campaignForm(d){const val=(k)=>esc(d[k]||"");const input=(k,l,type="text",req=false,extra="")=>'<div class="field"><label>'+l+'</label><input name="'+k+'" type="'+type+'" value="'+val(k)+'" '+(req?"required ":"")+extra+'></div>';const select=(k,l,opts)=>'<div class="field"><label>'+l+'</label><select name="'+k+'">'+opts.map(o=>'<option '+(d[k]===o?"selected":"")+'>'+esc(o)+'</option>').join("")+'</select></div>';return '<section class="card campaignForm"><div class="sectionHead"><h2>'+(d.id?'تعديل مسودة الحملة':'إنشاء مسودة حملة')+'</h2><button class="outline" data-camp="cancel">إغلاق</button></div><form id="campaignForm" data-id="'+esc(d.id||"")+'"><div class="formGrid">'+input("name","اسم الحملة","text",true,'maxlength="180"')+input("budget","الميزانية اليومية (₪)","number",true,'min="1" max="100000" step="0.01"')+input("start","البداية","date",true)+input("end","النهاية (اختياري)","date")+select("destination","مسار الليد",["Instant Form","WhatsApp","موقع AmroDent","Messenger"])+select("placement","أماكن العرض",["Facebook + Instagram","Facebook Feed","Instagram Feed","Facebook Search","Advantage+ placements"])+input("regions","المدن والمناطق","text",true)+input("language","لغة الإعلان")+input("ageMin","العمر من","number",true,'min="18" max="65"')+input("ageMax","العمر إلى","number",true,'min="18" max="65"')+input("pageId","معرّف صفحة Meta (اختياري)")+input("formId","معرّف Instant Form (اختياري)")+'</div><div class="field" style="margin-top:16px"><label>عنوان الإعلان</label><input name="headline" value="'+val("headline")+'" dir="auto"></div><div class="field" style="margin-top:12px"><label>نص الإعلان</label><textarea name="text" rows="5" dir="auto">'+val("text")+'</textarea></div><div class="field" style="margin-top:12px"><label>رابط الصورة أو الفيديو (اختياري)</label><input name="creative" type="url" value="'+val("creative")+'"></div><div class="field" style="margin-top:12px"><label>ملاحظات الحملة / نصوص A–D</label><textarea name="notes">'+val("notes")+'</textarea></div><div class="hint" id="campaignEstimate">الميزانية المتوقعة: '+(campaignCost(d)===null?"حدد تاريخ النهاية":money(campaignCost(d)))+' — تقدير تخطيطي فقط.</div><div class="actions" style="margin-top:12px"><button class="primary">حفظ المسودة</button></div></form></section>'}
 function campaignSummary(d){const m=metrics(db.leads.filter(x=>String(x.campaign||"").trim().toLowerCase()===d.name.trim().toLowerCase()));const cost=campaignCost(d);return '<article class="card campaignCard"><div class="sectionHead"><div><h2>'+esc(d.name)+'</h2><small class="count">'+esc(d.destination)+' · '+esc(d.placement)+'</small></div><span class="pill '+(d.metaId?"booked":"new")+'">'+(d.metaId?"حملة موقوفة على Meta":"مسودة محلية")+'</span></div><div class="campaignMetrics"><div><small>الميزانية اليومية</small><strong>'+money(d.budget)+'</strong></div><div><small>الإجمالي المتوقع</small><strong>'+(cost===null?"مفتوح":money(cost))+'</strong></div><div><small>ليدز مطابقة للاسم</small><strong>'+m.total+'</strong></div><div><small>الحجوزات / الحضور</small><strong>'+m.book+' / '+m.arr+'</strong></div></div><p class="count">المناطق: '+esc(d.regions)+' · '+esc(d.start)+(d.end?' – '+esc(d.end):'')+'</p>'+(d.metaId?'<p class="hint">معرّف حملة Meta: '+esc(d.metaId)+'؛ لم تُنشأ مجموعة إعلانية أو إعلان.</p>':'')+'<div class="actions"><button class="outline" data-camp="edit" data-id="'+esc(d.id)+'">تعديل</button><button class="outline" data-camp="copy" data-id="'+esc(d.id)+'">نسخ خطة الحملة</button><button class="plain" data-camp="duplicate" data-id="'+esc(d.id)+'">نسخ كمسودة جديدة</button>'+'</div></article>'}
-let metaRows=null, metaNotice="", metaBridge;
+let metaRows=null, metaNotice="", metaBridge, directFormState="not_configured";
+function formReadStatus(){
+ if(directFormState==="connected")return tr("النموذج متصل مباشرة بميتا","הטופס מחובר ישירות ל־Meta");
+ if(directFormState==="partial")return tr("وصل جزء من نتائج النموذج","התקבלו תוצאות חלקיות מהטופס");
+ if(directFormState==="unavailable")return tr("تعذّرت قراءة النموذج من ميتا. مصادر النظام الحالية متاحة.","לא ניתן לקרוא את הטופס מ־Meta. המקורות הקיימים זמינים.");
+ return tr("الاستقبال المباشر للنموذج بانتظار تفويض الصفحة","נדרש אישור הדף לקליטה ישירה של הטופס");
+}
 function managedAdsPanel(){
  const id=metaStatus?.accountId||"";
  const url="https://adsmanager.facebook.com/adsmanager/manage/campaigns"+(id?"?act="+encodeURIComponent(id):"");
@@ -164,11 +170,11 @@ function managedAdsPanel(){
  const rows=(metaRows||[]).map(x=>'<div class="sectionHead"><div><bdi>'+esc(x.name)+'</bdi><br><small dir="ltr">'+esc(x.id)+' · '+esc(x.status)+' · '+esc(x.delivery)+'</small></div>'+
   (x.status==="ACTIVE"&&metaVerified?.active&&metaStatus?.canPause?'<button class="outline" data-managed-pause="'+esc(x.id)+'" '+(metaBusy?'disabled':'')+'>'+tr("إيقاف الحملة","השהיית קמפיין")+'</button>':'')+'</div>').join("");
  return '<section class="card" id="managedMetaAds" style="margin-bottom:16px"><div class="sectionHead"><h2>'+tr("حساب الإعلانات","חשבון המודעות")+' <bdi>'+esc(id)+'</bdi></h2><span class="pill '+(metaVerified?"arrived":"closed")+'">'+label+'</span></div>'+
- '<p class="hint">'+info+'</p><p role="status">'+esc(metaNotice)+'</p>'+rows+'<div class="actions"><button class="outline" data-managed-read '+(metaBusy?'disabled':'')+'>'+tr("فحص الربط وتحديث الحملات","בדיקת החיבור ועדכון הקמפיינים")+'</button>'+
+ '<p class="hint">'+info+'</p><p>'+formReadStatus()+'</p><p role="status">'+esc(metaNotice)+'</p>'+rows+'<div class="actions"><button class="outline" data-managed-read '+(metaBusy?'disabled':'')+'>'+tr("فحص الربط وتحديث الحملات","בדיקת החיבור ועדכון הקמפיינים")+'</button>'+
  '<a class="outline" style="padding:12px;text-decoration:none;border-radius:10px" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+tr("فتح مدير الإعلانات","פתיחת מנהל המודעות")+'</a></div></section>';
 }
 function resetManagedAds(){
- metaBridge?.abort();metaBridge=null;metaRows=null;metaNotice="";metaStatus=null;metaVerified=null;metaBusy=false;
+ directFormState="not_configured";metaBridge?.abort();metaBridge=null;metaRows=null;metaNotice="";metaStatus=null;metaVerified=null;metaBusy=false;
 }
 async function readManagedAds(){
  if(!hubAllowed())throw Error("OWNER_SESSION_REQUIRED");
