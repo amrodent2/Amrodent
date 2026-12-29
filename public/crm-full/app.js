@@ -178,10 +178,10 @@ function managedAdsPanel(){
  const url="https://adsmanager.facebook.com/adsmanager/manage/campaigns"+(id?"?act="+encodeURIComponent(id):"");
  const label=metaBusy?tr("جارٍ الفحص","בבדיקה"):metaVerified?tr("تم التحقق","החשבון אומת"):
   !metaStatus?tr("لم تُقرأ حالة الربط","מצב החיבור לא התקבל"):metaStatus.configured?tr("بانتظار الفحص","ממתין לבדיקה"):tr("بانتظار تفويض Meta","נדרש אישור מ־Meta");
- const info=metaRows===null?tr("التحكم محصور بحملات العيادة المحددة. لا يمكن النشر أو التشغيل من هنا.","רק הקמפיינים שהוגדרו זמינים. אין אפשרות לפרסם או להפעיל כאן."):
-  metaRows.length?tr("تعرض القائمة آخر حالة قرأتها من ميتا.","מוצג המצב האחרון שהתקבל מ־Meta."):tr("لم تظهر الحملات المحددة في رد ميتا. افحص المسودات في مدير الإعلانات.","הקמפיינים לא הופיעו בתשובה. אפשר לבדוק טיוטות במנהל המודעות.");
+ const info=metaRows===null?tr("عرض حملات الحساب المتصل؛ الإيقاف مسموح فقط للحملات المعتمدة. لا يمكن النشر أو التشغيل من هنا.","ניתן לצפות בקמפיינים בחשבון; השהיה מוגבלת לקמפיינים מאושרים."):
+  metaRows.length?tr("تعرض القائمة آخر حالة قرأتها من ميتا.","מוצג המצב האחרון שהתקבל מ־Meta."):tr("لم تظهر حملات في رد ميتا. افحص المسودات في مدير الإعلانات.","לא נמצאו קמפיינים בתשובה. אפשר לבדוק טיוטות במנהל המודעות.");
  const rows=(metaRows||[]).map(x=>'<div class="sectionHead"><div><bdi>'+esc(x.name)+'</bdi><br><small dir="ltr">'+esc(x.id)+' · '+esc(x.status)+' · '+esc(x.delivery)+'</small></div>'+
-  (x.status==="ACTIVE"&&metaVerified?.active&&metaStatus?.canPause?'<button class="outline" data-managed-pause="'+esc(x.id)+'" '+(metaBusy?'disabled':'')+'>'+tr("إيقاف الحملة","השהיית קמפיין")+'</button>':'')+'</div>').join("");
+  (x.status==="ACTIVE"&&x.canPause&&metaVerified?.active&&metaStatus?.canPause?'<button class="outline" data-managed-pause="'+esc(x.id)+'" '+(metaBusy?'disabled':'')+'>'+tr("إيقاف الحملة","השהיית קמפיין")+'</button>':'')+'</div>').join("");
  return '<section class="card" id="managedMetaAds" style="margin-bottom:16px"><div class="sectionHead"><h2>'+tr("حساب الإعلانات","חשבון המודעות")+' <bdi>'+esc(id)+'</bdi></h2><span class="pill '+(metaVerified?"arrived":"closed")+'">'+label+'</span></div>'+
  '<p class="hint">'+info+'</p><p>'+formReadStatus()+'</p><p role="status">'+esc(metaNotice)+'</p>'+rows+'<div class="actions"><button class="outline" data-managed-read '+(metaBusy?'disabled':'')+'>'+tr("فحص الربط وتحديث الحملات","בדיקת החיבור ועדכון הקמפיינים")+'</button>'+
  '<a class="outline" style="padding:12px;text-decoration:none;border-radius:10px" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+tr("فتح مدير الإعلانات","פתיחת מנהל המודעות")+'</a></div></section>';
@@ -223,7 +223,7 @@ document.addEventListener("click",async e=>{
  const id=button.dataset.managedPause;
  if(id){
   const target=metaRows?.find(r=>r.id===id&&r.status==="ACTIVE");
-  if(!target||!metaStatus?.canPause||!metaVerified?.active||!confirm(tr("تأكيد إيقاف هذه الحملة فقط؟","להשהות רק את הקמפיין הזה?")+"\n"+target.name+"\n"+id))return;
+  if(!target||!target.canPause||!metaStatus?.canPause||!metaVerified?.active||!confirm(tr("تأكيد إيقاف هذه الحملة فقط؟","להשהות רק את הקמפיין הזה?")+"\n"+target.name+"\n"+id))return;
  }
  metaBusy=true;metaNotice="";metaRows=null;metaVerified=null;render();
  try{
@@ -239,7 +239,15 @@ document.addEventListener("click",async e=>{
  }finally{metaBusy=false;if(hubAllowed()&&page()==="campaigns")render()}
 });
 function campaignsPage(){let drafts=campaigns();return '<div class="summary"><div><h2>إدارة حملات Meta</h2><p>أنشئ خطة، قدّر الميزانية، وتابع التحويل من الاستفسار إلى الحضور.</p></div><button class="primary" data-camp="new">حملة جديدة</button></div>'+managedAdsPanel()+(campaignEdit?campaignForm(campaignEdit):'')+'<div style="margin-top:16px">'+(drafts.length?drafts.slice().reverse().map(campaignSummary).join(""):'<section class="card empty">لا توجد مسودات حملات بعد. <button class="primary" data-camp="new">إنشاء أول حملة</button></section>')+'</div>'}
-async function getMetaStatus(){try{metaStatus=await api("/api/meta/status")}catch{metaStatus=null}if(page()==="campaigns")render()}
+async function refreshManagedAds(){
+ if(!hubAllowed()||metaBusy||page()!=="campaigns")return;
+ metaBusy=true;
+ try{const data=await readManagedAds();if(data.configured&&hubAllowed()){metaVerified=data;metaRows=data.campaigns;metaNotice=data.partial?tr("تعرض ميتا جزءًا من النتائج.","התקבלה תשובה חלקית מ־Meta."):tr("تم التحديث تلقائيًا.","עודכן אוטומטית.")}else{metaVerified=null;metaNotice=tr("يلزم تفويض حساب الإعلانات على الخادم.","נדרש אישור לחשבון המודעות בשרת.")}}
+ catch{metaVerified=null;metaNotice=tr("تعذر التحديث؛ قد تكون القائمة قديمة.","העדכון נכשל; הרשימה עשויה להיות ישנה.")}
+ finally{metaBusy=false;if(hubAllowed()&&page()==="campaigns")render()}
+}
+async function getMetaStatus(){try{metaStatus=await api("/api/meta/status")}catch{metaStatus=null}if(page()==="campaigns"){render();refreshManagedAds()}}
+window.addEventListener("hashchange",()=>{if(page()==="campaigns")refreshManagedAds()});
 function campaignBrief(d){return ["AmroDent – Meta Lead Ads",d.name,"Objective: leads","Budget: "+d.budget+" ILS/day","Dates: "+d.start+" – "+(d.end||"open"),"Estimated spend: "+(campaignCost(d)===null?"open":money(campaignCost(d))),"Destination: "+d.destination,"Placements: "+d.placement,"Regions: "+d.regions,"Age: "+d.ageMin+"–"+d.ageMax,"Language: "+d.language,"Page ID: "+d.pageId,"Form ID: "+d.formId,"Headline: "+d.headline,"Text: "+d.text,"Creative: "+d.creative,"Notes: "+d.notes].join("\n")}
 document.addEventListener("submit",e=>{let f=e.target;if(f.id!=="campaignForm")return;e.preventDefault();let v=Object.fromEntries(new FormData(f));if(Number(v.ageMin)>Number(v.ageMax)||Number(v.budget)<=0||v.end&&v.end<v.start){toast("تحقق من الأعمار والتاريخ والميزانية");return}if(v.creative){try{if(new URL(v.creative).protocol!=="https:")throw Error()}catch{toast("رابط الوسائط يجب أن يكون HTTPS");return}}db.campaignDrafts??=[];let old=db.campaignDrafts.find(x=>x.id===f.dataset.id);let d={...old,...v,id:old?.id||id(),objective:"OUTCOME_LEADS",updated:now()};if(old)Object.assign(old,d);else db.campaignDrafts.push(d);campaignEdit=null;save();render();toast("تم حفظ مسودة الحملة، دون إرسالها إلى Meta")});
 document.addEventListener("input",e=>{const f=e.target.closest("#campaignForm");if(!f)return;let v=Object.fromEntries(new FormData(f));let cost=campaignCost(v),el=$("#campaignEstimate");if(el)el.textContent="الميزانية المتوقعة: "+(cost===null?"حدد تاريخ النهاية":money(cost))+" — تقدير تخطيطي فقط."});
@@ -810,6 +818,6 @@ calendar=function(){
 };
 document.addEventListener("click",e=>{if(hubAllowed()&&e.target.closest("[data-today]")){month=new Date(dateWall().slice(0,10)+"T12:00");render()}});
 $("#newLead").disabled=true;init();
-function automatic(){if(document.body.classList.contains("locked")||document.visibilityState!=="visible"||cloudBusy||pullBusy||conflict)return;if(pending){pushCloud();return}if(!$("#dialog").open&&!document.activeElement?.matches("input,textarea,select"))loadCloud()}
+function automatic(){if(document.body.classList.contains("locked")||document.visibilityState!=="visible"||cloudBusy||pullBusy||conflict)return;if(pending){pushCloud();return}if(!$("#dialog").open&&!document.activeElement?.matches("input,textarea,select")){loadCloud();if(page()==="campaigns")refreshManagedAds()}}
 setInterval(automatic,60000);document.addEventListener("visibilitychange",automatic);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/crm-full/sw.js",{scope:"/crm-full/"}).catch(()=>{});
