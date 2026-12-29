@@ -17,6 +17,37 @@ if (!fs.existsSync(baseHtmlPath)) {
 }
 
 const SITE_URL = SITE_CONFIG.siteUrl.replace(/\/+$/, '');
+const heImplant = '/dental-implants-jerusalem';
+const arImplant = '/ar/dental-implants-jerusalem';
+const arUrl = SITE_URL + arImplant;
+const alternates = ['he','ar'].map(lang => '<link rel="alternate" hreflang="'+lang+'" href="'+SITE_URL+(lang==='he'?heImplant:arImplant)+'" />').join('');
+const arDir = path.join(distDir, arImplant);
+fs.mkdirSync(arDir,{recursive:true});
+const arTitle = 'زراعة الأسنان في القدس | د. سعدالله عمرو – AmroDent';
+const arDesc = 'خيارات زراعة سن واحد أو عدة أسنان أو إعادة تأهيل الفك في عيادة أمرودنت بالمستعمرة الألمانية في القدس. خطوات الاستشارة وتفاصيل التكلفة وطرق الوصول.';
+const arSchema = {'@context':'https://schema.org','@type':'MedicalWebPage','@id':arUrl+'#webpage',url:arUrl,name:arTitle,description:arDesc,inLanguage:'ar',publisher:{'@id':SITE_URL+'/#clinic','@type':'Dentist',name:'AmroDent',url:SITE_URL+'/',telephone:'+97226510251',address:{'@type':'PostalAddress',streetAddress:SITE_CONFIG.streetAddress,addressLocality:'ירושלים',addressCountry:'IL'}}};
+fs.writeFileSync(path.join(arDir,'index.html'),`<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${arTitle}</title><meta name="description" content="${arDesc}"><link rel="canonical" href="${arUrl}" />${alternates}
+<script type="application/ld+json">${JSON.stringify(arSchema)}</script>
+<style>body{margin:auto;max-width:740px;padding:24px 6vw 64px;background:#faf7f2;color:#242321;font:19px/1.9 Arial,sans-serif}header,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid #d9bd91;padding-bottom:18px}img{width:145px}h1,h2{line-height:1.4;margin:1.2em 0 .35em}h1{font-size:clamp(32px,6vw,48px)}h2{font-size:25px}a{color:#804521;text-underline-offset:5px}nav{justify-content:start}nav a{border:1px solid #985831;padding:6px 18px;border-radius:30px;text-decoration:none}nav a:first-child{background:#804521;color:white}li{margin-bottom:12px}</style></head>
+<body><header><a href="/"><img src="/media/brand/amrodent-logo-official.png" alt="AmroDent"></a><a href="${heImplant}" lang="he">השתלות שיניים בעברית</a></header><main>
+<h1>زراعة الأسنان في القدس</h1>
+<p>في عيادة أمرودنت بالمستعمرة الألمانية، يبدأ د. سعدالله عمرو الاستشارة بسؤالك عن أكثر ما يزعجك، سواء كان صعوبة المضغ أو فراغًا ظاهرًا عند الابتسام أو طقمًا يتحرّك أثناء الأكل. بعد الفحص، تناقشان خيارات التعويض وإمكانية العلاج من دون زراعة.</p>
+<nav><a href="tel:+97226510251">اتصل بالعيادة <bdi>02-6510251</bdi></a><a href="${SITE_CONFIG.whatsappHref}">واتساب</a></nav>
+<h2>هل أحتاج إلى زرعة لكل سن مفقود؟</h2>
+<p>يعتمد العدد على مكان الأسنان المفقودة وحالة العظم وتصميم التركيبة. الزرعة هي الجزء الذي يُثبَّت في العظم، أما الجزء الذي تراه عند الابتسام فهو التاج أو الجسر.</p>
+<ul><li><strong>سن واحد</strong> – يمكن دراسة تركيب تاج على زرعة واحدة ومقارنة هذا الخيار بجسر يستند إلى الأسنان المجاورة.</li>
+<li><strong>عدة أسنان متجاورة</strong> – قد يحمل عدد أقل من الزرعات جسرًا يعوّض أكثر من سن.</li>
+<li><strong>فك كامل</strong> – اسأل عن الفرق بين جسر ثابت وطقم قابل للإزالة تدعمه الزرعات، وكيف ستنظّف كل تركيبة في البيت.</li></ul>
+<h2>شو أجيب معي لأول زيارة؟</h2>
+<p>أحضر صور الأسنان السابقة إن وُجدت، وقائمة الأدوية وأي خطة علاج ترغب في مناقشتها. يفحص الطبيب اللثة والأسنان ويراجع تاريخك الصحي. إذا احتجت إلى تصوير ثلاثي الأبعاد، تحوّلك العيادة إلى مركز تصوير خارجي.</p>
+<h2>كيف أقارن تكلفة زراعة الأسنان؟</h2>
+<p>اطلب عرضًا مكتوبًا يفصّل سعر الزرعة والوصلة والتاج النهائي. اسأل إن كان يشمل التصوير والتركيبة المؤقتة وزيارات المتابعة، وما التكلفة الإضافية إذا احتجت إلى تطعيم عظمي. قارن المبلغ الإجمالي حتى استلام التركيبة النهائية.</p>
+<p>للقراءة عن المخاطر والتعافي، راجع <a href="https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know">دليل إدارة الغذاء والدواء الأمريكية بالإنجليزية</a>. تحديد مدى ملاءمة الزراعة يحتاج إلى فحص شخصي.</p>
+<h2>وين العيادة بالقدس؟</h2><p>شارع عيمك رفائيم 43، المدخل ب، الطابق الثاني، المستعمرة الألمانية. تتوفر مواقف لمراجعي العيادة.<br><span lang="he">${SITE_CONFIG.addressHe}</span></p>
+<nav><a href="https://waze.com/ul?q=AmroDent%20Emek%20Refaim%2043%20Jerusalem&amp;navigate=yes">افتح Waze</a><a href="tel:+97226510251">احجز استشارة</a></nav></main></body></html>`);
+
 const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
 // Keep the hashed stylesheet for internal routes. On first visit to the
 // homepage, ship the same CSS with the HTML to avoid a blocking request.
@@ -162,7 +193,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
     },
     {
       '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
-      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: page.slug === '/' ? '2026-12-28' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
+      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: page.slug === heImplant ? '2026-12-29' : page.slug === '/' ? '2026-12-28' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
       '@id': `${canonical}#webpage`,
       url: canonical,
       name: page.h1,
@@ -267,7 +298,7 @@ for (const page of ALL_PAGES) {
   )
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(page.title)}</title>`)
     .replace(/<meta\s+name="description"[\s\S]*?\/>/, `<meta name="description" content="${esc(page.metaDescription)}" />`)
-    .replace(/<link\s+rel="canonical"[^>]*>/, `<link rel="canonical" href="${esc(canonical)}" />`)
+    .replace(/<link\s+rel="canonical"[^>]*>/, `<link rel="canonical" href="${esc(canonical)}" />${page.slug === heImplant ? alternates : ""}`)
     .replace(/<meta\s+property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(page.title)}" />`)
     .replace(/<meta\s+property="og:description"[\s\S]*?\/>/, `<meta property="og:description" content="${esc(page.metaDescription)}" />`)
     .replace(/<meta\s+property="og:url"[^>]*>/, `<meta property="og:url" content="${esc(canonical)}" />`)
@@ -313,13 +344,14 @@ ${ALL_PAGES.map((p) => {
   const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
   return `  <url>
     <loc>${esc(loc)}</loc>
-    <lastmod>${p.slug === '/' ? '2026-12-28' : '2026-12-27'}</lastmod>
+    <lastmod>${p.slug === heImplant ? '2026-12-29' : p.slug === '/' ? '2026-12-28' : '2026-12-27'}</lastmod>
     <priority>${esc(String(p.priority || 0.5))}</priority>
     <image:image>
       <image:loc>${esc(imgUrl)}</image:loc>
       </image:image>
   </url>`;
 }).join('\n')}
+  <url><loc>${arUrl}</loc><lastmod>2026-12-29</lastmod></url>
 </urlset>
 `;
 fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
