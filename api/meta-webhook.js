@@ -36,6 +36,28 @@ async function save(rows,e){
  if(out.updates?.updatedRows!==values.length)throw Error();
  }
 }
+// The 4152 integration uses Meta's native Sheet sync and owner-authenticated
+// readMetaForm(). Store only a receipt, never a second copy of patient data.
+async function receipt4152(v,e){
+ if(String(v.form_id)!==e.META_LEAD_FORM_ID||e.META_LEAD_PAGE_ID!==currentPage||
+    e.META_AD_ACCOUNT_ID!==currentAccount)return;
+ if(!e.META_LEADS_PAGE_TOKEN||!e.META_4152_READ_TOKEN)throw Error();
+ const graph='https://graph.facebook.com/v27.0/';
+ const lead=await request(graph+v.leadgen_id+'?fields=id,form_id,ad_id,campaign_id',e.META_LEADS_PAGE_TOKEN);
+ if(String(lead.id)!==String(v.leadgen_id)||String(lead.form_id)!==String(v.form_id))throw Error();
+ const adId=lead.ad_id||v.ad_id;
+ if(!numeric(adId)||String(adId)==='0')return;
+ if(lead.campaign_id&&String(lead.campaign_id)!==e.META_LEAD_CAMPAIGN_ID)return;
+ const ad=await request(graph+adId+'?fields=id,account_id,campaign_id',e.META_4152_READ_TOKEN);
+ if(String(ad.id)!==String(adId)||String(ad.account_id)!==currentAccount||
+    !numeric(ad.campaign_id)||String(ad.campaign_id)!==e.META_LEAD_CAMPAIGN_ID)return;
+ if(!(e.META_MANAGED_CAMPAIGN_IDS||'').split(',').map(x=>x.trim()).includes(String(ad.campaign_id)))return;
+ const {put}=await import('@vercel/blob');
+ const digest=createHmac('sha256',e.META_APP_SECRET).update('receipt/'+String(v.leadgen_id)).digest('hex');
+ await put('crm-meta/4152/latest.json',JSON.stringify({digest,receivedAt:new Date().toISOString()}),
+ {access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json',abortSignal:AbortSignal.timeout(4500)});
+ console.info('Meta 4152 signed lead notification verified');
+}
 async function receive(data,e){
  if(data.object!=='page')return;
  const rows=[];
@@ -44,8 +66,11 @@ async function receive(data,e){
  if(!pages.includes(page))continue;
  for(const {field,value:v} of entry.changes||[]){
  if(field!=='leadgen'||String(v?.page_id)!==page||!numeric(v.leadgen_id)||!numeric(v.form_id))continue;
- const token=e['META_PAGE_TOKEN_'+page]||
-   (page===currentPage&&e.META_LEAD_PAGE_ID===page?e.META_LEADS_PAGE_TOKEN:null);
+ if(page===currentPage&&e.META_4152_READ_TOKEN){
+   if(String(v.form_id)===e.META_LEAD_FORM_ID){await receipt4152(v,e);continue}
+   if(!e['META_PAGE_TOKEN_'+page])continue;
+ }
+ const token=e['META_PAGE_TOKEN_'+page];
  if(!token)throw Error();
  const graph='https://graph.facebook.com/v24.0/';
  const lead=await request(graph+v.leadgen_id+'?fields=id,created_time,field_data,form_id,ad_id,campaign_id',token);
