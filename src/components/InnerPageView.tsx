@@ -106,6 +106,79 @@ const patientLinks: Record<string, [string, string][]> = {
   ]
 };
 
+type VisitGuide = {
+  heading: string;
+  summary: string;
+  questions: string[];
+  reference?: [string, string];
+};
+
+const visitGuides: Record<string, VisitGuide> = {
+  '/dental-implants-jerusalem': {
+    heading: 'איך משווים בין שתי תוכניות להשתלת שיניים בירושלים?',
+    summary: 'בפגישת הייעוץ בעמרודנט אפשר לעבור על הצעה שכבר קיבלתם. למשל, בהצעה להשלמת שלוש שיניים סמוכות, מספר השיניים בגשר ומספר השתלים שתומכים בו הם שני נתונים שונים. בקשו לראות את שניהם בכתב.',
+    questions: [
+      'מי מבצע את ההשתלה ומי מתכנן ומרכיב את הגשר או הכתר?',
+      'מה יהיה בפה בזמן ההחלמה והאם השיקום הזמני כלול במחיר?',
+      'מה העלות הכוללת עם המבנים והשיקום הקבוע, ואילו ביקורות כלולות לאחר המסירה?',
+    ],
+  },
+  '/clear-aligners': {
+    heading: 'מה כלול בתוכנית ליישור שיניים שקוף בירושלים?',
+    summary: 'במרפאת AmroDent במושבה הגרמנית אפשר לברר התאמה לקשתיות שקופות ולתכנן את ביקורי המעקב. כשמשווים הצעות, כדאי לברר מה קורה גם אחרי שמסיימים את סדרת הקשתיות הראשונה.',
+    questions: [
+      'מי מתכנן את תנועת השיניים ומי בודק את ההתקדמות במרפאה בירושלים?',
+      'אם צריך סריקה חוזרת או סדרת קשתיות נוספת, מה כלול בתשלום?',
+      'איזה קיבוע מתוכנן בסיום היישור ומה מחיר החלפה במקרה של אובדן?',
+    ],
+    reference: ['https://aaoinfo.org/treatments/aligners/', 'קשתיות שקופות באתר האיגוד האמריקאי לאורתודונטיה (AAO)'],
+  },
+  '/wisdom-tooth-extraction': {
+    heading: 'איך מתכננים עקירת שן בינה כלואה בירושלים?',
+    summary: 'כשתקבעו בדיקה בעמרודנט, ציינו אם יש לכם הפניה וצילום ומתי בוצע הצילום. אם ההפניה היא לשתי שיניים, בקשו הסבר נפרד לכל שן על אפשרות המעקב, סוג העקירה והמחיר.',
+    questions: [
+      'מי יבצע את העקירה והאם נדרשת הפניה לכירורג פה ולסת?',
+      'האם המחיר כולל ביקורת והוצאת תפרים אם תידרש?',
+      'כמה זמן כדאי לשריין להתאוששות ולמי פונים אם הכאב מחמיר אחרי שחוזרים הביתה?',
+    ],
+    reference: ['https://www.nhs.uk/tests-and-treatments/wisdom-tooth-removal/', 'מדריך NHS לעקירת שיני בינה ולהחלמה'],
+  },
+  '/deep-sedation': {
+    heading: 'איפה עושים טיפולי שיניים בטשטוש עמוק עם רופא מרדים בירושלים?',
+    summary: 'במרפאת AmroDent בעמק רפאים 43 בירושלים ניתן לקבל טיפול שיניים בטשטוש עמוק (סדציה עמוקה) עם רופא מרדים, בכפוף לבדיקת התאמה. אם בהפניה מצוינת הרדמה כללית, הטיפול מתקיים בבית חולים בלבד.',
+    questions: [
+      'מי רופא השיניים המטפל ומי הרופא המרדים שילווה אותי?',
+      'מה צריך להעביר להערכת המרדים ומתי אקבל הנחיות אישיות בכתב לגבי צום ותרופות?',
+      'האם שכר המרדים מופיע בנפרד בהצעה, וכמה זמן יש לשריין להתאוששות ולתיאום מלווה?',
+    ],
+    reference: ['https://madeforthismoment.asahq.org/anesthesia-101/types-of-anesthesia/ivmonitored-sedation/', 'הסבר על דרגות טשטוש מאיגוד הרופאים המרדימים האמריקאי (ASA)'],
+  },
+};
+
+function ConsultationGuide({guide}: {guide: VisitGuide}) {
+  return (
+    <section aria-labelledby="visit-heading" className="rounded-2xl border border-[#D8CEBE] bg-[#FAF8F4] p-5 md:p-8 space-y-5">
+      <h2 id="visit-heading" className="font-display text-2xl md:text-3xl text-[#141210]">{guide.heading}</h2>
+      <p className="leading-[1.85]">{guide.summary}</p>
+      <fieldset className="space-y-3">
+        <legend className="font-medium">סמנו את השאלות שתרצו לשאול בפגישה</legend>
+        {guide.questions.map(question => (
+          <label key={question} className="flex items-start gap-3 cursor-pointer leading-relaxed py-1">
+            <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-[#815033]" />
+            <span>{question}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p className="text-sm text-[#5F584E]">הסימון זמני. אפשר לשמור צילום מסך לקראת הביקור.</p>
+      <div className="border-t border-[#D8CEBE] pt-4 space-y-2 text-sm leading-relaxed">
+        <p>מרפאת AmroDent בניהול <a className="underline underline-offset-4" href="/about-dr-amro">ד״ר סעדאללה עמרו</a> · עמק רפאים 43, כניסה ב׳, קומה 2, ירושלים</p>
+        <p><a className="underline underline-offset-4" href="/contact">הוראות הגעה וחניה</a> · לתיאום <a dir="ltr" className="underline underline-offset-4" href={SITE_CONFIG.phoneHref}>02-6510251</a></p>
+        {guide.reference && <p><a className="underline underline-offset-4" href={guide.reference[0]} target="_blank" rel="noopener noreferrer">{guide.reference[1]} (באנגלית)</a></p>}
+      </div>
+    </section>
+  );
+}
+
 export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProps) {
   function go(e: React.MouseEvent<HTMLAnchorElement>, slug: string) {
     e.preventDefault();
@@ -285,6 +358,8 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
                 </p>
               ))}
             </div>
+
+            {visitGuides[page.slug] && <ConsultationGuide key={page.slug} guide={visitGuides[page.slug]} />}
 
             {patientLinks[page.slug] && (
               <nav aria-label="מידע נוסף לתכנון הטיפול" className="space-y-3 border-t border-[#EEE8DC] pt-6">
