@@ -1,6 +1,34 @@
 {
   "rewrites": [
     {
+      "source": "/.well-known/oauth-protected-resource/api/ads-mcp",
+      "destination": "/api/crm?action=ads-bridge-resource"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "destination": "/api/crm?action=ads-bridge-resource"
+    },
+    {
+      "source": "/.well-known/oauth-authorization-server",
+      "destination": "/api/crm?action=ads-bridge-metadata"
+    },
+    {
+      "source": "/api/ads-mcp",
+      "destination": "/api/crm?action=ads-bridge-mcp"
+    },
+    {
+      "source": "/api/ads-register",
+      "destination": "/api/crm?action=ads-bridge-register"
+    },
+    {
+      "source": "/api/ads-authorize",
+      "destination": "/api/crm?action=ads-bridge-authorize"
+    },
+    {
+      "source": "/api/ads-token",
+      "destination": "/api/crm?action=ads-bridge-token"
+    },
+    {
       "source": "/crm-v2",
       "destination": "/crm-v2/index.html"
     },

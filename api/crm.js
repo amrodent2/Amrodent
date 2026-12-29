@@ -231,6 +231,12 @@ async function aiMarketing(req,res){
 export default async function handler(req,res){res.setHeader('Cache-Control','no-store, private');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Vary','Cookie');const c=env(),action=String(req.query?.action||'session'),session=ready(c)?open(c,cookie(req,MAIN)):null;
 try{
 if(req.headers.host!=='www.amrodent.co.il'&&req.headers.host!=='amrodent.co.il'){if(action==='session'&&req.method==='GET')return json(res,200,{configured:false,authenticated:false});return json(res,403,{error:'Preview does not access private records'})}
+if(action.startsWith('ads-bridge-')){
+ if(!ready(c))return json(res,503,{error:'Owner login unavailable'});
+ const {adsBridge}=await import('../lib/ads-bridge.js');
+ const bridgeKey={key:crypto.createHmac('sha256',c.key).update('chatgpt/4152/oauth/v1').digest('hex')};
+ return await adsBridge(req,res,action.slice(11),session?.email===OWNER,x=>seal(bridgeKey,x),s=>open(bridgeKey,s));
+}
 // Public write-only intake. All other CRM actions retain their existing authentication.
 if(action==='website-lead')return await receiveWebsiteLead(req,res);
 if(action==='session'&&req.method==='GET')return json(res,200,{configured:ready(c),authenticated:session?.email===OWNER});
