@@ -38,13 +38,42 @@ const visitQuestions: Record<string, {question: string; answer: string; links: s
   },
 };
 
+// Confirmed by the clinic. Keep attribution consistent in the visible page,
+ // search snippet and FAQ data without implying specialist certification.
+const treatmentDetails: Record<string, Pick<SitePage, 'lead' | 'metaDescription'> & {question: string; answer: string}> = {
+  '/clear-aligners': {
+    lead: 'ד״ר סעדאללה עמרו מבצע יישור שיניים שקוף במרפאת AmroDent בעמק רפאים 43 בירושלים באמצעות קשתיות K Line ו־ClearCorrect. בבדיקה מעריכים את מצב החניכיים, צפיפות השיניים והדרך שבה הלסתות נפגשות בסגירה.',
+    metaDescription: 'יישור שיניים שקוף בירושלים עם ד״ר סעדאללה עמרו במרפאת AmroDent. קשתיות K Line ו־ClearCorrect, בדיקת התאמה ומעקב במושבה הגרמנית, עמק רפאים 43.',
+    question: 'איפה אפשר לקבל טיפול בקשתיות K Line או ClearCorrect בירושלים?',
+    answer: 'ד״ר סעדאללה עמרו מטפל בשתי המערכות במרפאת AmroDent במושבה הגרמנית. K Line היא מערכת של חברת K Line Europe הגרמנית, ו־ClearCorrect הוא מותג שמקורו בארצות הברית. לפני הבחירה כדאי להשוות את תוכנית התנועה, מספר הביקורות ומה כלול במקרה שצריך קשתיות נוספות.',
+  },
+  '/dental-implants-jerusalem': {
+    lead: 'ד״ר סעדאללה עמרו מתכנן ומבצע השתלות שיניים במרפאת AmroDent במושבה הגרמנית בירושלים. בפגישת הייעוץ בוחנים אפשרויות להשלמת שן בודדת, כמה שיניים חסרות או לסת שלמה, כולל חלופות להשתלה.',
+    metaDescription: 'השתלות שיניים בירושלים אצל ד״ר סעדאללה עמרו, עמק רפאים 43. מה ההבדל בין השתלת שן, גשר ושיקום לסת על שתלים, ומה כדאי לבדוק בהצעת המחיר?',
+    question: 'מי מבצע את השתלות השיניים במרפאת AmroDent בירושלים?',
+    answer: 'ד״ר סעדאללה עמרו מתכנן ומבצע את ההשתלות במרפאה בעמק רפאים 43. אם יש לכם צילום או הצעה קודמת, הביאו אותם כדי לדון במיקום השתלים ובשיקום המתוכנן מעליהם.',
+  },
+  '/wisdom-tooth-extraction': {
+    lead: 'ד״ר סעדאללה עמרו מבצע עקירות שיני בינה במרפאת AmroDent בירושלים. לפני החלטה על עקירת שן כלואה הוא בודק את מקור הכאב, מצב השן הסמוכה ומיקום השורשים בצילום ושוקל אם ניתן להסתפק במעקב.',
+    metaDescription: 'עקירת שיני בינה בירושלים אצל ד״ר סעדאללה עמרו במרפאת AmroDent. בדיקת שן כלואה, שיקולים לעקירה כירורגית ובירור התאמה לטשטוש עמוק עם רופא מרדים.',
+    question: 'מי מבצע עקירות שיני בינה בעמרודנט והאם אפשר לברר על טשטוש?',
+    answer: 'ד״ר סעדאללה עמרו מבצע עקירות שיני בינה בעמק רפאים 43 בירושלים. אם אתם חוששים מהעקירה, אפשר לבקש מראש בירור התאמה לטשטוש עמוק עם רופא מרדים במרפאה. טיפול בהרדמה כללית מתבצע בבית חולים בלבד.',
+  },
+};
+
 function withVisitQuestion(page: SitePage): SitePage {
   const item = visitQuestions[page.slug];
   if (!item) return page;
   const {question, answer, links} = item;
+  const detail = treatmentDetails[page.slug];
   return {
     ...page,
-    faqs: [...page.faqs, {question, answer}],
+    ...(detail ? {lead: detail.lead, metaDescription: detail.metaDescription} : {}),
+    faqs: [
+      ...(detail ? [{question: detail.question, answer: detail.answer}] : []),
+      ...page.faqs,
+      {question, answer},
+    ],
     relatedSlugs: Array.from(new Set([...page.relatedSlugs, ...links])),
   };
 }
