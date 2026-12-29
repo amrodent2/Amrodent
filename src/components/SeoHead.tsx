@@ -1,3 +1,4 @@
+import {treatmentCatalog, treatmentEntity, clinicDirectoryProfiles} from '../data/allPages';
 import {useEffect} from 'react';
 import {SitePage} from '../data/types';
 import {SITE_CONFIG} from '../config/siteConfig';
@@ -86,7 +87,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         name: `${SITE_CONFIG.brandEn} — ${SITE_CONFIG.brandHe}`,
         alternateName: ['AmroDent Jerusalem', 'עמרודנט ירושלים', 'מרפאת ד״ר סעדאללה עמרו'],
         description:
-          'מרפאת שיניים פרטית במושבה הגרמנית, ירושלים. השתלות שיניים, השתלות שיניים ביום אחד בירושלים, שיקום הפה, All-on-4, All-on-6, השתלות עצם, הרמות סינוס, סדציה עמוקה ורפואת שיניים דיגיטלית. ד״ר סעדאללה עמרו — מורשה שתלים בירושלים בהסדר מנורה מבטחים, הראל והפניקס.',
+          'מרפאת שיניים פרטית במושבה הגרמנית, ירושלים. השתלות שיניים, השתלות שיניים ביום אחד בירושלים, שיקום הפה, All-on-4, All-on-6, השתלות עצם, הרמות סינוס, עקירת שיני בינה, יישור שיניים שקוף, סדציה עמוקה ורפואת שיניים דיגיטלית. ד״ר סעדאללה עמרו — מורשה שתלים בירושלים בהסדר מנורה מבטחים, הראל והפניקס.',
         keywords: SEO_KEYWORDS_STRING,
         paymentAccepted: 'ביטוחי שיניים בהסדר: מנורה מבטחים, הראל, הפניקס (בכפוף לתנאי הפוליסה)',
         knowsAbout: SEO_KEYWORDS_HE,
@@ -107,6 +108,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
           addressLocality: 'ירושלים',
           addressRegion: 'מחוז ירושלים',
           addressCountry: 'IL',
+          postalCode: '9314104',
         },
         geo: {
           '@type': 'GeoCoordinates',
@@ -135,7 +137,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         ],
         hasMap: SITE_CONFIG.googleMapsUrl,
         mainEntityOfPage: {'@id': `${SITE_CONFIG.siteUrl}/#webpage`},
-        sameAs: verifiedSameAs,
+        sameAs: [...new Set([...verifiedSameAs, ...clinicDirectoryProfiles])],
         amenityFeature: [
           {
             '@type': 'LocationFeatureSpecification',
@@ -143,34 +145,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
             value: true,
           },
         ],
-        hasOfferCatalog: {
-          '@type': 'OfferCatalog',
-          name: 'שירותי רפואת שיניים — AmroDent ירושלים',
-          itemListElement: [
-            'השתלות שיניים בירושלים',
-            'השתלות שיניים ביום אחד בירושלים',
-            'שיקום הפה בירושלים',
-            'All-on-4 / All-on-6',
-            'השתלת עצם והרמת סינוס',
-            'טיפולי שיניים בסדציה עמוקה',
-            'כתרי זירקוניה וציפויי חרסינה',
-            'יישור שיניים שקוף',
-            'רפואת שיניים דיגיטלית',
-            'השתלות שיניים בהסדר מנורה מבטחים בירושלים — מורשה שתלים',
-            'השתלות שיניים בהסדר הראל ביטוח ופיננסים בירושלים — מורשה שתלים',
-            'השתלות שיניים בהסדר הפניקס בירושלים — מורשה שתלים',
-            'הסדרי ביטוח שיניים בירושלים — מנורה, הראל והפניקס',
-          ].map((serviceName) => ({
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: serviceName,
-              serviceType: serviceName,
-              provider: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`},
-              areaServed: {'@type': 'City', name: 'ירושלים'},
-            },
-          })),
-        },
+        hasOfferCatalog: treatmentCatalog(SITE_CONFIG.siteUrl),
         founder: {
           '@type': 'Person',
           '@id': `${SITE_CONFIG.siteUrl}/#dr-amro`,
@@ -180,7 +155,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
           identifier: {'@type': 'PropertyValue', propertyID: 'Israeli dental license', value: '2138775'},
           hasCredential: [
             {'@type': 'EducationalOccupationalCredential', credentialCategory: 'license', name: 'רישיון רופא שיניים 2138775', url: 'https://registries.health.gov.il/Practitioners/1'},
-            {'@type': 'EducationalOccupationalCredential', credentialCategory: 'professional profile', name: 'פרופיל ד״ר סעדאללה עמרו בהסתדרות הרפואית', url: 'https://www.ida.org.il/doctor/3732/single-doctor/'},
+            {'@type': 'EducationalOccupationalCredential', credentialCategory: 'professional profile', name: 'פרופיל ד״ר סעדאללה עמרו בהסתדרות לרפואת שיניים בישראל', url: 'https://www.ida.org.il/doctor/3732/single-doctor/'},
           ],
           sameAs: ['https://www.ida.org.il/doctor/3732/single-doctor/'],
           url: `${SITE_CONFIG.siteUrl}/about-dr-amro`,
@@ -213,6 +188,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         isPartOf: {'@id': `${SITE_CONFIG.siteUrl}/#website`},
         about: {'@id': `${SITE_CONFIG.siteUrl}/#${page.slug === '/about-dr-amro' ? 'dr-amro' : 'clinic'}`},
         ...(['/','/about-dr-amro'].includes(page.slug) ? {mainEntity: {'@id': `${SITE_CONFIG.siteUrl}/#${page.slug === '/' ? 'clinic' : 'dr-amro'}`}} : {}),
+        ...treatmentEntity(SITE_CONFIG.siteUrl, page),
         primaryImageOfPage: {
           '@type': 'ImageObject',
           url: ogImage,

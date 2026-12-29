@@ -163,3 +163,39 @@ export const FOOTER_NAV_GROUPS = [
     ],
   },
 ] as const;
+
+// Public treatment pages are the single source for both HTML and client navigation.
+export const clinicDirectoryProfiles = [
+  'https://dentory.co.il/he/clinic/%D7%9E%D7%A8%D7%A4%D7%90%D7%AA-%D7%A9%D7%99%D7%A0%D7%99%D7%99%D7%9D-amrodent-%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D',
+  'https://www.b144.co.il/b144_sip/401D0D1A4370655D401C07174D/',
+];
+
+export function treatmentCatalog(site: string) {
+  return {
+    '@type': 'OfferCatalog',
+    name: 'שירותי רפואת שיניים — AmroDent ירושלים',
+    itemListElement: PRIMARY_TREATMENT_SLUGS.map(slug => {
+      const treatment = PAGE_BY_SLUG[slug];
+      const url = site + slug;
+      return {
+        '@type': 'Offer',
+        url,
+        itemOffered: {
+          '@type': 'Service',
+          '@id': url + '#service',
+          name: treatment.h1,
+          serviceType: treatment.navLabel,
+          url,
+          provider: {'@id': site + '/#clinic'},
+          areaServed: {'@type': 'City', name: 'ירושלים'},
+        },
+      };
+    }),
+  };
+}
+
+export function treatmentEntity(site: string, page: SitePage) {
+  const url = site + page.slug;
+  if (!PRIMARY_TREATMENT_SLUGS.some(slug => slug === page.slug)) return {};
+  return {mainEntity: {'@id': url + '#service'}};
+}

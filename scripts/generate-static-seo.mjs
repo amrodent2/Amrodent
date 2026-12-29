@@ -1,3 +1,4 @@
+import {treatmentCatalog, treatmentEntity, clinicDirectoryProfiles} from '../src/data/allPages';
 import fs from 'fs';
 import {createElement} from 'react';
 import {renderToString} from 'react-dom/server';
@@ -48,7 +49,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
       name: `${SITE_CONFIG.brandEn} — ${SITE_CONFIG.brandHe}`,
       alternateName: ['AmroDent Jerusalem', 'עמרודנט ירושלים', 'מרפאת ד״ר סעדאללה עמרו'],
       description:
-        'מרפאת שיניים פרטית במושבה הגרמנית, ירושלים. השתלות שיניים, השתלות שיניים ביום אחד בירושלים, שיקום הפה, All-on-4, All-on-6, השתלות עצם, הרמות סינוס, סדציה עמוקה ורפואת שיניים דיגיטלית. ד״ר סעדאללה עמרו — מורשה שתלים בירושלים בהסדר מנורה מבטחים, הראל והפניקס.',
+        'מרפאת שיניים פרטית במושבה הגרמנית, ירושלים. השתלות שיניים, השתלות שיניים ביום אחד בירושלים, שיקום הפה, All-on-4, All-on-6, השתלות עצם, הרמות סינוס, עקירת שיני בינה, יישור שיניים שקוף, סדציה עמוקה ורפואת שיניים דיגיטלית. ד״ר סעדאללה עמרו — מורשה שתלים בירושלים בהסדר מנורה מבטחים, הראל והפניקס.',
       keywords: SEO_KEYWORDS_STRING,
       paymentAccepted: 'ביטוחי שיניים בהסדר: מנורה מבטחים, הראל, הפניקס (בכפוף לתנאי הפוליסה)',
       knowsAbout: SEO_KEYWORDS_HE,
@@ -69,6 +70,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
         addressLocality: 'ירושלים',
         addressRegion: 'מחוז ירושלים',
         addressCountry: 'IL',
+          postalCode: '9314104',
       },
       geo: {
         '@type': 'GeoCoordinates',
@@ -97,7 +99,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
       ],
       hasMap: SITE_CONFIG.googleMapsUrl,
         mainEntityOfPage: {'@id': `${SITE_URL}/#webpage`},
-      sameAs: verifiedSameAs,
+      sameAs: [...new Set([...verifiedSameAs, ...clinicDirectoryProfiles])],
       amenityFeature: [
         {
           '@type': 'LocationFeatureSpecification',
@@ -105,35 +107,8 @@ function buildStaticJsonLd(page, canonical, ogImg) {
           value: true,
         },
       ],
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-        name: 'שירותי רפואת שיניים — AmroDent ירושלים',
-        itemListElement: [
-          'השתלות שיניים בירושלים',
-          'השתלות שיניים ביום אחד בירושלים',
-          'שיקום הפה בירושלים',
-          'All-on-4 / All-on-6',
-          'השתלת עצם והרמת סינוס',
-          'טיפולי שיניים בסדציה עמוקה',
-          'כתרי זירקוניה וציפויי חרסינה',
-          'יישור שיניים שקוף',
-          'רפואת שיניים דיגיטלית',
-          'השתלות שיניים בהסדר מנורה מבטחים בירושלים — מורשה שתלים',
-          'השתלות שיניים בהסדר הראל ביטוח ופיננסים בירושלים — מורשה שתלים',
-          'השתלות שיניים בהסדר הפניקס בירושלים — מורשה שתלים',
-          'הסדרי ביטוח שיניים בירושלים — מנורה, הראל והפניקס',
-        ].map((serviceName) => ({
-          '@type': 'Offer',
-          itemOffered: {
-            '@type': 'Service',
-            name: serviceName,
-              serviceType: serviceName,
-              provider: {'@id': `${SITE_URL}/#clinic`},
-              areaServed: {'@type': 'City', name: 'ירושלים'},
-          },
-        })),
-      },
-      founder: {
+      hasOfferCatalog: treatmentCatalog(SITE_URL),
+        founder: {
         '@type': 'Person',
         '@id': `${SITE_URL}/#dr-amro`,
         name: SITE_CONFIG.doctorNameHe,
@@ -142,7 +117,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
           identifier: {'@type': 'PropertyValue', propertyID: 'Israeli dental license', value: '2138775'},
           hasCredential: [
             {'@type': 'EducationalOccupationalCredential', credentialCategory: 'license', name: 'רישיון רופא שיניים 2138775', url: 'https://registries.health.gov.il/Practitioners/1'},
-            {'@type': 'EducationalOccupationalCredential', credentialCategory: 'professional profile', name: 'פרופיל ד״ר סעדאללה עמרו בהסתדרות הרפואית', url: 'https://www.ida.org.il/doctor/3732/single-doctor/'},
+            {'@type': 'EducationalOccupationalCredential', credentialCategory: 'professional profile', name: 'פרופיל ד״ר סעדאללה עמרו בהסתדרות לרפואת שיניים בישראל', url: 'https://www.ida.org.il/doctor/3732/single-doctor/'},
           ],
           sameAs: ['https://www.ida.org.il/doctor/3732/single-doctor/'],
           url: `${SITE_URL}/about-dr-amro`,
@@ -172,7 +147,8 @@ function buildStaticJsonLd(page, canonical, ogImg) {
       isPartOf: {'@id': `${SITE_URL}/#website`},
       about: {'@id': `${SITE_URL}/#${page.slug === '/about-dr-amro' ? 'dr-amro' : 'clinic'}`},
         ...(['/','/about-dr-amro'].includes(page.slug) ? {mainEntity: {'@id': `${SITE_URL}/#${page.slug === '/' ? 'clinic' : 'dr-amro'}`}} : {}),
-      primaryImageOfPage: {
+      ...treatmentEntity(SITE_URL, page),
+        primaryImageOfPage: {
         '@type': 'ImageObject',
         url: ogImg,
       },
@@ -316,7 +292,7 @@ ${ALL_PAGES.map((p) => {
   const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
   return `  <url>
     <loc>${esc(loc)}</loc>
-    <lastmod>${['/','/about-dr-amro','/full-mouth-rehabilitation-jerusalem','/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(p.slug) ? '2026-12-29' : '2026-12-27'}</lastmod>
+    <lastmod>${['/','/about-dr-amro','/insurance-jerusalem','/full-mouth-rehabilitation-jerusalem','/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(p.slug) ? '2026-12-29' : '2026-12-27'}</lastmod>
     <priority>${esc(String(p.priority || 0.5))}</priority>
     <image:image>
       <image:loc>${esc(imgUrl)}</image:loc>
@@ -344,6 +320,7 @@ fs.writeFileSync(
 console.log(`Generated ${ALL_PAGES.length} static SEO HTML pages (100% single-source synced) with full JSON-LD, verified sameAs (${verifiedSameAs.length}), og:image, twitter cards, canonical URLs, 404.html, image sitemap.xml, robots.txt, and _redirects.`);
 
 // GEO build gate: validate public pages only, never inspect private CRM data.
+const catalog = treatmentCatalog(SITE_URL).itemListElement;
 const seen = new Set();
 for (const page of ALL_PAGES) {
   const url = SITE_URL + page.slug;
@@ -362,6 +339,12 @@ for (const page of ALL_PAGES) {
       const expected = SITE_URL + (page.slug === '/' ? '/#clinic' : '/#dr-amro');
       if (entity?.mainEntity?.['@id'] !== expected) throw new Error('Incorrect clinic or dentist identity: ' + url);
     } else if (!graph.some(node => node['@id'] === url + '#service' && node.provider?.['@id'] === SITE_URL + '/#clinic')) throw new Error('Missing service provider: ' + url);
+  }
+  const listed = catalog.find(offer => offer.url === url);
+  if (listed) {
+    const id = listed.itemOffered['@id'];
+    const entity = graph.find(node => node['@id'] === url + '#webpage');
+    if (entity?.mainEntity?.['@id'] !== id || !graph.some(node => node['@id'] === id && node.url === url)) throw new Error('Treatment URL mismatch: ' + url);
   }
   if (!graph.some(node => node['@id'] === SITE_URL + '/#clinic')) throw new Error('Missing clinic entity: ' + url);
   if (!graph.some(node => node['@id'] === url + '#webpage')) throw new Error('Missing page entity: ' + url);
