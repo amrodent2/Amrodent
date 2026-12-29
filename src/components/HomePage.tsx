@@ -94,7 +94,7 @@ const TREATMENT_CARDS = [
     index: '06',
     slug: '/deep-sedation',
     title: 'סדציה עמוקה וחרדה דנטלית',
-    subtitle: 'חוויית טיפול רגועה ובטוחה בליווי רופא מרדים מוסמך.',
+    subtitle: 'טשטוש עמוק במרפאה עם רופא מרדים. הרדמה כללית בבית חולים בלבד.',
     preview: BRAND_VISUALS.illustrations.sedation,
     alt: 'המחשת טיפול שיניים בסדציה עמוקה תחת פיקוח רפואי',
     zoomEdge: true,
@@ -183,6 +183,7 @@ const FEATURED_ARTICLES = [
 ] as const;
 
 const SECONDARY_LINKS = [
+  {slug: '/wisdom-tooth-extraction', label: 'עקירת שן בינה כלואה'},
   {slug: '/digital-dentistry', label: 'מדריך לרפואת שיניים דיגיטלית'},
   {slug: '/dental-implant-prices', label: 'מידע על עלויות השתלות'},
   {slug: '/emergency-dentist-jerusalem', label: 'חירום בירושלים'},
@@ -773,10 +774,10 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             <div className="space-y-2.5 max-w-2xl">
               <p className="text-xs text-[#7F3E22] tracking-wide font-medium">הטיפולים שלנו</p>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#161412]">
-                התמקדות קלינית מדויקת
+                טיפולי שיניים במושבה הגרמנית בירושלים
               </h2>
               <p className="text-sm text-[#5A4F46] leading-relaxed">
-                כל טיפול מותאם אישית לאחר בדיקה יסודית ואבחון תלת-ממדי במרפאה.
+                בחרו טיפול כדי לקרוא על הבדיקה, החלופות והשאלות שכדאי להביא לפגישה.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#5A4F46]">

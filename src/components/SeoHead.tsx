@@ -182,7 +182,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
             {'@type': 'EducationalOccupationalCredential', credentialCategory: 'license', name: 'רישיון רופא שיניים 2138775', url: 'https://registries.health.gov.il/Practitioners/1'},
             {'@type': 'EducationalOccupationalCredential', credentialCategory: 'professional profile', name: 'פרופיל ד״ר סעדאללה עמרו בהסתדרות הרפואית', url: 'https://www.ida.org.il/doctor/3732/single-doctor/'},
           ],
-          sameAs: ['https://www.ida.org.il/doctor/3732/single-doctor/', 'https://registries.health.gov.il/Practitioners/1'],
+          sameAs: ['https://www.ida.org.il/doctor/3732/single-doctor/'],
           url: `${SITE_CONFIG.siteUrl}/about-dr-amro`,
           knowsAbout: ['רופא שיניים', 'רפואת שיניים', 'השתלות שיניים', 'שיקום הפה', 'כירורגיה דנטלית'],
           knowsLanguage: ['he', 'ar', 'en'],
@@ -204,7 +204,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
     if (!isNotFound) {
       graph.push({
         '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
-      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro','/clear-aligners','/deep-sedation','/wisdom-tooth-extraction'].includes(page.slug) ? {dateModified: ['/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(page.slug) ? '2026-12-29' : page.slug === '/' ? '2026-12-28' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
+      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro','/clear-aligners','/deep-sedation','/wisdom-tooth-extraction'].includes(page.slug) ? {dateModified: ['/','/full-mouth-rehabilitation-jerusalem','/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(page.slug) ? '2026-12-29' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
         '@id': `${canonicalUrl}#webpage`,
         url: canonicalUrl,
         name: page.h1,
@@ -219,7 +219,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
       });
 
   if (['implant', 'treatment'].includes(page.category) || ["/dental-implants-jerusalem","/same-day-implants","/full-mouth-rehabilitation-jerusalem","/all-on-4","/all-on-6","/single-tooth-implant","/bone-grafting","/open-sinus-lift","/closed-sinus-lift","/implants-low-bone","/deep-sedation","/dental-anxiety","/digital-dentistry","/computer-guided-implants","/zirconia-crowns","/dental-veneers","/clear-aligners","/root-canal-treatment","/wisdom-tooth-extraction","/emergency-dentist-jerusalem"].includes(page.slug)) {
-    graph.push({'@type': 'Service', '@id': `${SITE_CONFIG.siteUrl}${page.slug}#service`, name: page.h1, description: page.metaDescription, url: `${SITE_CONFIG.siteUrl}${page.slug}`, provider: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`}, areaServed: {'@type': 'City', name: 'ירושלים'}});
+    graph.push({'@type': 'Service', '@id': `${SITE_CONFIG.siteUrl}${page.slug}#service`, name: page.h1, serviceType: page.navLabel, mainEntityOfPage: {'@id': `${canonicalUrl}#webpage`}, description: page.metaDescription, url: `${SITE_CONFIG.siteUrl}${page.slug}`, provider: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`}, areaServed: {'@type': 'City', name: 'ירושלים'}});
   }
 
       const breadcrumbItems: Record<string, unknown>[] = [

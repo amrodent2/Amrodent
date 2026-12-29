@@ -358,7 +358,7 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
             {['/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) && (
               <div className="pt-5 border-t border-[#EEE8DC] text-sm text-[#5F584E] leading-relaxed space-y-2">
                 <p className="font-medium text-[#141210]">מידע ומקורות לעיון</p>
-                <p>עדכון מידע וקישורים: {page.slug === '/dental-implants-jerusalem' ? <time dateTime="2026-12-29">29.12.2026</time> : <time dateTime="2026-12-27">27.12.2026</time>}</p>
+                <p>עדכון מידע וקישורים: {['/dental-implants-jerusalem','/full-mouth-rehabilitation-jerusalem'].includes(page.slug) ? <time dateTime="2026-12-29">29.12.2026</time> : <time dateTime="2026-12-27">27.12.2026</time>}</p>
                 {page.slug !== '/about-dr-amro' && (
                   <>
                     <p>כדאי לשוחח עם הרופא על התאמה אישית, חלופות, סיכונים וזמן החלמה. התוצאה והצורך בשיקום זמני משתנים בין מטופלים; התמונות והדוגמאות אינן מבטיחות תוצאה זהה.</p>
