@@ -19,6 +19,93 @@ interface InnerPageViewProps {
   onBookClick: () => void;
 }
 
+const patientLinks: Record<string, [string, string][]> = {
+  "/about-dr-amro": [
+    [
+      "/dental-implants-jerusalem",
+      "חסרות שיניים? אפשרויות להשתלה"
+    ],
+    [
+      "/full-mouth-rehabilitation-jerusalem",
+      "בדיקת תוכנית לשיקום הפה"
+    ],
+    [
+      "/clear-aligners",
+      "בדיקת התאמה לקשתיות שקופות"
+    ],
+    [
+      "/wisdom-tooth-extraction",
+      "בירור לפני עקירת שן בינה"
+    ],
+    [
+      "/deep-sedation",
+      "טשטוש עמוק עם רופא מרדים"
+    ]
+  ],
+  "/dental-implants-jerusalem": [
+    [
+      "/single-tooth-implant",
+      "חסרה לי שן אחת – מהן האפשרויות?"
+    ],
+    [
+      "/implants-low-bone",
+      "אמרו לי שאין מספיק עצם"
+    ],
+    [
+      "/dental-implant-prices",
+      "איך משווים הצעות מחיר להשתלה?"
+    ]
+  ],
+  "/full-mouth-rehabilitation-jerusalem": [
+    [
+      "/dental-implants-jerusalem",
+      "מתי בוחנים גשר על גבי שתלים?"
+    ],
+    [
+      "/all-on-4",
+      "שיקום לסת על ארבעה שתלים"
+    ],
+    [
+      "/all-on-6",
+      "שיקום לסת על שישה שתלים"
+    ]
+  ],
+  "/wisdom-tooth-extraction": [
+    [
+      "/emergency-dentist-jerusalem",
+      "כאב או נפיחות – מתי לפנות בדחיפות?"
+    ],
+    [
+      "/deep-sedation",
+      "האם אפשר לשקול טשטוש לקראת עקירה?"
+    ]
+  ],
+  "/deep-sedation": [
+    [
+      "/dental-anxiety",
+      "איך מתמודדים עם חשש מטיפול שיניים?"
+    ],
+    [
+      "/wisdom-tooth-extraction",
+      "מה בודקים לפני עקירת שן בינה?"
+    ],
+    [
+      "/dental-implants-jerusalem",
+      "תכנון השתלות שיניים"
+    ]
+  ],
+  "/clear-aligners": [
+    [
+      "/digital-dentistry",
+      "מה מראה סריקה דיגיטלית?"
+    ],
+    [
+      "/about-dr-amro",
+      "היכרות עם ד״ר עמרו"
+    ]
+  ]
+};
+
 export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProps) {
   function go(e: React.MouseEvent<HTMLAnchorElement>, slug: string) {
     e.preventDefault();
@@ -199,10 +286,13 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
               ))}
             </div>
 
-            {['/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(page.slug) && (
+            {patientLinks[page.slug] && (
               <nav aria-label="מידע נוסף לתכנון הטיפול" className="space-y-3 border-t border-[#EEE8DC] pt-6">
                 <h2 className="font-display text-2xl">לקראת הביקור במרפאה בירושלים</h2>
                 <div className="flex flex-wrap gap-x-5 gap-y-3 underline underline-offset-4">
+                  {patientLinks[page.slug].map(([href, label]) => (
+                    <a key={href} href={href} onClick={(e) => go(e, href)}>{label}</a>
+                  ))}
                   {page.slug === '/dental-implants-jerusalem' && <>
                     <a href="/bone-grafting">מתי שוקלים השתלת עצם?</a>
                     <a href="/closed-sinus-lift">הרמת סינוס סגורה בלסת העליונה</a>
@@ -358,7 +448,7 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
             {['/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) && (
               <div className="pt-5 border-t border-[#EEE8DC] text-sm text-[#5F584E] leading-relaxed space-y-2">
                 <p className="font-medium text-[#141210]">מידע ומקורות לעיון</p>
-                <p>עדכון מידע וקישורים: {['/dental-implants-jerusalem','/full-mouth-rehabilitation-jerusalem'].includes(page.slug) ? <time dateTime="2026-12-29">29.12.2026</time> : <time dateTime="2026-12-27">27.12.2026</time>}</p>
+                <p>עדכון מידע וקישורים: {['/about-dr-amro','/dental-implants-jerusalem','/full-mouth-rehabilitation-jerusalem'].includes(page.slug) ? <time dateTime="2026-12-29">29.12.2026</time> : <time dateTime="2026-12-27">27.12.2026</time>}</p>
                 {page.slug !== '/about-dr-amro' && (
                   <>
                     <p>כדאי לשוחח עם הרופא על התאמה אישית, חלופות, סיכונים וזמן החלמה. התוצאה והצורך בשיקום זמני משתנים בין מטופלים; התמונות והדוגמאות אינן מבטיחות תוצאה זהה.</p>

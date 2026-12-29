@@ -163,14 +163,15 @@ function buildStaticJsonLd(page, canonical, ogImg) {
     },
     {
       '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
-      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro','/clear-aligners','/deep-sedation','/wisdom-tooth-extraction'].includes(page.slug) ? {dateModified: ['/','/full-mouth-rehabilitation-jerusalem','/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(page.slug) ? '2026-12-29' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
+      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro','/clear-aligners','/deep-sedation','/wisdom-tooth-extraction'].includes(page.slug) ? {dateModified: ['/','/about-dr-amro','/full-mouth-rehabilitation-jerusalem','/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(page.slug) ? '2026-12-29' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
       '@id': `${canonical}#webpage`,
       url: canonical,
       name: page.h1,
       description: page.metaDescription,
       inLanguage: 'he-IL',
       isPartOf: {'@id': `${SITE_URL}/#website`},
-      about: {'@id': `${SITE_URL}/#clinic`},
+      about: {'@id': `${SITE_URL}/#${page.slug === '/about-dr-amro' ? 'dr-amro' : 'clinic'}`},
+        ...(['/','/about-dr-amro'].includes(page.slug) ? {mainEntity: {'@id': `${SITE_URL}/#${page.slug === '/' ? 'clinic' : 'dr-amro'}`}} : {}),
       primaryImageOfPage: {
         '@type': 'ImageObject',
         url: ogImg,
@@ -315,7 +316,7 @@ ${ALL_PAGES.map((p) => {
   const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
   return `  <url>
     <loc>${esc(loc)}</loc>
-    <lastmod>${['/','/full-mouth-rehabilitation-jerusalem','/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(p.slug) ? '2026-12-29' : '2026-12-27'}</lastmod>
+    <lastmod>${['/','/about-dr-amro','/full-mouth-rehabilitation-jerusalem','/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(p.slug) ? '2026-12-29' : '2026-12-27'}</lastmod>
     <priority>${esc(String(p.priority || 0.5))}</priority>
     <image:image>
       <image:loc>${esc(imgUrl)}</image:loc>
@@ -354,6 +355,14 @@ for (const page of ALL_PAGES) {
   const match = html.match(/<script id="amrodent-json-ld" type="application\/ld\+json">([\s\S]*?)<\/script>/);
   if (!match) throw new Error('Missing JSON-LD: ' + url);
   const graph = JSON.parse(match[1])['@graph'];
+  if (['/', '/about-dr-amro', '/dental-implants-jerusalem', '/full-mouth-rehabilitation-jerusalem', '/deep-sedation', '/clear-aligners', '/wisdom-tooth-extraction'].includes(page.slug)) {
+    if (!html.includes('<title>' + esc(page.title) + '</title>') || !html.includes('<h1') || !html.includes(page.h1)) throw new Error('Missing treatment heading or title: ' + url);
+    const entity = graph.find(node => node['@id'] === url + '#webpage');
+    if (['/', '/about-dr-amro'].includes(page.slug)) {
+      const expected = SITE_URL + (page.slug === '/' ? '/#clinic' : '/#dr-amro');
+      if (entity?.mainEntity?.['@id'] !== expected) throw new Error('Incorrect clinic or dentist identity: ' + url);
+    } else if (!graph.some(node => node['@id'] === url + '#service' && node.provider?.['@id'] === SITE_URL + '/#clinic')) throw new Error('Missing service provider: ' + url);
+  }
   if (!graph.some(node => node['@id'] === SITE_URL + '/#clinic')) throw new Error('Missing clinic entity: ' + url);
   if (!graph.some(node => node['@id'] === url + '#webpage')) throw new Error('Missing page entity: ' + url);
 }

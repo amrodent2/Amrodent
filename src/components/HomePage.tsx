@@ -50,15 +50,15 @@ const TREATMENT_CARDS = [
     index: '01',
     slug: '/dental-implants-jerusalem',
     title: 'השתלות שיניים בירושלים',
-    subtitle: 'שתל טיטניום מותאם אישית עם כתר זירקוניה ותכנון מדויק על בסיס צילום CT.',
+    subtitle: 'מה מתאים כשחסרה שן אחת או כמה שיניים, ואיך משווים בין תוכניות השתלה?',
     preview: BRAND_VISUALS.illustrations.singleImplant,
     alt: 'הדמיית שתל דנטלי יחיד מטיטניום עם כתר זירקוניה אסתטי',
   },
   {
     index: '02',
     slug: '/full-mouth-rehabilitation-jerusalem',
-    title: 'שיקום הפה המלא — All-on-6',
-    subtitle: 'גשר קבוע של לסת שלמה על גבי שישה שתלים ליציבות ואיזון מרבי.',
+    title: 'שיקום הפה בירושלים',
+    subtitle: 'מבדיקת האפשרות לשמר שיניים ועד לתכנון גשר או שיקום לסת שלמה.',
     preview: BRAND_VISUALS.illustrations.allOn6,
     alt: 'הדמיית שיקום לסת שלמה בשיטת All-on-6 על גבי שישה שתלים',
     fitContain: true,
@@ -93,7 +93,7 @@ const TREATMENT_CARDS = [
   {
     index: '06',
     slug: '/deep-sedation',
-    title: 'סדציה עמוקה וחרדה דנטלית',
+    title: 'טיפולי שיניים בטשטוש עמוק',
     subtitle: 'טשטוש עמוק במרפאה עם רופא מרדים. הרדמה כללית בבית חולים בלבד.',
     preview: BRAND_VISUALS.illustrations.sedation,
     alt: 'המחשת טיפול שיניים בסדציה עמוקה תחת פיקוח רפואי',
@@ -218,7 +218,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       {/* 1. EXACT LITERAL HERO BANNER REQUESTED BY USER */}
       <section className="relative bg-gradient-to-b from-[#2A221D] via-[#1B1511] to-[#EFE3D4] overflow-hidden">
         {/* Accessible semantic H1 for Jerusalem SEO */}
-        <h1 className="font-display text-center text-lg sm:text-2xl font-medium text-[#F7F4EE] px-4 py-3">מרפאת שיניים בירושלים — השתלות שיניים ושיקום הפה | AmroDent</h1>
+        <h1 className="font-display text-center text-lg sm:text-2xl font-medium text-[#F7F4EE] px-4 py-3">{homeData.h1}</h1>
 
         {/* Full-bleed exact visual stage */}
         <div className="relative w-full max-w-[1672px] mx-auto bg-[#2B231E]">
@@ -494,7 +494,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     onClick={(e) => go(e, '/about-dr-amro')}
                     className="btn-copper-glow px-6 py-3 rounded-full text-[#FFFFFF] text-xs font-medium inline-flex items-center justify-center gap-2 transition-all w-full sm:w-auto"
                   >
-                    <span>קראו עוד על ד״ר עמרו</span>
+                    <span>הכירו את ד״ר סעדאללה עמרו, רופא שיניים בירושלים</span>
                     <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </div>
