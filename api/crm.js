@@ -25,8 +25,8 @@ const validName=x=>/\p{L}/u.test(x)&&! /^(test(?: lead)?|dummy|sample|placeholde
 async function google(url,token,opts={}){let r=await fetch(url,{...opts,headers:{Authorization:'Bearer '+token,...(opts.body?{'Content-Type':'application/json'}:{}),...opts.headers},redirect:'error',cache:'no-store'});if(!r.ok){let e=await r.json().catch(()=>({})),reason=e.error?.details?.find(x=>typeof x.reason==='string')?.reason||e.error?.status||'';let allow=['SERVICE_DISABLED','ACCESS_TOKEN_SCOPE_INSUFFICIENT','PERMISSION_DENIED','NOT_FOUND','INVALID_ARGUMENT','UNAUTHENTICATED','RESOURCE_EXHAUSTED','RATE_LIMIT_EXCEEDED','CONSUMER_INVALID'];throw Object.assign(new Error('Google request failed'),{status:r.status,reason:allow.includes(reason)?reason:'GOOGLE_REQUEST_FAILED'})}return r.json()}
 const root=id=>'https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(id);
 async function tabs(token,id){let x=await google(root(id)+'?fields=sheets(properties(title,gridProperties(rowCount,columnCount)) )'.replace(/ /g,''),token);return x.sheets?.map(a=>a.properties)||[]}
-async function read(token,id,titles){
- const meta=await tabs(token,id),ranges=[];
+async function read(token,id,titles,metadata){
+ const meta=await (metadata||tabs(token,id)),ranges=[];
  const colNumber=x=>[...x].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
  const colName=n=>{let out='';while(n){n--;out=String.fromCharCode(65+n%26)+out;n=Math.floor(n/26)}return out};
  for(const t of meta){const cols=titles(t.title);if(!cols)continue;const n=t.gridProperties?.rowCount||0,width=Math.min(colNumber(cols),t.gridProperties?.columnCount||colNumber(cols));if(n>20000)throw Error('Sheet too large; configuration needed');if(n>0&&width>0)ranges.push("'"+t.title.replace(/'/g,"''")+"'!A1:"+colName(width)+n)}
@@ -39,11 +39,11 @@ function merge(rows,records,meta=false,overlay=false){for(let v of rows.slice(1)
 
 const headerKey=x=>s(x).toLowerCase().replace(/[_\s-]+/g,' ').replace(/[״"'׳]/g,'').trim();
 const archiveAliases={
- name:['full name','fullname','name','first name','שם מלא','שם פרטי','שם','الاسم الكامل','الاسم الأول','الاسم','اسم'],
- phone:['phone number','phone','mobile','mobile number','telephone','טלפון','מספר טלפון','טלפון נייד','الهاتف','رقم الهاتف','رقم الجوال'],
+ name:['full name','fullname','name','first name','שם מלא','שם פרטי','שם','الاسم الكامل','الاسم الأول','الاسم الاول','الاسم','اسم','الاسم الشخصي','שם פרטי ושם משפחה'],
+ phone:['phone number','phone','mobile','mobile number','telephone','טלפון','מספר טלפון','טלפון נייד','מספר טלפון נייד','נייד','الهاتف','رقم الهاتف','رقم الجوال','رقم الموبايل','رقم الهاتف المحمول'],
  area:['city','area','region','עיר','אזור','יישוב','المنطقة','المدينة'],
  source:['platform','source','מקור','مصدر'],
- campaign:['campaign name','campaign','שם קמפיין','الحملة'],
+ campaign:['campaign name','campaign','שם קמפיין','الحملة','اسم الحملة'],
  date:['created time','created at','date','תאריך','تاريخ'],
  status:['lead status','status','סטטוס','מצב','الحالة'],
  owner:['owner','assigned to','אחראי','مسؤول'],
@@ -53,8 +53,8 @@ const archiveAliases={
 };
 function metaColumns(row){
  const h=(row||[]).map(headerKey), col=aliases=>h.findIndex(x=>aliases.includes(x));
- const fields={name:col(archiveAliases.name),phone:col(archiveAliases.phone),last:col(['last name','surname','שם משפחה','اسم العائلة']),id:h.indexOf('id'),date:h.indexOf('created time'),form:h.indexOf('form id'),campaign:col(archiveAliases.campaign),area:col(archiveAliases.area),source:col(archiveAliases.source),status:col(archiveAliases.status)};
- return ['name','phone','id','date','form'].every(k=>fields[k]>=0)?fields:null;
+ const fields={name:col(archiveAliases.name),phone:col(archiveAliases.phone),last:col(['last name','surname','שם משפחה','اسم العائلة']),id:col(['id','lead id','מזהה ליד','معرف العميل المحتمل']),date:col(['created time','created at','זמן יצירה','תאריך יצירה','وقت الإنشاء','وقت الانشاء']),campaign:col(archiveAliases.campaign),area:col(archiveAliases.area),source:col(archiveAliases.source),status:col(archiveAliases.status)};
+ return ['name','phone','id','date'].every(k=>fields[k]>=0)?fields:null;
 }
 function metaRows(rows,records){
  const f=metaColumns(rows[0]);if(!f)return;
@@ -68,18 +68,26 @@ function metaRows(rows,records){
 }
 async function readSources(token,id){
  const meta=await tabs(token,id);
- const known=t=>t==='Leads'||t==='CRM Follow-up'?'P':t==='Website Leads'||t.startsWith('AmroDent |')||t.startsWith('טופס שנוצר')?'Z':/^Archive \d+$/.test(t)?'BJ':null;
+ const known=t=>t==='Leads'||t==='CRM Follow-up'?'P':t==='Website Leads'?'Z':/^Archive \d+$/.test(t)?'BJ':null;
  const unknown=meta.filter(t=>!known(t.title));
  const quote=t=>"'"+t.replace(/'/g,"''")+"'";
  const discovered=new Set();
  // Only inspect headers of unrelated tabs; read bodies exclusively for recognizable Meta forms.
  for(let i=0;i<unknown.length;i+=25){
    const group=unknown.slice(i,i+25),q=new URLSearchParams();
-   group.forEach(t=>q.append('ranges',quote(t.title)+'!A1:'+String.fromCharCode(64+Math.min(26,t.gridProperties?.columnCount||26))+'1'));q.set('valueRenderOption','FORMATTED_VALUE');
+   group.forEach(t=>q.append('ranges',quote(t.title)+'!A1:'+String.fromCharCode(64+Math.min(26,t.gridProperties?.columnCount||26))+Math.min(5,t.gridProperties?.rowCount||5)));q.set('valueRenderOption','FORMATTED_VALUE');
    const result=await google(root(id)+'/values:batchGet?'+q,token);
-   (result.valueRanges||[]).forEach((v,j)=>{if(metaColumns(v.values?.[0]))discovered.add(group[j].title)});
+   (result.valueRanges||[]).forEach((v,j)=>{const title=group[j].title;
+    const intake=(v.values||[]).some(row=>metaColumns(row)||(/^(AmroDent \||טופס שנוצר)/.test(title)&&['name','phone'].every(k=>row.some(col=>archiveAliases[k].includes(headerKey(col))))));
+    if(intake)discovered.add(title)});
  }
- return read(token,id,t=>known(t)||(discovered.has(t)?'Z':null));
+ const result=await read(token,id,t=>known(t)||(discovered.has(t)?'Z':null),meta);
+ return result.map(tab=>{
+   const title=tab.range.slice(0,tab.range.lastIndexOf('!')).replace(/^'|'$/g,'').replace(/''/g,"'");
+   if(!discovered.has(title))return tab;
+   const offset=(tab.values||[]).slice(0,5).findIndex(row=>metaColumns(row));
+   return offset>0?{...tab,values:tab.values.slice(offset)}:tab;
+ });
 }
 function archiveRows(rows,records,title){
  let mappings=[];
@@ -106,7 +114,7 @@ function archiveRows(rows,records,title){
  }
 }
 
-async function list(c,token,feeds){let [main,local]=await Promise.all([readSources(token,c.source),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':t==='Meta Inbox'?'I':null)]);if(feeds)feeds.main=main;let map=new Map();for(let t of ['Leads','CRM Follow-up','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){
+async function list(c,token,feeds,storageTabs){let [main,local]=await Promise.all([readSources(token,c.source),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':t==='Meta Inbox'?'I':null,storageTabs)]);if(feeds)feeds.main=main;let map=new Map();for(let t of ['Leads','CRM Follow-up','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){
  const rows=r.values||[],h=(rows[0]||[]).map(headerKey);
  if(['id','date','name','phone','area','source','campaign','status','owner','next','appointment','notes'].every((k,i)=>h[i]===k)){
   for(const row of rows.slice(1)){
@@ -143,7 +151,7 @@ function composeFull(snapshot,records){
   }
   state.leads=[...byPhone.values()].sort((a,b)=>s(b.date).localeCompare(s(a.date)));return state
 }
-async function fullHistory(c,token){const t=(await tabs(token,c.storage)).find(x=>x.title===FULL_TAB);if(!t)return {revision:'0',state:null,exists:false};const rows=t.gridProperties?.rowCount||500;if(rows>20000)throw Error('State storage capacity reached');const uri=range=>root(c.storage)+'/values/'+encodeURIComponent("'"+FULL_TAB+"'!"+range)+'?valueRenderOption=UNFORMATTED_VALUE';const index=await google(uri('A1:B'+rows),token);
+async function fullHistory(c,token,storageTabs){const t=(await (storageTabs||tabs(token,c.storage))).find(x=>x.title===FULL_TAB);if(!t)return {revision:'0',state:null,exists:false};const rows=t.gridProperties?.rowCount||500;if(rows>20000)throw Error('State storage capacity reached');const uri=range=>root(c.storage)+'/values/'+encodeURIComponent("'"+FULL_TAB+"'!"+range)+'?valueRenderOption=UNFORMATTED_VALUE';const index=await google(uri('A1:B'+rows),token);
   let revision='0',row=0;for(const [i,v] of (index.values||[]).entries()){if(v[0]&&String(v[1])===revision&&/^r[a-f0-9]{32}$/.test(v[0])){revision=v[0];row=i+1}}
   if(!row)return {revision,state:null,exists:true};const data=await google(uri('A'+row+':AF'+row),token);const v=data.values?.[0];if(v?.[0]!==revision)throw Error('Concurrent state read');
   try{const state=JSON.parse(zlib.gunzipSync(Buffer.from(v.slice(3).join(''),'base64'),{maxOutputLength:1500000}).toString());if(!Array.isArray(state.leads))throw Error('Invalid state');return {revision,state,exists:true}}catch{throw Error('State storage damaged')}
@@ -164,8 +172,8 @@ async function fullAudit(c,token){
  return {total,entries:entries.reverse(),ignored};
 }
 async function fullGet(c,token){
- const feeds={};
- const [current,records,direct]=await Promise.all([fullHistory(c,token),list(c,token,feeds),readMetaForm()]);
+ const feeds={},storageTabs=tabs(token,c.storage);
+ const [current,records,direct]=await Promise.all([fullHistory(c,token,storageTabs),list(c,token,feeds,storageTabs),readMetaForm()]);
  mergeMetaForm(direct,records,feeds.main,{phone,date,validName});
  const state=composeFull(current.state,records);
  let tracking=null;
@@ -175,8 +183,11 @@ async function fullGet(c,token){
  try{sheetForm=sheetPreferences(feeds.main,state.leads,{phone,validName})}catch{ /* optional sheet fields */ }
  return {revision:current.revision,state,tracking,metaFormState:direct.state,sheetForm}
 }
-async function fullPut(c,token,b){if(!fullValid(b))return {status:400,error:'Invalid CRM state — check names and phone numbers'};let h=await fullHistory(c,token);if(h.revision!==b.revision)return {status:409,error:'Revision conflict'};await ensureFullTab(c,token);
-  const records=await list(c,token);const state=composeFull(b.state,records);const encoded=zlib.gzipSync(Buffer.from(JSON.stringify(state))).toString('base64');const chunks=encoded.match(/.{1,40000}/g)||[];if(chunks.length>29)return {status:413,error:'CRM state exceeds storage capacity'};
+async function fullPut(c,token,b){if(!fullValid(b))return {status:400,error:'Invalid CRM state — check names and phone numbers'};const storageTabs=tabs(token,c.storage);
+  const [h,records]=await Promise.all([fullHistory(c,token,storageTabs),list(c,token,null,storageTabs)]);
+  if(h.revision!==b.revision)return {status:409,error:'Revision conflict'};
+  if(!h.exists)await ensureFullTab(c,token);
+  const state=composeFull(b.state,records);const encoded=zlib.gzipSync(Buffer.from(JSON.stringify(state))).toString('base64');const chunks=encoded.match(/.{1,40000}/g)||[];if(chunks.length>29)return {status:413,error:'CRM state exceeds storage capacity'};
   const revision='r'+crypto.randomBytes(16).toString('hex');
   await google(root(c.storage)+'/values/'+encodeURIComponent("'"+FULL_TAB+"'!A:AF")+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',token,{method:'POST',body:JSON.stringify({values:[[revision,h.revision,new Date().toISOString(),...chunks]]})});
   const readback=await fullHistory(c,token);if(readback.revision!==revision)return {status:409,error:'Revision conflict'};return {status:200,revision}

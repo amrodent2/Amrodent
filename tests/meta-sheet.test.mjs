@@ -28,7 +28,7 @@ test('ignore tests, unknown records and forms, no free text echoed',()=>{
 });
 test('preferences appear only in the matching owner view and clear on lock',()=>{
  const raw=readFileSync('public/crm-full/app.js','utf8');
- const ctx={esc:String,tr:a=>a,document:{addEventListener(){}}};
+ const ctx={window:{addEventListener(){}},esc:String,tr:a=>a,document:{addEventListener(){}}};
  vm.createContext(ctx);
  vm.runInContext(raw.slice(raw.indexOf('let campaignEdit=null'),raw.indexOf('function campaignBrief(')),ctx);
  ctx.r=read([row]);vm.runInContext('sheetForm=r',ctx);

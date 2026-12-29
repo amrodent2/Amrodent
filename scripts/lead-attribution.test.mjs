@@ -25,6 +25,10 @@ async function simulate(forms,webs,existing=[]){
  const main=[feed(meta,[formHeader,...forms]),feed('Website Leads',[websiteHeader,...webs])];
  const records=JSON.stringify(main);
  const current=JSON.stringify(existing);
+ ctx.tabs=async()=>[];
+ ctx.readSources=async()=>main;
+ ctx.readMetaForm=async()=>({state:"not_configured",rows:[]});
+ ctx.mergeMetaForm=()=>{};
  ctx.read=async(_,id)=>id==='source'?main:[feed('Updates',[[]])];
  ctx.fullHistory=async()=>({revision:'0',state:{leads:existing}});
  const result=await ctx.fullGet({source:'source'});
@@ -124,7 +128,7 @@ test('website confirmation requires an exact receipt and sends tags only to the 
  const row=web(testContact,writes[1].utm.utm_campaign);
  row[0]=res.body.referenceId;
  const {tracking:report}=await simulate([],[row,row]);
- assert.deepEqual(report.receipts,[{channel:'web',day:today,campaign:id,adset,ad,total:1}]);
+ assert.deepEqual(report.receipts,[{channel:'web',day:today,campaign:id,adset,ad,network:"ig",total:1}]);
 });
 test('render Arabic and Hebrew with isolated period controls and no contact fields',async()=>{
  const r=await simulate([form(testContact)],[web('0500000002')]);
@@ -170,4 +174,53 @@ test('anonymous requests cannot read tracking or CRM state',async()=>{
  await handler({headers:{host:'www.amrodent.co.il'},query:{action:'full-state'},method:'GET'},res);
  assert.ok([401,503].includes(res.code));
  assert.deepEqual(Object.keys(res.body),['error']);
+});
+
+test('discover moved and localized headers, read only intake bodies and reuse metadata per request', async()=>{
+ const env=vm.createContext({...tracking,URLSearchParams,STATUSES:['new','contacted','booked','arrived','no_show','closed'],readMetaForm:async()=>({rows:[],state:'not_configured'}),mergeMetaForm(){},sheetPreferences(){return null}});
+ vm.runInContext(backend.slice(backend.indexOf('const s=x=>'),backend.indexOf('async function fullPut(')),env);
+ const metadata=[],ranges=[];
+ const first=form(testContact);
+ first[3]='Clinic · א';first[5]='Group';first[7]='Campaign';
+ const rows={
+  'Leads':[['id','date','name','phone'],['original',today,'Original',testContact,'','Existing','','','arrived','','','','','','','keep']],
+  'Website Leads':[websiteHeader,web(testContact)],
+  'Other':[[],[],['Name','Phone']],
+  'טופס (2)':[[],[],[],[],formHeader,first,first],
+  'Second form':[['lead_id','created_time','שם_פרטי','שם_משפחה','מספר_טלפון'],['l:123400000000000019',today,'First','Last','p:+972500000001']],
+  'Third form':[['id','وقت الإنشاء','الاسم الأول','اسم العائلة','رقم الهاتف'],['l:123400000000000018',today,'First','Last','00972500000002'],['l:123400000000000017',today,'<test lead: dummy data>','','0500000003']],
+  'Updates':[[]],
+ };
+ env.google=async(url,token,options)=>{
+  assert.equal(options,undefined);
+  const query=new URL(url).searchParams;
+  if(query.has('fields')){
+   const source=url.includes('/source?');
+   metadata.push(source?'source':'storage');
+   return {sheets:Object.keys(rows).filter(t=>source?t!=='Updates':t==='Updates').map(title=>({properties:{title,gridProperties:{rowCount:500,columnCount:26}}}))};
+  }
+  return {valueRanges:query.getAll('ranges').map(range=>{
+   ranges.push(range);
+   const key=range.split("'")[1];
+   return {range,values:rows[key].slice(0,range.endsWith('Z5')?5:500)};
+  })};
+ };
+ const r=await env.fullGet({source:'source',storage:'storage'},'mock');
+ assert.deepEqual(metadata.sort(),['source','storage']);
+ assert.deepEqual(ranges.filter(x=>x.includes("'Other'")),["'Other'!A1:Z5"]);
+ assert.equal(r.state.leads.length,3);
+ const x=r.state.leads.find(v=>v.phone===testContact);
+ assert.equal(x.status,'arrived');assert.equal(x.name,'Original');assert.equal(x.notes,'keep');
+ assert.equal(x.websiteRef,web(testContact)[0]);
+ assert.equal(r.state.leads.filter(v=>v.name==='First Last').length,2);
+ assert.equal(r.tracking.metaFeeds,3);
+ assert.equal(r.tracking.labels[ad],'Clinic · א');
+ assert.equal(r.tracking.receipts.reduce((n,x)=>n+x.total,0),4);
+ assert.doesNotMatch(JSON.stringify(r.tracking),/keep|First Last|Original|05000000|dummy data/);
+});
+test('omit contacts and phone-like strings from ad labels',async()=>{
+ const row=form(testContact);
+ row[3]=testContact;row[5]='test@example.org';row[7]=row[14];
+ const report=(await simulate([row],[])).tracking;
+ assert.equal(Object.keys(report.labels).length,0);
 });

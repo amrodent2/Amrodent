@@ -49,10 +49,10 @@ test('Refuse extra payloads, unauthorized campaigns, activation, GET and missing
  assert.equal((await run('campaigns',{phone:'example'})).status,400);
  assert.equal(calls.length,0);
 });
-test('Only configured campaigns and minimal fields are returned',async()=>{
+test('Only the configured account is visible and only approved campaigns can be paused',async()=>{
  responses=[accountView,{data:[{...sample,extra:'privateField'},{...sample,id:unrelated},{...sample,account_id:'55555'}],paging:{next:'privateURL'}}];
  const r=await run('campaigns');
- assert.equal(r.status,200);assert.equal(r.data.campaigns.length,1);
+ assert.equal(r.status,200);assert.deepEqual(r.data.campaigns.map(x=>[x.id,x.canPause]),[[campaign,true],[unrelated,false]]);
  assert.equal(r.data.campaigns[0].id,campaign);
  assert(!JSON.stringify(r).includes('private'));assert(r.data.partial);
  assert(calls.every(c=>c[1]==='GET'));
