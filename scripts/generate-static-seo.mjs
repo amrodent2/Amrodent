@@ -107,7 +107,13 @@ function buildStaticJsonLd(page, canonical, ogImg) {
           value: true,
         },
       ],
-      hasOfferCatalog: treatmentCatalog(SITE_URL),
+      openingHoursSpecification: [{
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Sunday', 'Monday', 'Wednesday', 'Thursday'].map(day => 'https://schema.org/' + day),
+          opens: '09:00',
+          closes: '17:00',
+        }],
+        hasOfferCatalog: treatmentCatalog(SITE_URL),
         founder: {
         '@type': 'Person',
         '@id': `${SITE_URL}/#dr-amro`,

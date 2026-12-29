@@ -145,6 +145,12 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
             value: true,
           },
         ],
+        openingHoursSpecification: [{
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Sunday', 'Monday', 'Wednesday', 'Thursday'].map(day => 'https://schema.org/' + day),
+          opens: '09:00',
+          closes: '17:00',
+        }],
         hasOfferCatalog: treatmentCatalog(SITE_CONFIG.siteUrl),
         founder: {
           '@type': 'Person',

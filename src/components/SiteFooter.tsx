@@ -53,6 +53,7 @@ export function SiteFooter({currentSlug, onNavigate}: SiteFooterProps) {
                 </span>
                 <div className="space-y-0.5 min-w-0">
                   <p className="leading-snug">{SITE_CONFIG.addressHe}</p>
+                  <p className="leading-snug">{SITE_CONFIG.hoursSummaryHe}</p>
                   <p className="text-xs text-[#E8DFD0]/65">{SITE_CONFIG.parkingHe}</p>
                 </div>
               </div>

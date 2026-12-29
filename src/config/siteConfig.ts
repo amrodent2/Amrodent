@@ -35,7 +35,7 @@ export const SITE_CONFIG = {
   parkingHe: 'חניה זמינה למטופלי המרפאה',
   siteUrl: 'https://www.amrodent.co.il',
   privacyUrl: 'https://amrodent.co.il/privacy',
-  hoursSummaryHe: 'ימים א׳–ה׳ בתיאום מראש · 02-6510251 · 052-8932004',
+  hoursSummaryHe: 'ימים א׳, ב׳, ד׳ וה׳ בשעות 09:00–17:00 בתיאום מראש',
   // Patient testimonial publication confirmed by Dr. Amro
   patientTestimonialsConsentConfirmed: true,
   googleMapsUrl:
