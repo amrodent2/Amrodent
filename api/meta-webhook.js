@@ -1,6 +1,9 @@
 import {createHmac,timingSafeEqual} from 'node:crypto';
 export const config={api:{bodyParser:false}};
 const pages=['1286826131174404','1276593365542809'];
+// Keep the new account scoped to the verified AmroDent page.
+const currentPage='1286826131174404';
+const currentAccount='2192206848014152';
 const accounts=['1597626295245179','558648730409707'];
 const eq=(a,b)=>typeof a==='string'&&typeof b==='string'&&!!b&&Buffer.byteLength(a)===Buffer.byteLength(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const numeric=x=>/^\d{1,24}$/.test(String(x));
@@ -41,16 +44,18 @@ async function receive(data,e){
  if(!pages.includes(page))continue;
  for(const {field,value:v} of entry.changes||[]){
  if(field!=='leadgen'||String(v?.page_id)!==page||!numeric(v.leadgen_id)||!numeric(v.form_id))continue;
- const token=e['META_PAGE_TOKEN_'+page];
+ const token=e['META_PAGE_TOKEN_'+page]||
+   (page===currentPage&&e.META_LEAD_PAGE_ID===page?e.META_LEADS_PAGE_TOKEN:null);
  if(!token)throw Error();
  const graph='https://graph.facebook.com/v24.0/';
  const lead=await request(graph+v.leadgen_id+'?fields=id,created_time,field_data,form_id,ad_id,campaign_id',token);
  if(String(lead.id)!==String(v.leadgen_id)||String(lead.form_id)!==String(v.form_id))throw Error();
  const adId=lead.ad_id||v.ad_id;
  if(!numeric(adId)||String(adId)==='0')continue;
- const ad=await request(graph+adId+'?fields=id,account_id,campaign_id',e.META_ADS_READ_TOKEN||token);
+ const ad=await request(graph+adId+'?fields=id,account_id,campaign_id',e.META_ADS_READ_TOKEN||(page===currentPage&&String(e.META_AD_ACCOUNT_ID||'').replace(/^act_/,'')===currentAccount?e.META_ADS_ACCESS_TOKEN:null)||token);
  if(!ad.account_id||String(ad.id)!==String(adId))throw Error();
- if(!accounts.includes(String(ad.account_id)))continue;
+ const account=String(ad.account_id);
+ if(!accounts.includes(account)&&!(page===currentPage&&account===currentAccount))continue;
  const get=k=>String(lead.field_data?.find(f=>f.name===k)?.values?.[0]||'').trim().slice(0,120);
  const name=get('full_name')||[get('first_name'),get('last_name')].join(' ').trim();
  const phone=get('phone_number').replace(/\D/g,'').replace(/^(?:00)?9720?/,'0');
