@@ -204,7 +204,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
     if (!isNotFound) {
       graph.push({
         '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
-      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) ? {dateModified: page.slug === '/' ? '2026-12-28' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
+      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro','/clear-aligners','/deep-sedation','/wisdom-tooth-extraction'].includes(page.slug) ? {dateModified: ['/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(page.slug) ? '2026-12-29' : page.slug === '/' ? '2026-12-28' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
         '@id': `${canonicalUrl}#webpage`,
         url: canonicalUrl,
         name: page.h1,
@@ -259,7 +259,8 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
             description: vid.descriptionHe,
             thumbnailUrl: [`${SITE_CONFIG.siteUrl}${vid.posterSrc}`],
             contentUrl: `${SITE_CONFIG.siteUrl}${vid.localSrc}`,
-            // Upload date omitted until verified from original media records.
+            // First successful site deployment with these four video paths (fc2c360).
+        uploadDate: vid.uploadDate || '2026-12-21T06:55:50Z',
             duration: vid.durationSec ? `PT${vid.durationSec}S` : undefined,
             inLanguage: 'he-IL',
             publisher: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`},

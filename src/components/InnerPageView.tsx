@@ -199,6 +199,22 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
               ))}
             </div>
 
+            {['/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(page.slug) && (
+              <nav aria-label="מידע נוסף לתכנון הטיפול" className="space-y-3 border-t border-[#EEE8DC] pt-6">
+                <h2 className="font-display text-2xl">לקראת הביקור במרפאה בירושלים</h2>
+                <div className="flex flex-wrap gap-x-5 gap-y-3 underline underline-offset-4">
+                  {page.slug === '/dental-implants-jerusalem' && <>
+                    <a href="/bone-grafting">מתי שוקלים השתלת עצם?</a>
+                    <a href="/closed-sinus-lift">הרמת סינוס סגורה בלסת העליונה</a>
+                  </>}
+                  {page.slug === '/deep-sedation' && <a href="https://www.gov.il/he/pages/mr03-2023">הנחיות משרד הבריאות לסדציה והרדמה כללית ברפואת שיניים</a>}
+                  {page.slug === '/clear-aligners' && <a href="https://aaoinfo.org/treatments/aligners/">מדריך האיגוד האמריקאי לאורתודונטיה לקשתיות שקופות (אנגלית)</a>}
+                  {page.slug === '/wisdom-tooth-extraction' && <a href="https://www.mouthhealthy.org/all-topics-a-z/wisdom-teeth/">מדריך איגוד רופאי השיניים האמריקאי לשיני בינה (אנגלית)</a>}
+                  <a href="/articles">מדריכים למטופלים</a>
+                  <a href="/contact">הגעה לעמק רפאים 43, ירושלים</a>
+                </div>
+              </nav>
+            )}
             {isInsurance && (
               <div className="space-y-6 pt-6 border-t border-[#EEE8DC]">
                 <div className="flex flex-wrap items-center justify-between gap-4">
@@ -342,7 +358,7 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
             {['/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) && (
               <div className="pt-5 border-t border-[#EEE8DC] text-sm text-[#5F584E] leading-relaxed space-y-2">
                 <p className="font-medium text-[#141210]">מידע ומקורות לעיון</p>
-                <p>עדכון מידע וקישורים: <time dateTime="2026-12-27">27.12.2026</time></p>
+                <p>עדכון מידע וקישורים: {page.slug === '/dental-implants-jerusalem' ? <time dateTime="2026-12-29">29.12.2026</time> : <time dateTime="2026-12-27">27.12.2026</time>}</p>
                 {page.slug !== '/about-dr-amro' && (
                   <>
                     <p>כדאי לשוחח עם הרופא על התאמה אישית, חלופות, סיכונים וזמן החלמה. התוצאה והצורך בשיקום זמני משתנים בין מטופלים; התמונות והדוגמאות אינן מבטיחות תוצאה זהה.</p>
