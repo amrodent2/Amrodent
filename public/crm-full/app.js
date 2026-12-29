@@ -681,6 +681,12 @@ function campaignFunnel(rows){
 }
 // Owner-only aggregate view. It never becomes part of the editable CRM snapshot.
 let intakeStats=null, intakePeriod="7", intakeCampaign="";
+function intakeProof(report){
+ const stamp=report?.lastFormTest;
+ if(!stamp||!Number.isFinite(Date.parse(stamp)))return "";
+ const local=new Date(stamp).toLocaleString("en-GB",{timeZone:"Asia/Jerusalem",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+ return '<div class="hint" data-intake-test><strong>'+tr("آخر اختبار قرأه النظام من الشيت","בדיקת הטופס האחרונה שנקראה מהגיליון")+'</strong> · <bdi>'+esc(local)+'</bdi> '+tr("بتوقيت القدس","בשעון ירושלים")+'<br>'+tr("نموذج ميتا ← Google Sheets ← نظام العيادة. الاختبار مستبعد من المرضى ونتائج الحملات.","טופס Meta ← Google Sheets ← מערכת המרפאה. הבדיקה לא נספרת כמטופל או כתוצאה של קמפיין.")+'</div>';
+}
 function receiptPanel(report,receipts,since,today){
  if(!Array.isArray(report.receipts))return "";
  const selected=receipts.filter(r=>!intakeCampaign||r.campaign===intakeCampaign);
@@ -702,6 +708,11 @@ function receiptPanel(report,receipts,since,today){
  const formLabel=tr("فورم ميتا","טופס מיידי"),webLabel=tr("الموقع","אתר");
  const stat=(k,n)=>'<div><strong>'+n+'</strong><span>'+k+'</span></div>';
  const cards='<div class="adCounts">'+stat(formLabel,report.metaFeeds?form:"—")+stat(webLabel,report.websiteFeed?web:"—")+stat(tr("مرتبطة بإعلان","משויכות למודעה"),report.metaFeeds||report.websiteFeed?linked:"—")+'</div>';
+ const networks=[["fb","Facebook"],["ig","Instagram"],["th","Threads"],["an","Audience Network"],["msg","Messenger"]].map(([key,label])=>{
+  const n=selected.reduce((count,r)=>count+(r.network===key&&r.ad?r.total:0),0);
+  return n?'<bdi>'+label+' · '+n+'</bdi>':"";
+ }).filter(Boolean);
+ const networkLine=networks.length?'<p class="hint">'+tr("طلبات الإعلانات حسب المنصة المعروفة","פניות ממודעות לפי פלטפורמה מזוהה")+' · '+networks.join(' &nbsp; ')+'</p>':"";
  const dayLabel=tr("اليوم","היום");
  const trend=[];
  for(let i=0;i<7;i++){
@@ -718,7 +729,7 @@ function receiptPanel(report,receipts,since,today){
   '<details><summary>'+tr("إعلان","מודעה")+' <bdi>'+esc(g.ad)+'</bdi> · '+formLabel+' '+(report.metaFeeds?g.form:"—")+' · '+webLabel+' '+(report.websiteFeed?g.web:"—")+'</summary><p>'+tr("الحملة","קמפיין")+' <bdi>'+esc(g.campaign)+'</bdi> · '+tr("المجموعة","סדרת מודעות")+' <bdi>'+esc(g.adset||"—")+'</bdi> · '+tr("آخر طلب","פנייה אחרונה")+' <bdi>'+esc(g.day)+'</bdi></p></details>').join("");
  const untagged=!intakeCampaign&&report.websiteFeed?web-[...ads.values()].reduce((n,g)=>n+g.web,0):0;
  const note=tr("كل طلب مُسجّل يُحسب مرة، حتى لو تكرّر رقم الهاتف. طلبات الموقع تُنسب للإعلان من وسوم الرابط وتبقى داخل العيادة.","כל פנייה שנקלטה נספרת פעם אחת, גם ממספר חוזר. שיוך פניות האתר למודעות מבוסס על תגיות הקישור ונשאר במרפאה.");
- return '<div class="receiptPanel"><h3>'+tr("الطلبات المستلمة","פניות שהתקבלו")+'</h3>'+cards+chart+entries+
+ return '<div class="receiptPanel"><h3>'+tr("الطلبات المستلمة","פניות שהתקבלו")+'</h3>'+cards+networkLine+chart+entries+
   (untagged?'<p class="hint">'+tr("طلبات موقع بدون ربط واضح بإعلان","פניות באתר ללא שיוך ברור למודעה")+' · '+untagged+'</p>':"")+
   '<p class="hint">'+note+'</p></div><h3>'+tr("أول طلب لكل رقم حسب الإعلان","פנייה ראשונה לכל מספר לפי מודעה")+'</h3>';
 }
@@ -761,7 +772,7 @@ function reportPanel(){
  const entries=ads.map(g=>'<details><summary>'+tr("إعلان","מודעה")+' <bdi>'+esc(g.ad)+'</bdi> · '+(g.web+g.form)+'</summary><p>'+tr("الحملة","קמפיין")+' <bdi>'+esc(g.campaign)+'</bdi> · '+tr("المجموعة","סדרת מודעות")+' <bdi>'+esc(g.adset||"—")+'</bdi></p><p>'+tr("آخر طلب","פנייה אחרונה")+' <bdi>'+esc(g.day)+'</bdi> · '+tr("نموذج","טופס")+' '+g.form+' · '+tr("موقع","אתר")+' '+g.web+' · '+outcomes(g)+'</p></details>').join("");
  const note=tr("كل رقم مرة واحدة، حسب أول طلب في نماذج ميتا والموقع. المتابعات تخص السجلات المطابقة بتاريخها فقط. الأعداد من سجلات العيادة، وقد تختلف عن ميتا.","כל מספר נספר פעם אחת לפי הפנייה הראשונה בטפסים ובאתר. המעקב מוצג רק כשתאריך הרשומה תואם. נתוני המרפאה עשויים להיות שונים מהדיווח במטא.");
  const coverage=(report.metaFeeds&&report.websiteFeed)?"":'<p class="hint">'+tr("التغطية جزئية، تعذّرت مطابقة أحد مصادر الطلبات.","כיסוי חלקי, אחד ממקורות הפניות אינו זמין.")+'</p>';
- return '<section class="card adReport"><div class="sectionHead"><h2>'+title+'</h2><small>'+tr("آخر قراءة بتوقيت القدس","עדכון בשעון ירושלים")+' <bdi>'+esc(updated)+'</bdi></small></div>'+selector+coverage+receiptPanel(report,receipts,since,today)+
+ return '<section class="card adReport"><div class="sectionHead"><h2>'+title+'</h2><small>'+tr("آخر قراءة بتوقيت القدس","עדכון בשעון ירושלים")+' <bdi>'+esc(updated)+'</bdi></small></div>'+intakeProof(report)+selector+coverage+receiptPanel(report,receipts,since,today)+
   (total?cards+bars+excluded+entries:'<p>'+tr("ما في طلبات أولى منسوبة لإعلان بالفترة المحددة.","אין פניות ראשונות ששויכו למודעה בתקופה שנבחרה.")+'</p>')+
   '<p class="hint">'+note+(intakeCampaign?"":'<br>'+tr("خارج أعداد الإعلانات في هذه الفترة","מחוץ לספירת המודעות בתקופה זו")+' · '+tr("بدون ربط واضح","ללא שיוך ברור")+' '+unassigned+' · '+tr("تعارض بنفس اليوم","שיוך כפול באותו יום")+' '+ambiguous)+'</p></section>';
 }
