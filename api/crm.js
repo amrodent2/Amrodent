@@ -18,19 +18,28 @@ function open(c,raw){try{let b=Buffer.from(raw||'','base64url'),dec=crypto.creat
 const ck=(name,value,age)=>name+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
 const cookie=(req,name)=>(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1);
 const s=x=>String(x??'').trim();
-function phone(x){let p=s(x).replace(/[^0-9]/g,'');if(p.startsWith('00972'))p='0'+p.slice(5).replace(/^0/,'');else if(p.startsWith('972')&&p.length>=11)p='0'+p.slice(3).replace(/^0/,'');else if(/^[5-9]\d{8}$/.test(p))p='0'+p;return /^\d{8,15}$/.test(p)&&!(/^(\d)\1+$/.test(p)||/^(0123456789|1234567890|123456789)$/.test(p))?p:''}
+function phone(x){let p=s(x).replace(/[^0-9]/g,'');if(p.startsWith('00972'))p='0'+p.slice(5).replace(/^0/,'');else if(p.startsWith('972')&&p.length>=11)p='0'+p.slice(3).replace(/^0/,'');else if(/^(?:[57]\d{8}|[23489]\d{7})$/.test(p))p='0'+p;return /^\d{8,15}$/.test(p)&&!(/^(\d)\1+$/.test(p)||/^(0123456789|1234567890|123456789)$/.test(p))?p:''}
 function date(x){let a=s(x),m=a.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/),y,mo,d;if(m){[,y,mo,d]=m}else if(m=a.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})/)){[,d,mo,y]=m}else return '';let v=y+'-'+mo.padStart(2,'0')+'-'+d.padStart(2,'0'),t=new Date(v+'T00:00:00Z');return !isNaN(t)&&t.toISOString().slice(0,10)===v?v:''}
 function status(x){let v=s(x).toLowerCase();if(STATUSES.includes(v))return v;if(/^(חדש|جديد|created)$/.test(v))return 'new';if(/^(נוצר קשר|לא ענה|נענה|אין מענה|تم التواصل|answered|no answer)$/.test(v))return 'contacted';if(/^(נקבע תור|תור נקבע|נקבע|حجز|appointment)$/.test(v))return 'booked';if(/^(הגיע|حضر)$/.test(v))return 'arrived';if(/^(לא הגיע|لم يحضر)$/.test(v))return 'no_show';if(/^(סגור|נסגר|مغلق)$/.test(v))return 'closed';return ''}
 const validName=x=>/\p{L}/u.test(x)&&! /^(test(?: lead)?|dummy|sample|placeholder|בדיקה|טסט|ליד בדיקה|تجربة|اختبار|تست|unknown|null|n\/a)$/i.test(x);
 async function google(url,token,opts={}){let r=await fetch(url,{...opts,headers:{Authorization:'Bearer '+token,...(opts.body?{'Content-Type':'application/json'}:{}),...opts.headers},redirect:'error',cache:'no-store'});if(!r.ok){let e=await r.json().catch(()=>({})),reason=e.error?.details?.find(x=>typeof x.reason==='string')?.reason||e.error?.status||'';let allow=['SERVICE_DISABLED','ACCESS_TOKEN_SCOPE_INSUFFICIENT','PERMISSION_DENIED','NOT_FOUND','INVALID_ARGUMENT','UNAUTHENTICATED','RESOURCE_EXHAUSTED','RATE_LIMIT_EXCEEDED','CONSUMER_INVALID'];throw Object.assign(new Error('Google request failed'),{status:r.status,reason:allow.includes(reason)?reason:'GOOGLE_REQUEST_FAILED'})}return r.json()}
 const root=id=>'https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(id);
 async function tabs(token,id){let x=await google(root(id)+'?fields=sheets(properties(title,gridProperties(rowCount,columnCount)) )'.replace(/ /g,''),token);return x.sheets?.map(a=>a.properties)||[]}
-async function read(token,id,titles){let meta=await tabs(token,id),ranges=[];for(let t of meta){let cols=titles(t.title);if(!cols)continue;let n=t.gridProperties?.rowCount||0;if(n>20000)throw Error('Sheet too large; configuration needed');ranges.push("'"+t.title.replace(/'/g,"''")+"'!A1:"+cols+n)}if(!ranges.length)throw Error('Source tab not found');let q=new URLSearchParams();ranges.forEach(r=>q.append('ranges',r));q.set('valueRenderOption','FORMATTED_VALUE');let x=await google(root(id)+'/values:batchGet?'+q,token);return x.valueRanges||[]}
+async function read(token,id,titles){
+ const meta=await tabs(token,id),ranges=[];
+ const colNumber=x=>[...x].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
+ const colName=n=>{let out='';while(n){n--;out=String.fromCharCode(65+n%26)+out;n=Math.floor(n/26)}return out};
+ for(const t of meta){const cols=titles(t.title);if(!cols)continue;const n=t.gridProperties?.rowCount||0,width=Math.min(colNumber(cols),t.gridProperties?.columnCount||colNumber(cols));if(n>20000)throw Error('Sheet too large; configuration needed');if(n>0&&width>0)ranges.push("'"+t.title.replace(/'/g,"''")+"'!A1:"+colName(width)+n)}
+ if(!ranges.length)throw Error('Source tab not found');
+ const output=[];
+ for(let i=0;i<ranges.length;i+=20){const q=new URLSearchParams();ranges.slice(i,i+20).forEach(r=>q.append('ranges',r));q.set('valueRenderOption','FORMATTED_VALUE');const x=await google(root(id)+'/values:batchGet?'+q,token);output.push(...(x.valueRanges||[]))}
+ return output;
+}
 function merge(rows,records,meta=false,overlay=false){for(let v of rows.slice(1)){let p=phone(v[meta?15:3]),name=s(v[meta?14:2]);if(!p||!validName(name))continue;let r={id:s(v[0])||p,name,phone:p,area:s(v[meta?16:4]),source:s(v[meta?11:5]),campaign:s(v[meta?7:6]),date:meta?intakeDay(v[1],date(v[1])):date(v[1]),status:status(v[meta?17:8]),owner:meta?'':s(v[9]),next:meta?'':date(v[10]),appointment:meta?'':date(v[11]),notes:meta?'':s(v[15])};let old=records.get(p);if(!old)records.set(p,r);else for(let k of Object.keys(r))if(r[k]&&(!old[k]||(overlay&&['status','owner','next','appointment','notes'].includes(k))))old[k]=r[k]}}
 
 const headerKey=x=>s(x).toLowerCase().replace(/[_\s-]+/g,' ').replace(/[״"'׳]/g,'').trim();
 const archiveAliases={
- name:['full name','fullname','name','שם מלא','שם','الاسم الكامل','الاسم','اسم'],
+ name:['full name','fullname','name','first name','שם מלא','שם פרטי','שם','الاسم الكامل','الاسم الأول','الاسم','اسم'],
  phone:['phone number','phone','mobile','mobile number','telephone','טלפון','מספר טלפון','טלפון נייד','الهاتف','رقم الهاتف','رقم الجوال'],
  area:['city','area','region','עיר','אזור','יישוב','المنطقة','المدينة'],
  source:['platform','source','מקור','مصدر'],
@@ -42,6 +51,36 @@ const archiveAliases={
  appointment:['appointment date','appointment','תאריך תור','מועד תור','موعد'],
  notes:['notes','note','הערות','ملاحظات']
 };
+function metaColumns(row){
+ const h=(row||[]).map(headerKey), col=aliases=>h.findIndex(x=>aliases.includes(x));
+ const fields={name:col(archiveAliases.name),phone:col(archiveAliases.phone),last:col(['last name','surname','שם משפחה','اسم العائلة']),id:h.indexOf('id'),date:h.indexOf('created time'),form:h.indexOf('form id'),campaign:col(archiveAliases.campaign),area:col(archiveAliases.area),source:col(archiveAliases.source),status:col(archiveAliases.status)};
+ return ['name','phone','id','date','form'].every(k=>fields[k]>=0)?fields:null;
+}
+function metaRows(rows,records){
+ const f=metaColumns(rows[0]);if(!f)return;
+ for(const v of rows.slice(1)){
+   const raw=s(v[f.phone]).replace(/^p:\s*/i,'').replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776));
+   const name=[s(v[f.name]),s(v[f.last])].filter(Boolean).join(' '),p=phone(raw);
+   if(!/^[+\d\s().-]+$/.test(raw)||!p||!validName(name)||name.length>250||/test lead|dummy data|placeholder|sample|בדיק|טסט|اختبار|تجرب|تست|^(?:test|amro\s*dent|name|שם|اسم)(?:\s|$)/i.test(name)||v.some(x=>/<test lead|dummy data/i.test(s(x)))||! /^(?:l:)?\d+$/.test(s(v[f.id])))continue;
+   const r={id:s(v[f.id]),name,phone:p,area:s(v[f.area]),source:s(v[f.source])||'Meta',campaign:s(v[f.campaign]),date:intakeDay(v[f.date],date(v[f.date])),status:status(v[f.status]),owner:'',next:'',appointment:'',notes:''};
+   const old=records.get(p);if(!old)records.set(p,r);else for(const k of Object.keys(r))if(!old[k]&&r[k])old[k]=r[k];
+ }
+}
+async function readSources(token,id){
+ const meta=await tabs(token,id);
+ const known=t=>t==='Leads'||t==='CRM Follow-up'?'P':t==='Website Leads'||t.startsWith('AmroDent |')||t.startsWith('טופס שנוצר')?'Z':/^Archive \d+$/.test(t)?'BJ':null;
+ const unknown=meta.filter(t=>!known(t.title));
+ const quote=t=>"'"+t.replace(/'/g,"''")+"'";
+ const discovered=new Set();
+ // Only inspect headers of unrelated tabs; read bodies exclusively for recognizable Meta forms.
+ for(let i=0;i<unknown.length;i+=25){
+   const group=unknown.slice(i,i+25),q=new URLSearchParams();
+   group.forEach(t=>q.append('ranges',quote(t.title)+'!A1:'+String.fromCharCode(64+Math.min(26,t.gridProperties?.columnCount||26))+'1'));q.set('valueRenderOption','FORMATTED_VALUE');
+   const result=await google(root(id)+'/values:batchGet?'+q,token);
+   (result.valueRanges||[]).forEach((v,j)=>{if(metaColumns(v.values?.[0]))discovered.add(group[j].title)});
+ }
+ return read(token,id,t=>known(t)||(discovered.has(t)?'Z':null));
+}
 function archiveRows(rows,records,title){
  let mappings=[];
  for(let row of rows){
@@ -67,7 +106,7 @@ function archiveRows(rows,records,title){
  }
 }
 
-async function list(c,token,feeds){let [main,local]=await Promise.all([read(token,c.source,t=>t==='Leads'||t==='CRM Follow-up'?'P':t.startsWith('AmroDent |')||t.startsWith('טופס שנוצר')||t==='Website Leads'?'Z':/^Archive \d+$/.test(t)?'BJ':null),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':t==='Meta Inbox'?'I':null)]);if(feeds)feeds.main=main;let map=new Map();for(let t of ['Leads','CRM Follow-up','AmroDent | פגישת ייעוץ | 2027 | A–D','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){
+async function list(c,token,feeds){let [main,local]=await Promise.all([readSources(token,c.source),read(token,c.storage,t=>t==='CRM Follow-up'?'P':t==='Updates'?'I':t==='Meta Inbox'?'I':null)]);if(feeds)feeds.main=main;let map=new Map();for(let t of ['Leads','CRM Follow-up','Website Leads']){let r=main.find(a=>a.range.startsWith("'"+t+"'!")||a.range.startsWith(t+'!'));if(!r)continue;if(t==='Website Leads'){
  const rows=r.values||[],h=(rows[0]||[]).map(headerKey);
  if(['id','date','name','phone','area','source','campaign','status','owner','next','appointment','notes'].every((k,i)=>h[i]===k)){
   for(const row of rows.slice(1)){
@@ -82,7 +121,7 @@ async function list(c,token,feeds){let [main,local]=await Promise.all([read(toke
  }else archiveRows(rows,map,t);
  continue
 }merge(r.values||[],map,t.startsWith('AmroDent |'))}
-for(let r of main){const title=r.range.split('!')[0].replace(/^'|'$/g,'').replace(/''/g,"'");if(title.startsWith('טופס שנוצר')||/^Archive \d+$/.test(title)||(title.startsWith('AmroDent |')&&title!=='AmroDent | פגישת ייעוץ | 2027 | A–D'))archiveRows(r.values||[],map,title);}
+for(let r of main){const title=r.range.split('!')[0].replace(/^'|'$/g,'').replace(/''/g,"'");if(/^Archive \d+$/.test(title))archiveRows(r.values||[],map,title);else if(!['Leads','CRM Follow-up','Website Leads'].includes(title)){if(metaColumns(r.values?.[0]))metaRows(r.values||[],map);else if(title.startsWith('AmroDent |')||title.startsWith('טופס שנוצר'))archiveRows(r.values||[],map,title);}}
 const inbox=local.find(a=>a.range.includes('Meta Inbox'));
 for(const v of inbox?.values||[]){
  const [id,created,name,raw,area,account,campaign,page,form]=v,p=phone(raw);
