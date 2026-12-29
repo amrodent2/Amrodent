@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import {treatmentCatalog, treatmentEntity, clinicDirectoryProfiles} from '../src/data/allPages';
 import fs from 'fs';
 import {createElement} from 'react';
@@ -356,3 +357,31 @@ for (const page of ALL_PAGES) {
   if (!graph.some(node => node['@id'] === url + '#webpage')) throw new Error('Missing page entity: ' + url);
 }
 console.log('GEO validation passed for ' + seen.size + ' public pages.');
+
+// Generate a PNG-backed Windows icon for crawlers requesting the legacy root URL.
+const iconPath = path.join(distDir, 'favicon.ico');
+const logoPath = ['media/amrodent-logo.png', 'media/brand/amrodent-logo-official.png']
+  .map(file => path.join(distDir, file)).find(file => fs.existsSync(file));
+if (logoPath && !fs.existsSync(iconPath)) {
+  const png = await sharp(logoPath).resize(96, 96, {fit: 'contain', background: '#ffffff'}).png().toBuffer();
+  const header = Buffer.alloc(22);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(1, 4);
+  header[6] = header[7] = 96;
+  header.writeUInt16LE(1, 10);
+  header.writeUInt16LE(32, 12);
+  header.writeUInt32LE(png.length, 14);
+  header.writeUInt32LE(header.length, 18);
+  fs.writeFileSync(iconPath, Buffer.concat([header, png]));
+}
+const checkedAssets = new Set();
+for (const {slug} of ALL_PAGES) {
+  const source = fs.readFileSync(path.join(distDir, slug.slice(1), 'index.html'), 'utf8');
+  for (const [asset] of source.matchAll(/\/media\/optimized\/[a-f0-9]+-\d+\.(?:webp|avif)|\/assets\/index-[a-zA-Z0-9_-]+\.(?:css|js)/g)) {
+    if (checkedAssets.has(asset)) continue;
+    const target = path.join(distDir, asset.slice(1));
+    if (!fs.existsSync(target) || !fs.statSync(target).size) throw new Error('Missing asset on ' + slug + ' ' + asset);
+    checkedAssets.add(asset);
+  }
+}
+console.log('Public asset checks', checkedAssets.size, 'favicon', fs.existsSync(iconPath));
