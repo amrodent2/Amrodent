@@ -17,8 +17,8 @@
 <meta property="og:url" content="https://www.amrodent.co.il/smile/">
 <link rel="icon" href="/media/amrodent-logo.png?v=2">
 <link rel="preload" href="/smile/heebo.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/smile/smile.css">
-<script type="module" src="/smile/smile.js"></script>
+<link rel="stylesheet" href="/smile/smile.css?v=3">
+<script type="module" src="/smile/smile.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -51,15 +51,28 @@
  <noscript>כדי להתחיל יש להפעיל JavaScript בדפדפן.</noscript>
  </div>
 </section>
+<section id="guide" hidden>
+ <p class="eyebrow" id="why"></p>
+ <h2 id="guideTitle" tabindex="-1"></h2>
+ <p id="how" class="introform" aria-live="polite"></p>
+ <canvas id="mark" aria-label="סימון אזור השיניים על הסלפי המקורי"></canvas>
+ <p class="terms" id="note"></p>
+ <div id="markTools" hidden>
+   <label>עובי המברשת<input id="size" type="range" dir="ltr" min="2" max="18" value="8"></label>
+   <div><button class="link" id="undo" type="button">ביטול סימון אחרון</button><button class="link" id="recenter" type="button">הגדלה מחדש</button></div>
+ </div>
+ <button type="button" class="primary" id="next" hidden disabled>המשך למילוי פרטים</button>
+ <button class="link reset" type="button">בחירת תמונה אחרת</button>
+</section>
 <section id="details" hidden>
- <div class="ready"><canvas id="thumb" width="104" height="104" aria-label="הסלפי המקורי שנבחר"></canvas><div>זיהינו את החיוך שלכם<button class="link reset" type="button">בחירת תמונה אחרת</button></div></div>
+ <div class="ready"><canvas id="thumb" width="104" height="104" aria-label="הסלפי המקורי שנבחר"></canvas><div><span id="recognized">זיהינו את החיוך שלכם</span><button class="link reset" type="button">בחירת תמונה אחרת</button></div></div>
  <div class="panel">
  <h2 tabindex="-1">רגע לפני <em>ההדמיה</em></h2>
  <p class="introform">השאירו פרטים לחזרה ממרפאת AmroDent בירושלים. אחרי שהפנייה תיקלט תוכלו לנסות את כל הגוונים.</p>
  <form id="lead" method="post">
- <label>שם מלא<input type="text" required id="name" autocomplete="name" minlength="2" maxlength="100" placeholder="השם שלכם" dir="auto"></label>
- <label>טלפון נייד<input type="tel" required id="mobile" inputmode="tel" autocomplete="tel" maxlength="24" dir="ltr" placeholder="05X-XXX-XXXX"></label>
- <label class="consent"><input type="checkbox" id="consent" required><span>מלאו לי 18, זו תמונה שלי ואני מבקש/ת שצוות AmroDent יחזור אליי לתיאום ייעוץ. קראתי את <a href="/privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</span></label>
+ <label>שם מלא<input type="text" required id="name" aria-describedby="nameMsg" autocomplete="name" minlength="2" maxlength="100" placeholder="השם שלכם" dir="auto"></label><p role="alert" class="fieldMsg" id="nameMsg"></p>
+ <label>טלפון נייד<input type="tel" required id="mobile" aria-describedby="mobileMsg" inputmode="tel" autocomplete="tel" maxlength="42" dir="ltr" placeholder="05X-XXX-XXXX"></label><p role="alert" class="fieldMsg" id="mobileMsg"></p>
+ <label class="consent"><input type="checkbox" id="consent" aria-describedby="consentMsg" required><span>מלאו לי 18, זו תמונה שלי ואני מבקש/ת שצוות AmroDent יחזור אליי לתיאום ייעוץ. קראתי את <a href="/privacy" target="_blank" rel="noopener">מדיניות הפרטיות</a>.</span></label><p role="alert" class="fieldMsg" id="consentMsg"></p>
  <button id="submit" class="primary" type="submit">שליחת הפרטים והצגת ההדמיה</button>
  <p class="terms">מסירת הפרטים לבחירתכם. בלעדיהם לא תוצג הדמיה. השם, הטלפון, האישור ומקור הפנייה יישמרו במערכת הפניות של AmroDent בעזרת ספקי האתר והאחסון לצורך חזרה ומעקב אחר הפנייה. התמונה אינה נשלחת. לעיון בפרטים ולתיקונם <a href="tel:+97226510251" dir="ltr">02-6510251</a>.</p>
  </form>

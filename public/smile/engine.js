@@ -23,12 +23,12 @@ function quantile(hist, n) {
   for (let i = 0; i < 256; i++) if ((n -= hist[i]) <= 0) return i;
   return 255;
 }
-function mouth(canvas, face) {
-  const points = innerLip.map(k => [face[k].x * canvas.width, face[k].y * canvas.height]);
-  const [x0, y0] = points[0], [x1, y1] = points[10];
+function mouth(canvas, points) {
+  const quarter = points.length / 4;
+  const [x0,y0] = points[0], [x1,y1] = points[2*quarter];
   const span = Math.hypot(x1-x0, y1-y0);
-  const opening = Math.abs((points[15][1]-points[5][1])*(x1-x0) -
-    (points[15][0]-points[5][0])*(y1-y0)) / span;
+  const opening = Math.abs((points[3*quarter][1]-points[quarter][1])*(x1-x0) -
+    (points[3*quarter][0]-points[quarter][0])*(y1-y0)) / span;
   if (!(span >= 40 && opening >= Math.max(4, span * .063))) throw new Error(needSmile);
   const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
   const x = Math.floor(Math.min(...xs)), y = Math.floor(Math.min(...ys));
@@ -43,6 +43,13 @@ function mouth(canvas, face) {
   ctx.fill();
   const mask = ctx.getImageData(0,0,w,h).data;
   shape.width = shape.height = 0;
+  return tint(canvas,x,y,w,h,mask,span,false);
+}
+export function fromSelection(canvas,[x,y,w,h],brush){
+  const mask=brush.getImageData(x,y,w,h).data;
+  return tint(canvas,x,y,w,h,mask,w*.45,true);
+}
+function tint(canvas,x,y,w,h,mask,span,manual){
   const area = canvas.getContext('2d').getImageData(x,y,w,h);
   const rgb = area.data, weights = new Float32Array(w*h), hist = new Uint32Array(256);
   let total = 0;
@@ -53,7 +60,7 @@ function mouth(canvas, face) {
     total++;
   }
   const peak = quantile(hist, total*.85);
-  if (!total || peak < 84) throw new Error(needSmile);
+  if (!total || peak < (manual?45:84)) throw new Error(needSmile);
   // A warm lamp adds red AND yellow to enamel. Use the bright core of the smile
   // as a local white reference so red lips remain separate even in amber light.
   const warmBins = new Uint32Array(256);
@@ -78,11 +85,11 @@ function mouth(canvas, face) {
     const tissue = smooth(.067+.134*warmth,.245+.18*warmth,redExcess);
     const deep = smooth(.24+.40*warmth,.415+.40*warmth,(r-g)/scaled);
     const chroma = smooth(.43+.76*warmth,.7+.75*warmth,(Math.max(r,g,b)-Math.min(r,g,b))/scaled);
-    const weight = mask[k+3]/255 * bright * (1-tissue) * (1-deep) * (1-chroma);
+    const weight = mask[k+3]/255 * bright * (1-tissue*(manual ? .85 : 1)) * (1-deep) * (1-chroma);
     weights[k/4] = weight;
     enamel += weight;
   }
-  if (enamel < Math.max(55, .016*span*span, .16*total)) throw new Error(needSmile);
+  if (enamel < (manual?Math.max(18,.15*total):Math.max(55, .016*span*span, .16*total))) throw new Error(needSmile);
   // Feather only inwards; zero-weight pixels always keep the original colour.
   const alpha = weights.slice();
   const radius = Math.max(1, Math.round(span * .008));
@@ -98,6 +105,7 @@ function mouth(canvas, face) {
   }
   const result = new ImageData(w,h);
   return {
+    manual,
     render(ctx, level=2) {
       const gain = [0,.39,.70,.95][level] ?? .74;
       result.data.set(rgb);
@@ -118,17 +126,62 @@ function mouth(canvas, face) {
   };
 }
 
+// CPU-only mode. No identity recognition, WebGL, CDN or camera access.
+const cpuBase = '/smile-ai/cpu-1.7.15';
+let cpuReady;
+async function loadCpu() {
+  const f = await import(cpuBase + '/face-api.esm.js');
+  if (!await f.tf.setBackend('cpu')) throw new Error('CPU unavailable');
+  await f.tf.ready();
+  await Promise.all([f.nets.tinyFaceDetector.loadFromUri(cpuBase),f.nets.faceLandmark68Net.loadFromUri(cpuBase)]);
+  return f;
+}
+async function cpuDetect(canvas) {
+  try {
+    const f = await (cpuReady ??= loadCpu());
+    const opts = new f.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.42});
+    const list = await f.detectAllFaces(canvas,opts).withFaceLandmarks();
+    return list.map(entry=>entry.landmarks.positions.slice(60,68).map(p=>[p.x,p.y]));
+  } catch(e) {
+    cpuReady=undefined;
+    throw e;
+  }
+}
+
+let preferCpu;
+async function locate(canvas) {
+  if (preferCpu === undefined) {
+    const probe = document.createElement('canvas');
+    const gl = probe.getContext('webgl2');
+    preferCpu = !gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  if (!preferCpu) {
+    try {
+      loading ??= loadDetector();
+      const detector = await loading;
+      const faces = detector.detect(canvas).faceLandmarks;
+      return faces.map(face => innerLip.map(k=>[face[k].x*canvas.width,face[k].y*canvas.height]));
+    } catch {
+      loading = undefined;
+      preferCpu = true;
+    }
+  }
+  return cpuDetect(canvas);
+}
+
 export async function analyze(canvas) {
   let faces;
   try {
-    loading ??= loadDetector();
-    const detector = await loading;
-    faces = detector.detect(canvas).faceLandmarks;
+    faces = await locate(canvas);
   } catch {
-    loading = undefined;
-    throw new Error('לא הצלחנו להפעיל את ההדמיה. בדקו את החיבור ונסו לפתוח את הדף ב־Safari או ב־Chrome.');
+    throw Object.assign(new Error('הזיהוי האוטומטי לא זמין. אפשר להמשיך בסימון ידני.'),{guide:true});
   }
   if (!faces?.length) throw new Error(needFace);
   if (faces.length > 1) throw new Error('זיהינו כמה אנשים. בחרו סלפי שבו רק אתם מופיעים.');
-  return mouth(canvas, faces[0]);
+  try{return mouth(canvas,faces[0]);}
+  catch(error){
+    if(error.message!==needSmile)throw error;
+    throw Object.assign(new Error('לא זיהינו את השיניים בבירור. אפשר לסמן אותן על התמונה.'),{guide:true});
+  }
 }

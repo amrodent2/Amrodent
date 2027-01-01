@@ -1,4 +1,5 @@
-import {analyze} from './engine.js';
+import {analyze} from './engine.js?v=3';
+import {guide,cleanGuide} from './guide.js?v=3';
 
 const el = id => document.getElementById(id);
 const form=el('lead'), picture=el('picture'), logo=el('logo'), file=el('file');
@@ -11,11 +12,12 @@ let signal;
 const canv=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 function announce(text, focus=false){
   el('status').textContent=text;
-  if(focus) el('status').focus();
+  if(focus){ el('status').focus();el('status').scrollIntoView({block:'center'}); }
 }
 function step(id) {
-  for(const item of ['intro','details','result']) el(item).hidden=item!==id;
+  for(const item of ['intro','guide','details','result']) el(item).hidden=item!==id;
   announce('');
+  if(id==='details') send.before(el('status'));else document.querySelector('main').append(el('status'));
   el(id).querySelector('h1,h2').focus({preventScroll:true});
   window.scrollTo(0,0);
 }
@@ -28,7 +30,10 @@ function clearExport(){
 }
 function reset(){
   generation++;
+  cleanGuide();
   signal?.abort();
+  clearIssues();
+  for(const id of ['name','mobile','consent'])el(id).disabled=false;
   confirmed=busy=false;
   clearExport();
   if(original) original.width=original.height=0;
@@ -37,7 +42,7 @@ function reset(){
   thumb.getContext('2d').clearRect(0,0,104,104);
   form.reset();
   file.value='';
-  send.disabled=upload.disabled=false;
+  send.disabled=upload.disabled=el('details').querySelector('.reset').disabled=false;
   el('copy').hidden=true;
   el('mount').append(tones);
   el('hint').textContent='בחרו גוון להתחלה';
@@ -50,7 +55,7 @@ file.onchange=async()=>{
   const image=file.files[0];
   file.value='';
   if(!image || busy) return;
-  if(image.size>24*1024*1024 || !/^image\/(jpeg|png|webp|heic|heif|avif)$/i.test(image.type)){
+  if(image.size>24*1024*1024 || !(/^image\/(jpeg|png|webp|heic|heif|avif)$/i.test(image.type)||(!image.type&&/\.(jpe?g|png|webp|heic|heif|avif)$/i.test(image.name)))){
     return announce('בחרו תמונת סלפי בפורמט JPG או PNG בגודל של עד 24MB.',true);
   }
   busy=upload.disabled=true;
@@ -73,12 +78,21 @@ file.onchange=async()=>{
     const ctx=original.getContext('2d',{alpha:false,willReadFrequently:true});
     ctx.fillStyle='#fff';ctx.fillRect(0,0,original.width,original.height);
     ctx.drawImage(input,0,0,original.width,original.height);
-    const prepared=await analyze(original);
-    if(run!==generation)return;
-    simulation=prepared;
-    const d=Math.min(w,h);
-    thumb.getContext('2d').drawImage(input,(w-d)/2,(h-d)/2,d,d,0,0,104,104);
-    step('details');
+    const ready=prepared=>{
+      if(run!==generation)return;
+      simulation=prepared;
+      const d=Math.min(original.width,original.height);
+      thumb.getContext('2d').drawImage(original,(original.width-d)/2,(original.height-d)/2,d,d,0,0,104,104);
+      el('recognized').textContent=simulation.manual?'אזור ההבהרה סומן':'זיהינו את החיוך שלכם';
+      step('details');
+    };
+    try{ready(await analyze(original));}
+    catch(issue){
+      if(run!==generation)return;
+      if(!issue.guide)throw issue;
+      guide(original,ready,issue.message);
+      step('guide');
+    }
   }catch(e){
     if(run===generation){
       reset();
@@ -105,43 +119,85 @@ function attribution(){
   }
   return utm;
 }
+function clearIssues(){
+  for(const id of ['name','mobile','consent']){
+    el(id).removeAttribute('aria-invalid');
+    el(id+'Msg').textContent='';
+  }
+  announce('');
+}
+function errorAt(id,msg){
+  el(id+'Msg').textContent=msg;
+  el(id).setAttribute('aria-invalid','true');
+  el(id).focus({preventScroll:true});
+  el(id).scrollIntoView({block:'center'});
+}
+const clean=v=>v.normalize('NFKC').replace(/[\u061C\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').trim();
+function mobileNumber(value){
+  let n=clean(value).replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0)&15))
+    .replace(/[\s().\-\u05be\u2010-\u2015\u2212]/g,'')
+    .replace(/^(?:00972|\+?972)0?/,'0');
+  if(/^5\d{8}$/.test(n))n='0'+n;
+  return n;
+}
+form.noValidate=true;
+form.oninput=clearIssues;
 form.onsubmit=async event=>{
   event.preventDefault();
-  if(!simulation||busy||confirmed||!form.reportValidity())return;
-  const fullName=el('name').value.trim();
-  const phone=el('mobile').value.replace(/[\s().-]/g,'').replace(/^(?:00972|\+?972)0?/,'0');
-  if(!/^\p{L}[\p{L}\p{M}'‘’״׳ .-]{1,99}$/u.test(fullName)){
-    el('name').focus();return announce('אנא הזינו שם מלא באותיות.');
+  if(!simulation||busy||confirmed)return;
+  clearIssues();
+  const fullName=clean(el('name').value).replace(/\s+/g,' ');
+  const phone=mobileNumber(el('mobile').value);
+  if(!/^\p{L}[\p{L}\p{M}'"‘’״׳. \u05be\u2010-\u2015-]{1,99}$/u.test(fullName)){
+    return errorAt('name','הקלידו שם באותיות, לפחות שני תווים.');
   }
   if(!/^05\d{8}$/.test(phone)){
-    el('mobile').focus();return announce('אנא הזינו מספר נייד תקין של 10 ספרות.');
+    return errorAt('mobile','הקלידו מספר נייד של 10 ספרות המתחיל ב־05 או מספר עם קידומת ‎+972.');
+  }
+  if(!el('consent').checked){
+    return errorAt('consent','כדי להמשיך, יש לקרוא את ההסכמה ולסמן את התיבה.');
   }
   const run=generation;
   busy=send.disabled=true;
+  for(const id of ['name','mobile','consent'])el(id).disabled=true;
   el('details').querySelector('.reset').disabled=true;
-  send.textContent='שולחים את הפנייה…';
-  announce('');
-  signal=new AbortController();
-  const timer=setTimeout(()=>signal.abort(),35000);
+  send.textContent='שולחים את הפרטים…';
+  send.scrollIntoView({block:'center'});
+  const ac=signal=new AbortController();
+  const timer=setTimeout(()=>ac.abort(),30000);
+  const wait=setTimeout(()=>{if(run===generation)send.textContent='ממתינים לאישור מהמרפאה…';},3800);
+  let status=0;
   try{
-    // Only the contact form crosses the network. No file name, pixels, face points or shade.
+    // Only the contact form crosses the network. Never send the image, landmarks or shade.
     const response=await fetch('/api/crm?action=website-lead',{
-      method:'POST',mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error',
-      headers:{'Content-Type':'application/json'},signal:signal.signal,
-      body:JSON.stringify({fullName,phone,consent:el('consent').checked,sourcePage:'/smile/',utm:attribution()})
+      method:'POST',mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'strict-origin',
+      headers:{'Content-Type':'application/json'},signal:ac.signal,
+      body:JSON.stringify({fullName,phone,consent:true,sourcePage:'/smile/',utm:attribution()})
     });
+    status=response.status;
     const receipt=await response.json();
     if(run!==generation)return;
     if(!response.ok||receipt.ok!==true||!/^AMD-[A-F0-9]{24}$/.test(receipt.referenceId))throw new Error();
     confirmed=true;
   }catch{
-    if(run===generation)announce('לא התקבל אישור לקליטת הפנייה. בדקו את החיבור או חייגו 02-6510251. התמונה נשארה במכשיר.',true);
+    if(run!==generation)return;
+    const message={
+      400:'בדקו את השם, מספר הנייד ותיבת ההסכמה.',
+      403:'לא ניתן לשלוח מהדפדפן הזה. פתחו את הקישור ב־Safari או ב־Chrome.',
+      429:'בוצעו כמה ניסיונות. נסו שוב בעוד 10 דקות, בלי לסגור את הדף.',
+      502:'עדיין לא התקבל אישור מהמרפאה. התמונה נשארה כאן. אפשר לנסות שוב מאוחר יותר.',
+      503:'שירות הפניות אינו זמין כרגע. נסו שוב בעוד כמה דקות.'
+    };
+    announce(message[status]||'אישור הקליטה לא הגיע. בדקו את החיבור ונסו שוב בלי לבחור תמונה מחדש.',true);
     return;
   }finally{
-    clearTimeout(timer);
-    busy=send.disabled=false;
-    el('details').querySelector('.reset').disabled=false;
-    send.textContent='שליחת הפרטים והצגת ההדמיה';
+    clearTimeout(timer);clearTimeout(wait);
+    if(run===generation){
+      busy=send.disabled=false;
+      for(const id of ['name','mobile','consent'])el(id).disabled=false;
+      el('details').querySelector('.reset').disabled=false;
+      send.textContent='שליחת הפרטים והצגת ההדמיה';
+    }
   }
   form.reset();
   el('choices').append(tones);
@@ -155,15 +211,12 @@ function draw(showOriginal){
   clearExport();
   const token=frame;
   const {width:w,height:h}=original;
-  const scratch=canv(w,h), s=scratch.getContext('2d');
-  if(showOriginal)s.drawImage(original,0,0);
-  else simulation.render(s,shade());
   const u=Math.min(w,h*1.36)/1000, bar=Math.round(121*u);
   picture.width=w;
   picture.height=h+bar;
   const c=picture.getContext('2d',{alpha:false});
-  c.drawImage(scratch,0,0);
-  scratch.width=scratch.height=0;
+  if(showOriginal)c.drawImage(original,0,0);
+  else simulation.render(c,shade());
   // Composite a real logo into the image pixels and a separate disclosure strip.
   c.save();
   c.translate(22*u,h-108*u);
@@ -179,7 +232,7 @@ function draw(showOriginal){
   c.fillStyle='#efbe97';c.font=(28*u)+'px Arial';c.fillText('amrodent.co.il/smile',30*u,h+96*u);
   c.direction='rtl';c.textAlign='right';
   c.font='500 '+(38*u)+'px Heebo,Arial';c.fillStyle='#fff6eb';
-  c.fillText(showOriginal?'התמונה המקורית':'הדמיית AI בלבד',w-30*u,h+55*u);
+  c.fillText(showOriginal?'התמונה המקורית':simulation.manual?'הדמיה בסימון ידני':'הדמיית AI בלבד',w-30*u,h+55*u);
   c.font=(28*u)+'px Heebo,Arial';c.fillStyle='#efbe97';
   c.fillText('ללא הבטחה לתוצאה טיפולית',w-30*u,h+94*u);
   compare.textContent=showOriginal?'חזרה להדמיה':'השוואה למקור';

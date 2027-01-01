@@ -95,3 +95,19 @@ footer{border-top:1px solid var(--line);padding:17px 0 max(18px,env(safe-area-in
 }
 @media(max-width:480px) and (max-height:745px){.scene{width:min(86vw,48svh)}main{padding:16px 0}.pearls i{width:35px}.pearls label{padding:4px;gap:6px}fieldset{margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#guide{max-width:490px;margin:auto}
+#mark{display:block;max-width:100%;max-height:49svh;width:auto;height:auto;margin:14px auto 0;cursor:crosshair;touch-action:none;user-select:none;border-radius:14px;outline:1px solid #ffffff30}
+#guide .link{margin:9px auto}
+#markTools label,#markTools>div{display:flex;justify-content:space-around;align-items:center;gap:8px}
+#markTools label{font-size:15px;color:var(--soft);margin-top:14px}
+#markTools input[type="range"]{width:58%;height:35px;margin:0;padding:0;accent-color:var(--rose)}
+#guide :disabled{opacity:.5;cursor:default}
+#guide .primary{margin-top:5px}
+#why{font-size:15px;line-height:1.4}
+.fieldMsg:not(:empty){color:#ffd2b6;font-size:15px;margin:-6px 0 14px;text-align:right}
+input[aria-invalid="true"]{outline:2px solid var(--rose);outline-offset:2px}
+#lead #status:not(:empty){font-size:15px;margin:10px 0 15px}
+#lead button:disabled{opacity:.95}
+#submit:disabled::before{content:"";display:block;width:17px;height:17px;border:2px solid #28180c55;border-top-color:#28180c;border-radius:50%;animation:waiting 1s linear infinite}
+@keyframes waiting{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#submit:disabled::before{animation:none}}

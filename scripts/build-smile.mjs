@@ -63,3 +63,27 @@ try {
 } finally {
   await rm(tmp, {recursive: true, force: true});
 }
+
+// Pure JavaScript CPU fallback for browsers with no WebGL. Only ship the
+// detector and the landmark weights; no identity or demographic models.
+const cpuPkg = {
+  urls: [
+    'https://registry.npmjs.org/@vladmandic/face-api/-/face-api-1.7.15.tgz',
+    'https://registry.yarnpkg.com/@vladmandic/face-api/-/face-api-1.7.15.tgz'
+  ],
+  sha: '0d77fffeef362ef9c0939cf6c567f3a2e8e177f114fa257a3270cbd2e509b031'
+};
+const cpuArchive = await fetchPinned(cpuPkg);
+const cpuFolder = 'public/smile-ai/cpu-1.7.15';
+await mkdir(cpuFolder, {recursive: true});
+execFileSync('tar', ['-xzf','-','--strip-components=2',
+  'package/dist/face-api.esm.js',
+  'package/model/tiny_face_detector_model-weights_manifest.json',
+  'package/model/tiny_face_detector_model.bin',
+  'package/model/face_landmark_68_model-weights_manifest.json',
+  'package/model/face_landmark_68_model.bin'
+], {cwd:cpuFolder,input:cpuArchive});
+const license = execFileSync('tar',['-xzOf','-','package/LICENSE'],{input:cpuArchive,encoding:'utf8'});
+await writeFile(join(cpuFolder,'LICENSE.txt'),
+  'https://github.com/vladmandic/face-api 1.7.15\n' + license +
+  '\nTensorFlow.js: Apache License 2.0, see /smile/LICENSE.txt\n');
