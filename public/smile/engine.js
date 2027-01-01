@@ -54,23 +54,38 @@ function mouth(canvas, face) {
   }
   const peak = quantile(hist, total*.85);
   if (!total || peak < 84) throw new Error(needSmile);
+  // A warm lamp adds red AND yellow to enamel. Use the bright core of the smile
+  // as a local white reference so red lips remain separate even in amber light.
+  const warmBins = new Uint32Array(256);
+  let samples = 0;
+  for (let k=0; k<rgb.length; k+=4) {
+    const r=rgb[k], g=rgb[k+1], b=rgb[k+2];
+    const y=.213*r+.715*g+.072*b;
+    if(mask[k+3]<180 || y<peak*.95 || (r-g)>.52*y) continue;
+    warmBins[Math.min(255,Math.max(0,Math.round(255*(r-b)/y)))]++;
+    samples++;
+  }
+  const warmth = samples ? smooth(.12,.55,quantile(warmBins,.5*samples)/255) : 0;
   let enamel = 0;
   for (let k=0; k<rgb.length; k+=4) {
     if (!mask[k+3]) continue;
     const r = rgb[k], g = rgb[k+1], b = rgb[k+2];
     const light = .213*r + .715*g + .072*b;
     // Suppress gingiva, tongue, lip spill, specular pinpoints and deep shadows.
-    const bright = smooth(Math.max(62, peak*.46), peak*.87, light);
-    const red = smooth(.095, .255, (r-g) / Math.max(1,light));
-    const chroma = smooth(.33, .57, (Math.max(r,g,b)-Math.min(r,g,b))/Math.max(1,light));
-    const weight = (mask[k+3]/255) * bright * (1-red) * (1-chroma);
+    const bright = smooth(Math.max(46,peak*.32),peak*.72,light);
+    const scaled = Math.max(light,1);
+    const redExcess = ((r-g)-.84*Math.max(0,g-b))/scaled;
+    const tissue = smooth(.067+.134*warmth,.245+.18*warmth,redExcess);
+    const deep = smooth(.24+.40*warmth,.415+.40*warmth,(r-g)/scaled);
+    const chroma = smooth(.43+.76*warmth,.7+.75*warmth,(Math.max(r,g,b)-Math.min(r,g,b))/scaled);
+    const weight = mask[k+3]/255 * bright * (1-tissue) * (1-deep) * (1-chroma);
     weights[k/4] = weight;
     enamel += weight;
   }
   if (enamel < Math.max(55, .016*span*span, .16*total)) throw new Error(needSmile);
   // Feather only inwards; zero-weight pixels always keep the original colour.
   const alpha = weights.slice();
-  const radius = Math.max(1, Math.round(span * .006));
+  const radius = Math.max(1, Math.round(span * .008));
   for (let j=0; j<w*h; j++) {
     if (!weights[j]) continue;
     let sum = 0;
@@ -84,18 +99,18 @@ function mouth(canvas, face) {
   const result = new ImageData(w,h);
   return {
     render(ctx, level=2) {
-      const gain = [0,.32,.61,.9][level] ?? .61;
+      const gain = [0,.39,.70,.95][level] ?? .74;
       result.data.set(rgb);
       for (let j=0; j<alpha.length; j++) {
         if (!alpha[j]) continue;
         const k = j*4, t = alpha[j] * gain;
         const light = .213*rgb[k] + .715*rgb[k+1] + .072*rgb[k+2];
         // Retain natural shading and texture. Preserve a small warm bias in the whites.
-        const lift = Math.min(58, Math.max(0, 252-light)*.58);
-        const neutral = .79 * t;
-        result.data[k]   += t*lift + neutral*(light+2-rgb[k]);
+        const lift = Math.min(51, Math.max(0, 251-light)*.55);
+        const neutral = .91 * t;
+        result.data[k]   += t*lift + neutral*(light+3-rgb[k]);
         result.data[k+1] += t*lift + neutral*(light-rgb[k+1]);
-        result.data[k+2] += t*lift + neutral*(light-3-rgb[k+2]);
+        result.data[k+2] += t*lift + neutral*(light-4-rgb[k+2]);
       }
       ctx.drawImage(canvas,0,0);
       ctx.putImageData(result,x,y);
