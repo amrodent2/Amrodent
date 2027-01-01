@@ -1,3 +1,4 @@
+import {useSiteLanguage} from '../siteLanguage';
 
 import {FormEvent, useState, useId} from 'react';
 import {
@@ -20,6 +21,24 @@ import {
   getStoredUtmParams,
   trackNonPiiEvent
 } from '../lib/analytics';
+
+// English labels are separate from the CRM's canonical treatment values.
+// Indices match VERIFIED_TREATMENT_OPTIONS. Urgent visits are handled by phone.
+const englishReasons: [string, string[]][] = [
+  ['Dental implants', ['/dental-implants-jerusalem', '/computer-guided-implants', '/implants-low-bone', '/dental-implant-prices']],
+  ['Restorative dentistry', ['/full-mouth-rehabilitation-jerusalem']],
+  ['Temporary teeth after implant surgery', ['/same-day-implants']],
+  ['All-on-4 or All-on-6', ['/all-on-4', '/all-on-6']],
+  ['Single-tooth implant', ['/single-tooth-implant']],
+  ['Bone graft or sinus lift', ['/bone-grafting', '/open-sinus-lift', '/closed-sinus-lift']],
+  ['Sedation or dental anxiety', ['/deep-sedation', '/dental-anxiety']],
+  ['Crowns or veneers', ['/dental-veneers', '/zirconia-crowns']],
+  ['Clear aligners', ['/clear-aligners']],
+  ['Root canal or wisdom tooth', ['/root-canal-treatment', '/wisdom-tooth-extraction']],
+  ['Urgent dental care', []],
+  ['General consultation', []]
+];
+const englishWindows = ['9 a.m. to noon', 'Noon to 4 p.m.', '', 'Any time during office hours'];
 
 interface AppointmentFormProps {
   defaultTreatment?: string;
@@ -45,9 +64,13 @@ export function AppointmentForm({
   onNavigate,
 }: AppointmentFormProps) {
 
+  const {en, t, href} = useSiteLanguage();
+  const urgent = en && sourcePageSlug === '/emergency-dentist-jerusalem';
   const formId = useId();
+  const reason = englishReasons.findIndex(([, routes]) => routes.includes(sourcePageSlug));
+  const initialWindow = en ? '3' : CALLBACK_WINDOWS[0];
 
-  const initialTreatment =
+  const initialTreatment = en ? String(reason < 0 ? 11 : reason) :
     defaultTreatment &&
     VERIFIED_TREATMENT_OPTIONS.some(
       (t) => t === defaultTreatment
@@ -58,9 +81,9 @@ export function AppointmentForm({
   const [form, setForm] = useState<FormState>({
     fullName: '',
     phone: '',
-    city: 'ירושלים',
+    city: t('ירושלים', ''),
     treatment: initialTreatment,
-    callbackWindow: CALLBACK_WINDOWS[0],
+    callbackWindow: initialWindow,
     consent: false,
     website_url: '',
   });
@@ -80,24 +103,24 @@ export function AppointmentForm({
 
     setErrorMessage(null);
 
-    if (form.fullName.trim().length < 2) {
-      setErrorMessage('אנא הזינו שם מלא.');
+    if (form.fullName.trim().length < 2 || (en && !/\p{L}/u.test(form.fullName))) {
+      setErrorMessage(t('אנא הזינו שם מלא.', 'Please enter your full name.'));
       return;
     }
 
     const cleanPhone =
       form.phone.replace(/[\s\-().]/g, '').replace(/^00972/, '+972').replace(/^972/, '+972').replace(/^\+9720?/, '0');
 
-    if (!/^0[2-9]\d{7,8}$/.test(cleanPhone)) {
+    if (!/^0[2-9]\d{7,8}$/.test(cleanPhone) || (en && /^0(\d)\1+$/.test(cleanPhone))) {
       setErrorMessage(
-        'אנא הזינו מספר טלפון ישראלי תקין.'
+        t('אנא הזינו מספר טלפון ישראלי תקין.', 'Enter an Israeli number starting with 0 or +972. For a US or other international number, use WhatsApp or call +972 2 651 0251.')
       );
       return;
     }
 
     if (!form.consent) {
       setErrorMessage(
-        'יש לאשר את מדיניות הפרטיות לפני השליחה.'
+        t('יש לאשר את מדיניות הפרטיות לפני השליחה.', 'Please confirm your permission to call and accept the privacy policy.')
       );
       return;
     }
@@ -116,10 +139,10 @@ export function AppointmentForm({
           fullName: form.fullName.trim(),
           phone: cleanPhone,
           city: form.city.trim(),
-          treatment: form.treatment,
-          callbackWindow: form.callbackWindow,
+          treatment: en ? VERIFIED_TREATMENT_OPTIONS[Number(form.treatment)] : form.treatment,
+          callbackWindow: en ? CALLBACK_WINDOWS[Number(form.callbackWindow)] : form.callbackWindow,
           consent: form.consent,
-          sourcePage: sourcePageSlug,
+          sourcePage: href(sourcePageSlug),
           website_url: form.website_url,
           utm: getStoredUtmParams(),
         }),
@@ -128,9 +151,12 @@ export function AppointmentForm({
       const data =
         await response.json().catch(() => null);
 
-      if (!response.ok || !data?.ok) {
+      if (!response.ok || (en ? data?.ok !== true : !data?.ok)) {
         setErrorMessage(
-          data?.error ||
+          en ? (response.status === 429
+            ? 'Too many requests. Please call +972 2 651 0251 or try again later.'
+            : 'We could not confirm your request. Please call +972 2 651 0251 or contact us on WhatsApp.')
+          : data?.error ||
           'לא הצלחנו לשמור את הפנייה כרגע. אנא נסו שוב או התקשרו ישירות למרפאה במספר 02-6510251.'
         );
         return;
@@ -140,7 +166,7 @@ export function AppointmentForm({
         referenceId: data.referenceId || ''
       });
 
-      trackNonPiiEvent(
+      if (!en) trackNonPiiEvent(
         'appointment_submitted',
         {
           pagePath: sourcePageSlug,
@@ -150,7 +176,7 @@ export function AppointmentForm({
 
     } catch {
       setErrorMessage(
-        'אירעה שגיאת תקשורת. אנא התקשרו אלינו במספר 02-6510251.'
+        t('אירעה שגיאת תקשורת. אנא התקשרו אלינו במספר 02-6510251.', 'We could not confirm your request. Please call +972 2 651 0251 or contact us on WhatsApp.')
       );
 
     } finally {
@@ -165,9 +191,9 @@ export function AppointmentForm({
     setForm({
       fullName: '',
       phone: '',
-      city: 'ירושלים',
+      city: t('ירושלים', ''),
       treatment: initialTreatment,
-      callbackWindow: CALLBACK_WINDOWS[0],
+      callbackWindow: initialWindow,
       consent: false,
       website_url: '',
     });
@@ -181,7 +207,7 @@ export function AppointmentForm({
 
   return (
     <section
-      dir="rtl"
+      dir={en ? 'ltr' : 'rtl'}
       data-theme={theme}
       className="w-full max-w-3xl mx-auto"
     >
@@ -387,13 +413,16 @@ export function AppointmentForm({
             className="text-[23px] sm:text-3xl font-semibold leading-tight text-[#28211B]"
           >
 
-            לתיאום פגישת ייעוץ
+            {t('לתיאום פגישת ייעוץ', urgent ? 'Nonurgent requests only' : 'Request a call')}
 
           </h2>
 
           <p className="text-sm text-[#754322] mt-2 leading-relaxed">
 
-            נחזור אליכם בשעות הפעילות. התור ייקבע רק לאחר אישור בשיחה.
+            {urgent && <span className="block font-semibold mb-2">
+              For urgent care, <a href={SITE_CONFIG.phoneHref} className="underline">call the clinic</a>. For a medical emergency in Israel, <a href="tel:101" className="underline">call 101</a>. Do not wait for a callback.
+            </span>}
+            {t('נחזור אליכם בשעות הפעילות. התור ייקבע רק לאחר אישור בשיחה.', 'We’ll call during office hours to discuss your visit. Your appointment is confirmed only after we speak with you.')}
 
           </p>
 
@@ -416,15 +445,15 @@ export function AppointmentForm({
 
             <h3 className="text-2xl font-semibold">
 
-              פנייתכם נקלטה בהצלחה
+              {t('פנייתכם נקלטה בהצלחה', 'We received your request')}
 
             </h3>
 
             <p className="text-sm text-[#66503F]">
 
-              תודה, {form.fullName.trim()}.
-              נחזור אליכם טלפונית לתיאום. עדיין לא נקבע תור.
-              {form.callbackWindow && <span className="block mt-1">זמן השיחה המועדף שבחרתם · {form.callbackWindow}</span>}
+              {t('תודה', 'Thank you')}, {form.fullName.trim()}.
+              {t('נחזור אליכם טלפונית לתיאום. עדיין לא נקבע תור.', 'We’ll call to arrange a visit. Your appointment has not been confirmed yet.')}
+              {form.callbackWindow && <span className="block mt-1">{t('זמן השיחה המועדף שבחרתם', 'Preferred callback time')} · {en ? englishWindows[Number(form.callbackWindow)] : form.callbackWindow}</span>}
 
             </p>
 
@@ -432,7 +461,7 @@ export function AppointmentForm({
 
               <p className="text-xs text-[#66503F]">
 
-                מספר פנייה: {successInfo.referenceId}
+                {t('מספר פנייה:', 'Reference')} {successInfo.referenceId}
 
               </p>
 
@@ -441,7 +470,7 @@ export function AppointmentForm({
             <a
               href={SITE_CONFIG.phoneHref}
               onClick={() =>
-                trackNonPiiEvent('phone_click', {
+                !en && trackNonPiiEvent('phone_click', {
                   pagePath: sourcePageSlug,
                   placement: 'form_success'
                 })
@@ -455,7 +484,7 @@ export function AppointmentForm({
               />
 
               <span dir="ltr">
-                {SITE_CONFIG.phoneDisplay}
+                {t(SITE_CONFIG.phoneDisplay, '+972 2 651 0251')}
               </span>
 
             </a>
@@ -468,7 +497,7 @@ export function AppointmentForm({
                 className="text-sm text-[#93562E] underline cursor-pointer"
               >
 
-                שליחת פנייה נוספת
+                {t('שליחת פנייה נוספת', 'Send another request')}
 
               </button>
 
@@ -480,10 +509,13 @@ export function AppointmentForm({
 
           <form
             onSubmit={handleSubmit}
+            method={en ? 'post' : undefined}
+            action={en ? '/api/crm?action=website-lead' : undefined}
             noValidate
             className="space-y-4"
           >
 
+            {en && <noscript>Enable JavaScript to request a call online, or call +972 2 651 0251.</noscript>}
             {/* Anti-spam field */}
 
             <div className="hidden" aria-hidden="true">
@@ -519,7 +551,7 @@ export function AppointmentForm({
                   className={labelBase}
                 >
 
-                  שם מלא *
+                  {t('שם מלא *', 'Full name *')}
 
                 </label>
 
@@ -528,7 +560,8 @@ export function AppointmentForm({
                   type="text"
                   required
                   autoComplete="name"
-                  placeholder="שם מלא"
+                  placeholder={t('שם מלא', 'Full name')}
+                  maxLength={en ? 120 : undefined}
                   value={form.fullName}
                   onChange={(e) =>
                     setForm((s) => ({
@@ -548,7 +581,7 @@ export function AppointmentForm({
                   className={labelBase}
                 >
 
-                  מספר טלפון *
+                  {t('מספר טלפון *', 'Israeli phone number *')}
 
                 </label>
 
@@ -559,7 +592,8 @@ export function AppointmentForm({
                   autoComplete="tel"
                   inputMode="tel"
                   dir="ltr"
-                  placeholder="050-0000000"
+                  placeholder={t('050-0000000', '05X XXX XXXX or +972…')}
+                  maxLength={en ? 40 : undefined}
                   value={form.phone}
                   onChange={(e) =>
                     setForm((s) => ({
@@ -579,7 +613,7 @@ export function AppointmentForm({
                   className={labelBase}
                 >
 
-                  עיר מגורים
+                  {t('עיר מגורים', 'City (optional)')}
 
                 </label>
 
@@ -587,7 +621,8 @@ export function AppointmentForm({
                   id={`${formId}-city`}
                   type="text"
                   autoComplete="address-level2"
-                  placeholder="ירושלים"
+                  placeholder={t('ירושלים', 'Jerusalem')}
+                  maxLength={en ? 80 : undefined}
                   value={form.city}
                   onChange={(e) =>
                     setForm((s) => ({
@@ -607,7 +642,7 @@ export function AppointmentForm({
                   className={labelBase}
                 >
 
-                  זמן נוח לחזרה
+                  {t('זמן נוח לחזרה', 'Preferred time in Jerusalem')}
 
                 </label>
 
@@ -623,10 +658,10 @@ export function AppointmentForm({
                   className={`${inputBase} cursor-pointer`}
                 >
 
-                  {CALLBACK_WINDOWS.map((win) => (
+                  {CALLBACK_WINDOWS.map((win, index) => en && !englishWindows[index] ? null : (
 
-                    <option key={win} value={win}>
-                      {win}
+                    <option key={win} value={en ? String(index) : win}>
+                      {t(win, englishWindows[index])}
                     </option>
 
                   ))}
@@ -637,6 +672,12 @@ export function AppointmentForm({
 
             </div>
 
+            {en && <p className="text-xs leading-relaxed text-[#66503F]">
+              For a US or other international number, please use{' '}
+              <a className="underline" href={SITE_CONFIG.whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              {' '}or call <a className="underline whitespace-nowrap" href={SITE_CONFIG.phoneHref}>+972 2 651 0251</a>.
+            </p>}
+
             {/* Treatment Selection */}
 
             <div>
@@ -646,7 +687,7 @@ export function AppointmentForm({
                 className={labelBase}
               >
 
-                סוג הטיפול המבוקש
+                {t('סוג הטיפול המבוקש', 'Reason for visit')}
 
               </label>
 
@@ -662,10 +703,10 @@ export function AppointmentForm({
                 className={`${inputBase} cursor-pointer`}
               >
 
-                {VERIFIED_TREATMENT_OPTIONS.map((opt) => (
+                {VERIFIED_TREATMENT_OPTIONS.map((opt, index) => en && index === 10 ? null : (
 
-                  <option key={opt} value={opt}>
-                    {opt}
+                  <option key={opt} value={en ? String(index) : opt}>
+                    {t(opt, englishReasons[index][0])}
                   </option>
 
                 ))}
@@ -694,11 +735,10 @@ export function AppointmentForm({
 
                 <span className="text-[#66503F]">
 
-                  אני מאשר/ת למרפאת AmroDent לחזור אליי
-                  טלפונית לצורך תיאום ייעוץ, ומסכים/ה ל
+                  {t('אני מאשר/ת למרפאת AmroDent לחזור אליי טלפונית לצורך תיאום ייעוץ, ומסכים/ה ל', 'I agree to a call from AmroDent to arrange a consultation and accept the ')}
 
                   <a
-                    href="/privacy"
+                    href={href('/privacy')}
                     onClick={(e) => {
                       if (onNavigate) {
                         e.preventDefault();
@@ -708,11 +748,11 @@ export function AppointmentForm({
                     className="text-[#805331] underline underline-offset-2"
                   >
 
-                    מדיניות הפרטיות
+                    {t('מדיניות הפרטיות', 'privacy policy')}
 
                   </a>
 
-                  . אנא הימנעו ממסירת מידע רפואי רגיש בטופס.
+                  {t('. אנא הימנעו ממסירת מידע רפואי רגיש בטופס.', '. Please leave out sensitive medical information. This form is for nonurgent requests.')}
 
                 </span>
 
@@ -758,7 +798,7 @@ export function AppointmentForm({
                     aria-hidden="true"
                   />
 
-                  שולח פנייה...
+                  {t('שולח פנייה...', 'Sending…')}
 
                 </>
 
@@ -766,10 +806,10 @@ export function AppointmentForm({
 
                 <>
 
-                  שליחת בקשה לייעוץ
+                  {t('שליחת בקשה לייעוץ', 'Request my call')}
 
                   <ArrowLeft
-                    className="w-5 h-5"
+                    className={en ? 'w-5 h-5 rotate-180' : 'w-5 h-5'}
                     aria-hidden="true"
                   />
 
@@ -786,7 +826,7 @@ export function AppointmentForm({
               <a
                 href={SITE_CONFIG.phoneHref}
                 onClick={() =>
-                  trackNonPiiEvent('phone_click', {
+                  !en && trackNonPiiEvent('phone_click', {
                     pagePath: sourcePageSlug,
                     placement: 'form_inline'
                   })
@@ -799,11 +839,11 @@ export function AppointmentForm({
                   aria-hidden="true"
                 />
 
-                <span>או חייגו</span>
+                <span>{t('או חייגו', 'Or call')}</span>
 
                 <span dir="ltr" className="tabular-nums">
 
-                  {SITE_CONFIG.phoneDisplay}
+                  {t(SITE_CONFIG.phoneDisplay, '+972 2 651 0251')}
 
                 </span>
 

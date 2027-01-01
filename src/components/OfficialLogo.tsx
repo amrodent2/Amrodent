@@ -1,3 +1,4 @@
+import {useSiteLanguage} from '../siteLanguage';
 import {ResponsiveImage} from './ResponsiveImage';
 import {OFFICIAL_LOGO} from '../config/mediaManifest';
 
@@ -17,6 +18,7 @@ export function OfficialLogo({
   variant = 'inline',
   className = '',
 }: OfficialLogoProps) {
+  const {t} = useSiteLanguage();
   const isLight = tone === 'light';
   const fullSrc = isLight ? OFFICIAL_LOGO.fullLightPngSrc : OFFICIAL_LOGO.fullPngSrc;
   const markSrc = isLight ? OFFICIAL_LOGO.markLightPngSrc : OFFICIAL_LOGO.markPngSrc;
@@ -29,7 +31,7 @@ export function OfficialLogo({
       <ResponsiveImage
         src={fullSrc}
         sizes="224px"
-        alt={OFFICIAL_LOGO.altHe}
+        alt={t(OFFICIAL_LOGO.altHe, 'AmroDent Dental Clinic, Jerusalem')}
         className={`w-52 md:w-56 max-w-full h-auto object-contain select-none ${className}`}
       />
     );
@@ -38,12 +40,12 @@ export function OfficialLogo({
   return (
     <div
       className={`inline-flex items-center gap-2.5 md:gap-3 shrink-0 select-none ${className}`}
-      aria-label={OFFICIAL_LOGO.altHe}
+      aria-label={t(OFFICIAL_LOGO.altHe, 'AmroDent Dental Clinic, Jerusalem')}
     >
       <ResponsiveImage
         src={markSrc}
         sizes="44px"
-        alt="סמל מרפאת השיניים AmroDent"
+        alt={t('סמל מרפאת השיניים AmroDent', 'AmroDent Dental Clinic logo')}
         aria-hidden="true"
         className="w-10 h-10 md:w-11 md:h-11 object-contain shrink-0"
       />
@@ -59,10 +61,9 @@ export function OfficialLogo({
           <span className={`${copperText} text-[0.95rem] md:text-[1.04rem]`}>ENT</span>
         </span>
         <span className={`text-[9px] md:text-[10px] tracking-wide mt-1 whitespace-nowrap ${mutedText}`}>
-          ד״ר עמרו · המושבה הגרמנית
+          {t('ד״ר עמרו · המושבה הגרמנית', 'Dr. Amro · German Colony')}
         </span>
       </div>
     </div>
   );
 }
-

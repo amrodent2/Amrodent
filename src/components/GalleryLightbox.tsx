@@ -1,3 +1,5 @@
+import {useSiteLanguage} from '../siteLanguage';
+import {englishGallery} from '../data/mediaEnglish';
 import {useEffect, useRef, useState} from 'react';
 import {X, ChevronRight, ChevronLeft, Maximize2} from 'lucide-react';
 import {CLINIC_GALLERY, GalleryMediaItem} from '../config/mediaManifest';
@@ -21,15 +23,17 @@ export function GalleryLightbox({
   const trackRef = useRef<HTMLDivElement>(null);
   const dragState = useRef({isDown: false, startX: 0, scrollLeft: 0, moved: false});
 
-  const visibleItems = limit ? items.slice(0, limit) : items;
+  const {en,t}=useSiteLanguage();
+  const photos=limit?items.slice(0,limit):items;
+  const visibleItems=en?photos.map(englishGallery):photos;
 
   useEffect(() => {
     if (selectedIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedIndex(null);
-      if (e.key === 'ArrowLeft')
+      if (e.key === (en ? 'ArrowRight' : 'ArrowLeft'))
         setSelectedIndex((i) => (i === null ? null : (i + 1) % visibleItems.length));
-      if (e.key === 'ArrowRight')
+      if (e.key === (en ? 'ArrowLeft' : 'ArrowRight'))
         setSelectedIndex((i) =>
           i === null ? null : (i - 1 + visibleItems.length) % visibleItems.length
         );
@@ -113,7 +117,7 @@ export function GalleryLightbox({
               onPointerUp={onPointerUp}
               onPointerLeave={onPointerUp}
               className="no-scrollbar flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 -mx-5 px-5 sm:mx-0 sm:px-1 cursor-grab active:cursor-grabbing select-none"
-              aria-label="קרוסלת תמונות המרפאה"
+              aria-label={t("קרוסלת תמונות המרפאה","Clinic photo gallery")}
             >
               {visibleItems.map((item, idx) => {
                 const isActive = idx === activeSlide;
@@ -128,7 +132,7 @@ export function GalleryLightbox({
                       type="button"
                       onClick={() => openItem(idx)}
                       className="w-full aspect-[4/3] overflow-hidden bg-[#EAE2D3] relative block cursor-pointer group"
-                      aria-label={`הגדלת תמונה: ${item.titleHe}`}
+                      aria-label={`${t('הגדלת תמונה','Enlarge image')}: ${item.titleHe}`}
                     >
                       <ClinicMediaImage
                         authenticSrc={item.localAuthenticSrc}
@@ -143,7 +147,7 @@ export function GalleryLightbox({
                       </span>
                       <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 text-[11px] text-[#F5F0E8] bg-[#161412]/65 backdrop-blur-md px-2.5 py-1 rounded-full">
                         <Maximize2 className="w-3 h-3 text-[#E5B08B]" aria-hidden="true" />
-                        <span>הגדלה</span>
+                        <span>{t("הגדלה","Enlarge")}</span>
                       </span>
                     </button>
                     <figcaption className="p-4 sm:p-5 space-y-1">
@@ -162,30 +166,30 @@ export function GalleryLightbox({
               onClick={() =>
                 scrollToSlide((activeSlide - 1 + visibleItems.length) % visibleItems.length)
               }
-              aria-label="תמונה קודמת"
-              className="hidden md:inline-flex absolute -right-4 top-[36%] z-10 w-11 h-11 rounded-full glass-light items-center justify-center text-[#161412] hover:border-[#A6532F] hover:text-[#A6532F] transition-all cursor-pointer shadow-lg"
+              aria-label={t("תמונה קודמת","Previous photo")}
+              className="hidden md:inline-flex absolute -start-4 top-[36%] z-10 w-11 h-11 rounded-full glass-light items-center justify-center text-[#161412] hover:border-[#A6532F] hover:text-[#A6532F] transition-all cursor-pointer shadow-lg"
             >
-              <ChevronRight className="w-5 h-5" aria-hidden="true" />
+              <ChevronRight className="ltr:rotate-180 w-5 h-5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => scrollToSlide((activeSlide + 1) % visibleItems.length)}
-              aria-label="תמונה הבאה"
-              className="hidden md:inline-flex absolute -left-4 top-[36%] z-10 w-11 h-11 rounded-full glass-light items-center justify-center text-[#161412] hover:border-[#A6532F] hover:text-[#A6532F] transition-all cursor-pointer shadow-lg"
+              aria-label={t("תמונה הבאה","Next photo")}
+              className="hidden md:inline-flex absolute -end-4 top-[36%] z-10 w-11 h-11 rounded-full glass-light items-center justify-center text-[#161412] hover:border-[#A6532F] hover:text-[#A6532F] transition-all cursor-pointer shadow-lg"
             >
-              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              <ChevronLeft className="ltr:rotate-180 w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-1">
-            <div className="flex items-center gap-2" role="tablist" aria-label="בחירת תמונת מרפאה">
+            <div className="flex items-center gap-2" role="tablist" aria-label={t("בחירת תמונת מרפאה","Select a clinic photo")}>
               {visibleItems.map((item, idx) => (
                 <button
                   key={item.id}
                   type="button"
                   role="tab"
                   aria-selected={idx === activeSlide}
-                  aria-label={`תמונה ${idx + 1}: ${item.titleHe}`}
+                  aria-label={`${t('תמונה','Image')} ${idx + 1}: ${item.titleHe}`}
                   onClick={() => scrollToSlide(idx)}
                   className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                     idx === activeSlide
@@ -196,9 +200,9 @@ export function GalleryLightbox({
               ))}
             </div>
             <p className="text-[11px] text-[#7F3E22] inline-flex items-center gap-1.5">
-              <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>החליקו לסיור בחללי המרפאה</span>
-              <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <ChevronRight className="ltr:rotate-180 w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t("החליקו לסיור בחללי המרפאה","Swipe to look around the clinic")}</span>
+              <ChevronLeft className="ltr:rotate-180 w-3.5 h-3.5" aria-hidden="true" />
             </p>
           </div>
         </div>
@@ -214,7 +218,7 @@ export function GalleryLightbox({
                 type="button"
                 onClick={() => setSelectedIndex(idx)}
                 className="w-full aspect-[4/3] overflow-hidden bg-[#EAE2D3] relative block cursor-pointer rounded-2xl"
-                aria-label={`הגדלת תמונה: ${item.titleHe}`}
+                aria-label={`${t('הגדלת תמונה','Enlarge image')}: ${item.titleHe}`}
               >
                 <ClinicMediaImage
                   authenticSrc={item.localAuthenticSrc}
@@ -256,7 +260,7 @@ export function GalleryLightbox({
               <button
                 type="button"
                 onClick={() => setSelectedIndex(null)}
-                aria-label="סגירת תצוגה מוגדלת"
+                aria-label={t("סגירת תצוגה מוגדלת","Close enlarged view")}
                 className="w-11 h-11 rounded-full glass-dark inline-flex items-center justify-center text-[#F7F4EE] hover:text-[#B87345] cursor-pointer shrink-0"
               >
                 <X className="w-6 h-6" aria-hidden="true" />
@@ -279,8 +283,8 @@ export function GalleryLightbox({
                 }
                 className="inline-flex items-center gap-2 hover:text-[#E5B08B] transition-colors cursor-pointer"
               >
-                <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                <span>קודמת</span>
+                <ChevronRight className="ltr:rotate-180 w-4 h-4" aria-hidden="true" />
+                <span>{t("קודמת","Previous")}</span>
               </button>
               <span className="tabular-nums text-[#E8DFD0]/65">
                 {selectedIndex + 1} / {visibleItems.length}
@@ -290,8 +294,8 @@ export function GalleryLightbox({
                 onClick={() => setSelectedIndex((selectedIndex + 1) % visibleItems.length)}
                 className="inline-flex items-center gap-2 hover:text-[#E5B08B] transition-colors cursor-pointer"
               >
-                <span>הבאה</span>
-                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                <span>{t("הבאה","Next")}</span>
+                <ChevronLeft className="ltr:rotate-180 w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>

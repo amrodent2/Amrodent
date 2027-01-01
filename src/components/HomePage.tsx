@@ -1,3 +1,4 @@
+import {EnglishBannerText} from './EnglishBannerText';
 import {StartingPoints} from './PatientTools';
 import {ConsentBanner} from './ConsentBanner';
 import {ResponsiveImage} from './ResponsiveImage';
@@ -24,7 +25,7 @@ import {
   DOCTOR_PORTRAIT,
   PREVIEW_IMAGES,
 } from '../config/mediaManifest';
-import {PAGE_BY_SLUG} from '../data/allPages';
+import {useSiteLanguage} from '../siteLanguage';
 import {ClinicMediaImage} from './ClinicMediaImage';
 import {ClinicVideoPlayer} from './ClinicVideoPlayer';
 import {BeforeAfterShowcase} from './BeforeAfterShowcase';
@@ -39,168 +40,190 @@ interface HomePageProps {
   onBookClick: () => void;
 }
 
-const TRUST_METRICS = [
-  {value: '+12', label: 'שנות ניסיון קליני'},
-  {value: 'מורשה', label: 'שתלים בהסדרי ביטוח'},
-  {value: '1:1', label: 'יחס אישי ותכנון דיגיטלי'},
-  {value: 'חניה', label: 'זמינה למטופלי המרפאה'},
-] as const;
+function homeLists(t: (he: string, english: string) => string) {
+  const TRUST_METRICS = [
+    {value: t('+12', '12+'), label: t('שנות ניסיון קליני', 'Years in practice')},
+    {value: t('מורשה', 'Plans'), label: t('שתלים בהסדרי ביטוח', 'Approved implant provider')},
+    {value: '1:1', label: t('יחס אישי ותכנון דיגיטלי', 'Personal care and digital planning')},
+    {value: t('חניה', 'Parking'), label: t('זמינה למטופלי המרפאה', 'Available for patients')},
+  ] as const;
 
-const TREATMENT_CARDS = [
-  {
-    index: '01',
-    slug: '/dental-implants-jerusalem',
-    title: 'השתלות שיניים בירושלים',
-    subtitle: 'מה מתאים כשחסרה שן אחת או כמה שיניים, ואיך משווים בין תוכניות השתלה?',
-    preview: BRAND_VISUALS.illustrations.singleImplant,
-    alt: 'הדמיית שתל דנטלי יחיד מטיטניום עם כתר זירקוניה אסתטי',
-  },
-  {
-    index: '02',
-    slug: '/full-mouth-rehabilitation-jerusalem',
-    title: 'שיקום הפה בירושלים',
-    subtitle: 'מבדיקת האפשרות לשמר שיניים ועד לתכנון גשר או שיקום לסת שלמה.',
-    preview: BRAND_VISUALS.illustrations.allOn6,
-    alt: 'הדמיית שיקום לסת שלמה בשיטת All-on-6 על גבי שישה שתלים',
-    fitContain: true,
-  },
-  {
-    index: '03',
-    slug: '/all-on-4',
-    title: 'שיקום לסת שלמה — All-on-4',
-    subtitle: 'פתרון קבוע של לסת שלמה על גבי ארבעה שתלים בזוויות מתוכננות מראש.',
-    preview: BRAND_VISUALS.illustrations.allOn4,
-    alt: 'הדמיית שיקום לסת שלמה בשיטת All-on-4 על גבי ארבעה שתלים',
-    fitContain: true,
-  },
-  {
-    index: '04',
-    slug: '/same-day-implants',
-    title: 'שיניים ביום ההשתלה',
-    subtitle: 'שיקום זמני קבוע באותו יום במקרים העומדים בקריטריונים הקליניים.',
-    preview: BRAND_VISUALS.illustrations.sameDay,
-    alt: 'הדמיית העמסה מיידית ביום השתלת השיניים',
-    fitContain: true,
-  },
-  {
-    index: '05',
-    slug: '/bone-grafting',
-    title: 'השתלת עצם והרמת סינוס',
-    subtitle: 'פתרונות כירורגיים מבוקרים לבניית תשתית עצם יציבה לשתלים.',
-    preview: BRAND_VISUALS.illustrations.sinusOpen,
-    alt: 'הדמיית הרמת סינוס פתוחה והשתלת עצם לשתל דנטלי',
-    fitContain: true,
-  },
-  {
-    index: '06',
-    slug: '/deep-sedation',
-    title: 'טיפולי שיניים בטשטוש עמוק',
-    subtitle: 'טשטוש עמוק במרפאה עם רופא מרדים. הרדמה כללית בבית חולים בלבד.',
-    preview: BRAND_VISUALS.illustrations.sedation,
-    alt: 'המחשת טיפול שיניים בסדציה עמוקה תחת פיקוח רפואי',
-    zoomEdge: true,
-  },
-  {
-    index: '07',
-    slug: '/zirconia-crowns',
-    title: 'כתרי זירקוניה',
-    subtitle: 'שחזורים אסתטיים חזקים בעלי שקיפות טבעית והתאמה ממוחשבת.',
-    preview: BRAND_VISUALS.illustrations.zirconia,
-    alt: 'הדמיית כתר זירקוניה אסתטי על גבי שן ושורש',
-    fitContain: true,
-  },
-  {
-    index: '08',
-    slug: '/dental-veneers',
-    title: 'ציפויי חרסינה',
-    subtitle: 'שדרוג מראה החיוך בדיוק גבוה תוך שמירה מרבית על חומר השן.',
-    preview: BRAND_VISUALS.illustrations.veneers,
-    alt: 'הדמיית ציפויי חרסינה דקים לשיפור אסתטיקת השיניים',
-    fitContain: true,
-  },
-  {
-    index: '09',
-    slug: '/clear-aligners',
-    title: 'יישור שיניים שקוף',
-    subtitle: 'קשתיות שקופות המותאמות אישית לאחר סריקה דיגיטלית מדויקת.',
-    preview: BRAND_VISUALS.illustrations.clearAligners,
-    alt: 'המחשת קשתיות שקופות ליישור שיניים דיגיטלי',
-  },
-] as const;
+  const TREATMENT_CARDS = [
+    {
+      index: '01',
+      slug: '/dental-implants-jerusalem',
+      title: t('השתלות שיניים בירושלים', 'Dental implants in Jerusalem'),
+      subtitle: t('מה מתאים כשחסרה שן אחת או כמה שיניים, ואיך משווים בין תוכניות השתלה?', 'Compare your options for replacing one tooth or several missing teeth.'),
+      preview: BRAND_VISUALS.illustrations.singleImplant,
+      alt: t('הדמיית שתל דנטלי יחיד מטיטניום עם כתר זירקוניה אסתטי', 'Illustration of a titanium implant supporting a zirconia crown'),
+    },
+    {
+      index: '02',
+      slug: '/full-mouth-rehabilitation-jerusalem',
+      title: t('שיקום הפה בירושלים', 'Restorative dentistry in Jerusalem'),
+      subtitle: t('מבדיקת האפשרות לשמר שיניים ועד לתכנון גשר או שיקום לסת שלמה.', 'Which teeth can be saved? Explore options from a bridge to a full arch.'),
+      preview: BRAND_VISUALS.illustrations.allOn6,
+      alt: t('הדמיית שיקום לסת שלמה בשיטת All-on-6 על גבי שישה שתלים', 'Illustration of a full-arch bridge on six dental implants'),
+      fitContain: true,
+    },
+    {
+      index: '03',
+      slug: '/all-on-4',
+      title: t('שיקום לסת שלמה — All-on-4', 'All-on-4 dental implants'),
+      subtitle: t('פתרון קבוע של לסת שלמה על גבי ארבעה שתלים בזוויות מתוכננות מראש.', 'Four implants at carefully planned angles support a fixed full-arch bridge.'),
+      preview: BRAND_VISUALS.illustrations.allOn4,
+      alt: t('הדמיית שיקום לסת שלמה בשיטת All-on-4 על גבי ארבעה שתלים', 'Illustration of an All-on-4 bridge supported by four implants'),
+      fitContain: true,
+    },
+    {
+      index: '04',
+      slug: '/same-day-implants',
+      title: t('שיניים ביום ההשתלה', 'Teeth on the day of surgery'),
+      subtitle: t('שיקום זמני קבוע באותו יום במקרים העומדים בקריטריונים הקליניים.', 'Find out when a temporary bridge can be attached on the day of implant surgery.'),
+      preview: BRAND_VISUALS.illustrations.sameDay,
+      alt: t('הדמיית העמסה מיידית ביום השתלת השיניים', 'Illustration of teeth attached to implants on the day of surgery'),
+      fitContain: true,
+    },
+    {
+      index: '05',
+      slug: '/bone-grafting',
+      title: t('השתלת עצם והרמת סינוס', 'Bone grafts and sinus lifts'),
+      subtitle: t('פתרונות כירורגיים מבוקרים לבניית תשתית עצם יציבה לשתלים.', 'How these procedures can build up bone to support dental implants.'),
+      preview: BRAND_VISUALS.illustrations.sinusOpen,
+      alt: t('הדמיית הרמת סינוס פתוחה והשתלת עצם לשתל דנטלי', 'Illustration of a lateral sinus lift and bone graft before implant placement'),
+      fitContain: true,
+    },
+    {
+      index: '06',
+      slug: '/deep-sedation',
+      title: t('טיפולי שיניים בטשטוש עמוק', 'Deep sedation for dental care'),
+      subtitle: t('טשטוש עמוק במרפאה עם רופא מרדים. הרדמה כללית בבית חולים בלבד.', 'An anesthesiologist provides deep sedation at the clinic. General anesthesia requires a hospital.'),
+      preview: BRAND_VISUALS.illustrations.sedation,
+      alt: t('המחשת טיפול שיניים בסדציה עמוקה תחת פיקוח רפואי', 'Illustration of a patient monitored during deep sedation for dental treatment'),
+      zoomEdge: true,
+    },
+    {
+      index: '07',
+      slug: '/zirconia-crowns',
+      title: t('כתרי זירקוניה', 'Zirconia crowns'),
+      subtitle: t('שחזורים אסתטיים חזקים בעלי שקיפות טבעית והתאמה ממוחשבת.', 'Digitally designed crowns that combine strength with a natural appearance.'),
+      preview: BRAND_VISUALS.illustrations.zirconia,
+      alt: t('הדמיית כתר זירקוניה אסתטי על גבי שן ושורש', 'Illustration of a zirconia crown on a natural tooth'),
+      fitContain: true,
+    },
+    {
+      index: '08',
+      slug: '/dental-veneers',
+      title: t('ציפויי חרסינה', 'Porcelain veneers'),
+      subtitle: t('שדרוג מראה החיוך בדיוק גבוה תוך שמירה מרבית על חומר השן.', 'Explore ways to change your smile while preserving natural tooth structure.'),
+      preview: BRAND_VISUALS.illustrations.veneers,
+      alt: t('הדמיית ציפויי חרסינה דקים לשיפור אסתטיקת השיניים', 'Illustration of thin porcelain veneers on front teeth'),
+      fitContain: true,
+    },
+    {
+      index: '09',
+      slug: '/clear-aligners',
+      title: t('יישור שיניים שקוף', 'Clear aligners'),
+      subtitle: t('קשתיות שקופות המותאמות אישית לאחר סריקה דיגיטלית מדויקת.', 'A digital scan guides the design of clear trays that gradually move your teeth.'),
+      preview: BRAND_VISUALS.illustrations.clearAligners,
+      alt: t('המחשת קשתיות שקופות ליישור שיניים דיגיטלי', 'Illustration of custom clear aligners'),
+    },
+  ] as const;
 
-const DIGITAL_WORKFLOW = [
-  {
-    step: '01',
-    title: 'סריקה תוך-פומית',
-    text: 'מודל דיגיטלי מהיר ללא מטבעים לא נוחים.',
-    image: BRAND_VISUALS.illustrations.scanner,
-    alt: 'הדמיית סריקה תוך-פומית דיגיטלית במרפאת AmroDent',
-  },
-  {
-    step: '02',
-    title: 'תכנון תלת-ממדי',
-    text: 'תכנון זווית ומיקום השתלים מראש על בסיס הפניה לצילום CT במכון הדמיה.',
-    image: BRAND_VISUALS.illustrations.planning3d,
-    alt: 'הדמיית תכנון שתלים תלת-ממדי ממוחשב',
-  },
-  {
-    step: '03',
-    title: 'ייצור ממוחשב CAD/CAM',
-    text: 'דיוק גבוה בהתאמת כתרים וגשרי חרסינה וזירקוניה.',
-    image: BRAND_VISUALS.illustrations.cadcam,
-    alt: 'הדמיית עיצוב וייצור כתרים בטכנולוגיית CAD/CAM',
-  },
-] as const;
+  const DIGITAL_WORKFLOW = [
+    {
+      step: '01',
+      title: t('סריקה תוך-פומית', 'Digital impressions'),
+      text: t('מודל דיגיטלי מהיר ללא מטבעים לא נוחים.', 'A small scanner creates a 3D model of your teeth.'),
+      image: BRAND_VISUALS.illustrations.scanner,
+      alt: t('הדמיית סריקה תוך-פומית דיגיטלית במרפאת AmroDent', 'Illustration of a digital scan inside a patient’s mouth'),
+    },
+    {
+      step: '02',
+      title: t('תכנון תלת-ממדי', '3D planning'),
+      text: t('תכנון זווית ומיקום השתלים מראש על בסיס הפניה לצילום CT במכון הדמיה.', 'A CT scan from an imaging center helps plan the position and angle of each implant.'),
+      image: BRAND_VISUALS.illustrations.planning3d,
+      alt: t('הדמיית תכנון שתלים תלת-ממדי ממוחשב', 'Illustration of dental implant positions on a 3D model'),
+    },
+    {
+      step: '03',
+      title: t('ייצור ממוחשב CAD/CAM', 'CAD/CAM fabrication'),
+      text: t('דיוק גבוה בהתאמת כתרים וגשרי חרסינה וזירקוניה.', 'Digital tools help design and fit porcelain and zirconia crowns and bridges.'),
+      image: BRAND_VISUALS.illustrations.cadcam,
+      alt: t('הדמיית עיצוב וייצור כתרים בטכנולוגיית CAD/CAM', 'Illustration of computer-aided crown design and fabrication'),
+    },
+  ] as const;
 
-const FEATURED_ARTICLES = [
-  {
-    slug: '/dental-implants-jerusalem',
-    title: 'השתלות שיניים בירושלים — כל מה שחשוב לדעת לפני שמתחילים',
-    category: 'מדריך השתלות',
-    image: BRAND_VISUALS.illustrations.titaniumBar,
-    alt: 'הדמיית בר טיטניום ממוחשב לשיקום על גבי שתלים דנטליים',
-  },
-  {
-    slug: '/bone-grafting',
-    title: 'הרמת סינוס והשתלת עצם — מתי נדרש הפתרון ואיך הוא עובד',
-    category: 'כירורגיה מתקדמת',
-    image: BRAND_VISUALS.illustrations.boneGraft,
-    alt: 'הדמיית השתלת עצם ובניית תשתית לשתל דנטלי',
-  },
-  {
-    slug: '/digital-dentistry',
-    title: 'תכנון דיגיטלי תלת-ממדי: איך טכנולוגיה מעלה את הדיוק והנוחות',
-    category: 'חדשנות קלינית',
-    image: '/media/images/clinic-6.jpg',
-    alt: 'עמדת התכנון הדיגיטלי במרפאת AmroDent במושבה הגרמנית',
-  },
-  {
-    slug: '/dental-implant-prices',
-    title: 'ממה מורכב מחיר השתלת שיניים ואיך בוחרים נכון?',
-    category: 'שקיפות ועלויות',
-    image: '/media/images/clinic-1.jpg',
-    alt: 'חדר הייעוץ הפרטי והשקוף במרפאת AmroDent ירושלים',
-  },
-] as const;
+  const FEATURED_ARTICLES = [
+    {
+      slug: '/dental-implants-jerusalem',
+      title: t('השתלות שיניים בירושלים — כל מה שחשוב לדעת לפני שמתחילים', 'Dental implants in Jerusalem – what to ask before you start'),
+      category: t('מדריך השתלות', 'Implant guide'),
+      image: BRAND_VISUALS.illustrations.titaniumBar,
+      alt: t('הדמיית בר טיטניום ממוחשב לשיקום על גבי שתלים דנטליים', 'Illustration of a titanium bar for an implant-supported restoration'),
+    },
+    {
+      slug: '/bone-grafting',
+      title: t('הרמת סינוס והשתלת עצם — מתי נדרש הפתרון ואיך הוא עובד', 'When might you need a sinus lift or bone graft?'),
+      category: t('כירורגיה מתקדמת', 'Oral surgery'),
+      image: BRAND_VISUALS.illustrations.boneGraft,
+      alt: t('הדמיית השתלת עצם ובניית תשתית לשתל דנטלי', 'Illustration of bone grafting to prepare the jaw for an implant'),
+    },
+    {
+      slug: '/digital-dentistry',
+      title: t('תכנון דיגיטלי תלת-ממדי: איך טכנולוגיה מעלה את הדיוק והנוחות', 'How 3D planning helps your dentist design treatment'),
+      category: t('חדשנות קלינית', 'Digital dentistry'),
+      image: '/media/images/clinic-6.jpg',
+      alt: t('עמדת התכנון הדיגיטלי במרפאת AmroDent במושבה הגרמנית', 'Digital planning workstation at AmroDent in the German Colony'),
+    },
+    {
+      slug: '/dental-implant-prices',
+      title: t('ממה מורכב מחיר השתלת שיניים ואיך בוחרים נכון?', 'What goes into the cost of a dental implant?'),
+      category: t('שקיפות ועלויות', 'Costs and estimates'),
+      image: '/media/images/clinic-1.jpg',
+      alt: t('חדר הייעוץ הפרטי והשקוף במרפאת AmroDent ירושלים', 'Private consultation room at AmroDent in Jerusalem'),
+    },
+  ] as const;
 
-const SECONDARY_LINKS = [
-  {slug: '/wisdom-tooth-extraction', label: 'עקירת שן בינה כלואה'},
-  {slug: '/digital-dentistry', label: 'מדריך לרפואת שיניים דיגיטלית'},
-  {slug: '/dental-implant-prices', label: 'מידע על עלויות השתלות'},
-  {slug: '/emergency-dentist-jerusalem', label: 'חירום בירושלים'},
-  {slug: '/articles', label: 'לכל המדריכים'},
-] as const;
+  const SECONDARY_LINKS = [
+    {slug: '/wisdom-tooth-extraction', label: t('עקירת שן בינה כלואה', 'Impacted wisdom teeth')},
+    {slug: '/digital-dentistry', label: t('מדריך לרפואת שיניים דיגיטלית', 'Guide to digital dentistry')},
+    {slug: '/dental-implant-prices', label: t('מידע על עלויות השתלות', 'Dental implant costs')},
+    {slug: '/emergency-dentist-jerusalem', label: t('חירום בירושלים', 'Urgent dental care in Jerusalem')},
+    {slug: '/articles', label: t('לכל המדריכים', 'All patient guides')},
+  ] as const;
 
-const JOURNEY_STEPS = [
-  {step: '01', title: 'פגישת היכרות', text: 'הקשבה שקטה לצרכים ולחששות.'},
-  {step: '02', title: 'אבחון ותכנון', text: 'סריקה תוך-פומית והפניה לצילום CT לפי צורך.'},
-  {step: '03', title: 'שקיפות מלאה', text: 'חלופות, לוח זמנים ועלויות ברורות.'},
-  {step: '04', title: 'ביצוע מוקפד', text: 'טיפול מבוקר בתנאים סטריליים.'},
-  {step: '05', title: 'מעקב ותחזוקה', text: 'ליווי ארוך טווח לשמירה על השיקום.'},
-] as const;
+  const JOURNEY_STEPS = [
+    {step: '01', title: t('פגישת היכרות', 'First visit'), text: t('הקשבה שקטה לצרכים ולחששות.', 'Tell us what you need and what concerns you.')},
+    {step: '02', title: t('אבחון ותכנון', 'Exam and planning'), text: t('סריקה תוך-פומית והפניה לצילום CT לפי צורך.', 'Digital scans and a referral for a CT scan if needed.')},
+    {step: '03', title: t('שקיפות מלאה', 'Your options'), text: t('חלופות, לוח זמנים ועלויות ברורות.', 'Compare alternatives, timing and costs.')},
+    {step: '04', title: t('ביצוע מוקפד', 'Treatment'), text: t('טיפול מבוקר בתנאים סטריליים.', 'Carefully planned treatment under sterile conditions.')},
+    {step: '05', title: t('מעקב ותחזוקה', 'Follow-up care'), text: t('ליווי ארוך טווח לשמירה על השיקום.', 'Regular checks help you look after your restoration.')},
+  ] as const;
+
+  return {TRUST_METRICS, TREATMENT_CARDS, DIGITAL_WORKFLOW, FEATURED_ARTICLES, SECONDARY_LINKS, JOURNEY_STEPS};
+}
+
+const insuranceNotes = {
+  menora: 'Ask whether your policy covers the implant, connecting parts and final crown.',
+  harel: 'We can help you check eligibility and prepare paperwork before treatment.',
+  phoenix: 'Ask about prior approval and out-of-pocket costs for implants and restorative care.',
+};
+
+const englishHandouts: Record<string, [string, string]> = {
+  'clinic-brochure': ['About AmroDent', 'Meet Dr. Amro and learn about treatments, technology and insurance.'],
+  'pre-implant': ['Preparing for an implant', 'Medications, meals and getting to the clinic.'],
+  'blood-tests': ['Blood tests before implant surgery', 'Tests your dentist may recommend based on your medical history.'],
+  'post-op': ['Recovery after oral surgery', 'What to expect in the first few days and when to call.'],
+  'surgical-guide': ['Guided implant surgery', 'How scans help your dentist plan and make a surgical guide.'],
+  'fixed-teeth-materials': ['Materials for implant bridges', 'Compare porcelain, zirconia, titanium and attachment options.'],
+  'deep-sedation': ['Preparing for deep sedation', 'How the anesthesiologist monitors you during care and recovery.'],
+};
 
 export function HomePage({onNavigate, onBookClick}: HomePageProps) {
-  const homeData = PAGE_BY_SLUG['/'];
+  const {en, t, href, pages} = useSiteLanguage();
+  const homeData = pages['/'];
+  const {TRUST_METRICS, TREATMENT_CARDS, DIGITAL_WORKFLOW, FEATURED_ARTICLES, SECONDARY_LINKS, JOURNEY_STEPS} = homeLists(t);
   const [showHeroQuote, setShowHeroQuote] = useState(true);
   const [activeDoctorVideo, setActiveDoctorVideo] = useState<'interview' | 'talk'>('interview');
 
@@ -227,18 +250,20 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             <ResponsiveImage
               src="/media/brand/hero-banner-fixed.jpg?v=2"
               sizes="(max-width: 1672px) 100vw, 1672px"
-              alt="חיוך חדש בביטחון מלא — מרפאת השיניים AmroDent, ד״ר סעדאללה עמרו, המושבה הגרמנית ירושלים"
+              alt={t('חיוך חדש בביטחון מלא — מרפאת השיניים AmroDent, ד״ר סעדאללה עמרו, המושבה הגרמנית ירושלים', 'Dr. Saadallah Amro at AmroDent Dental Clinic in Jerusalem’s German Colony')}
               loading="eager"
               fetchPriority="high"
               decoding="async"
               className="w-full h-full object-cover block select-none"
             />
 
+            {en && <EnglishBannerText/>}
+
             {/* Exact pixel-aligned interactive overlay over "צפו בסרטון על המרפאה" */}
             <button
               type="button"
               onClick={scrollToClinicVideo}
-              aria-label="צפו בסרטון על המרפאה"
+              aria-label={t('צפו בסרטון על המרפאה', 'Watch the clinic video')}
               className="absolute left-[5.5%] top-[76%] w-[19.6%] h-[6.8%] rounded-full cursor-pointer transition-all duration-200 hover:bg-[#FFFFFF]/10 hover:ring-1 hover:ring-[#F6D9BE]/65 focus-visible:ring-2 focus-visible:ring-[#F6D9BE]"
             />
 
@@ -246,34 +271,34 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             <button
               type="button"
               onClick={onBookClick}
-              aria-label="בקשה לתיאום פגישת ייעוץ במרפאת AmroDent"
+              aria-label={t('בקשה לתיאום פגישת ייעוץ במרפאת AmroDent', 'Request a consultation at AmroDent')}
               className="absolute left-[26.3%] top-[76%] w-[18.6%] h-[6.8%] rounded-full cursor-pointer transition-all duration-200 hover:bg-[#FFFFFF]/12 hover:ring-1 hover:ring-[#F6D9BE]/80 focus-visible:ring-2 focus-visible:ring-[#F6D9BE]"
             />
           </div>
 
           {/* The doctor's existing message, animated independently of the hero photograph. */}
           {showHeroQuote && (
-            <aside className="hero-doctor-quote" dir="rtl" aria-label="מסר אישי מד״ר עמרו">
+            <aside className="hero-doctor-quote" dir={en ? 'ltr' : 'rtl'} aria-label={t('מסר אישי מד״ר עמרו', 'A message from Dr. Amro')}>
               <button
                 type="button"
                 onClick={() => setShowHeroQuote(false)}
-                aria-label="סגירת המסר האישי"
+                aria-label={t('סגירת המסר האישי', 'Close the message')}
                 className="hero-doctor-quote-close"
               >
                 <X size={18} aria-hidden="true" />
               </button>
-              <span className="hero-doctor-quote-mark" aria-hidden="true">״</span>
+              <span className="hero-doctor-quote-mark" aria-hidden="true">{t('״', '“')}</span>
               <blockquote className="hero-doctor-quote-text">
-                המטרה שלי היא לא רק לטפל בשיניים – אלא להחזיר לכם את איכות החיים, הביטחון והחיוך שאתם מגדירים.
+                {t('המטרה שלי היא לא רק לטפל בשיניים – אלא להחזיר לכם את איכות החיים, הביטחון והחיוך שאתם מגדירים.', 'My goal is to help you regain your quality of life, your confidence and the smile you want.')}
               </blockquote>
               <div className="hero-doctor-quote-signature">
                 <ResponsiveImage
                   src={BRAND_VISUALS.signature}
                   sizes="100px"
-                  alt="חתימת ד״ר עמרו"
+                  alt={t('חתימת ד״ר עמרו', 'Dr. Amro’s signature')}
                   className="hero-doctor-quote-ink w-auto h-12 sm:h-14 object-contain"
                 />
-                <span>ד״ר עמרו</span>
+                <span>{t('ד״ר עמרו', 'Dr. Amro')}</span>
               </div>
             </aside>
           )}
@@ -288,7 +313,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               className="btn-copper-glow w-full px-6 py-3.5 rounded-full inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#FFFFFF] cursor-pointer"
             >
               <Calendar className="w-4 h-4" aria-hidden="true" />
-              <span>בקשה לתיאום ייעוץ</span>
+              <span>{t('בקשה לתיאום ייעוץ', 'Request a consultation')}</span>
             </button>
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -297,18 +322,18 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 className="glass-dark px-4 py-3 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#F5F0E8] cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 text-[#E5B08B]" aria-hidden="true" />
-                <span>סרטון המרפאה</span>
+                <span>{t('סרטון המרפאה', 'Clinic video')}</span>
               </button>
               {SITE_CONFIG.whatsappHref && (
                 <a
                   href={SITE_CONFIG.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackNonPiiEvent('whatsapp_click', {pagePath: '/', placement: 'hero_mobile'})}
+                  onClick={en ? undefined : () => trackNonPiiEvent('whatsapp_click', {pagePath: '/', placement: 'hero_mobile'})}
                   className="glass-dark px-4 py-3 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#F5F0E8]"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-[#E5B08B]" aria-hidden="true" />
-                  <span>וואטסאפ מהיר</span>
+                  <span>{t('וואטסאפ מהיר', 'WhatsApp')}</span>
                 </a>
               )}
             </div>
@@ -326,15 +351,15 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="max-w-5xl mx-auto space-y-5">
           <div className="text-center space-y-2">
             <p className="text-[11px] tracking-[0.25em] text-[#D9AD87]">AMRODENT · JERUSALEM</p>
-            <h2 className="font-display text-2xl md:text-4xl font-medium text-[#F7F4EE]">הכירו את מרפאת AmroDent</h2>
-            <p className="text-xs md:text-sm text-[#E8DFD0]/80">רפואת שיניים מתקדמת באווירה אישית</p>
+            <h2 className="font-display text-2xl md:text-4xl font-medium text-[#F7F4EE]">{t('הכירו את מרפאת AmroDent', 'Welcome to AmroDent')}</h2>
+            <p className="text-xs md:text-sm text-[#E8DFD0]/80">{t('רפואת שיניים מתקדמת באווירה אישית', 'A look inside our dental clinic in Jerusalem’s German Colony')}</p>
           </div>
           <div className="rounded-[24px] p-2 sm:p-3 bg-gradient-to-br from-[#E5B08B]/40 via-[#FFFFFF]/5 to-[#B87345]/30 border border-[#E5B08B]/40 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)] backdrop-blur-xl">
             <ClinicVideoPlayer video={CLINIC_VIDEOS.clinicPromo} theme="dark" compactCaption />
           </div>
           <button type="button" onClick={onBookClick} className="btn-copper-glow w-full sm:w-auto mx-auto flex items-center justify-center gap-2 px-8 py-4 rounded-full text-sm font-semibold text-white cursor-pointer">
             <Calendar className="w-4 h-4" aria-hidden="true" />
-            לתיאום פגישת ייעוץ
+            {t('לתיאום פגישת ייעוץ', 'Request a consultation')}
           </button>
         </div>
       </section>
@@ -342,7 +367,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       <section className="bg-gradient-to-b from-[#211914] to-[#EFE3D4]">
         {/* FLOATING FROSTED GLASS 4-METRIC TRUST BAR (100% Verified Facts) */}
         <div className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-6 md:pt-5 md:pb-8">
-          <div className="glass-trust-bar rounded-2xl md:rounded-full px-4 py-5 sm:px-8 sm:py-5 grid grid-cols-2 md:grid-cols-4 gap-y-5 md:gap-y-0 md:divide-x md:divide-x-reverse md:divide-[#F5F0E8]/18 text-center">
+          <div className="glass-trust-bar rounded-2xl md:rounded-full px-4 py-5 sm:px-8 sm:py-5 grid grid-cols-2 md:grid-cols-4 gap-y-5 md:gap-y-0 md:divide-x rtl:rtl:md:divide-x-reverse md:divide-[#F5F0E8]/18 text-center">
             {TRUST_METRICS.map((metric) => (
               <div key={metric.label} className="px-2 sm:px-4 space-y-1">
                 <p className="font-display text-2xl sm:text-3xl md:text-4xl font-medium tabular-nums bg-gradient-to-b from-[#F7E5D2] to-[#D48D60] bg-clip-text text-transparent leading-none">
@@ -377,7 +402,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   <ResponsiveImage
                     src={BRAND_VISUALS.germanColonyBackdrop}
                     sizes="(max-width: 639px) 270px, (max-width: 1023px) 336px, 396px"
-                    alt="אווירת המושבה הגרמנית ועמק רפאים בירושלים"
+                    alt={t('אווירת המושבה הגרמנית ועמק רפאים בירושלים', 'Emek Refaim Street in Jerusalem’s German Colony')}
                     loading="lazy"
                     className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-[center_42%] blur-[0.8px] scale-[1.03] brightness-[0.94] contrast-[1.04] saturate-[0.9]"
                   />
@@ -400,7 +425,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   <ResponsiveImage
                     src={DOCTOR_PORTRAIT.heroTransparentCutout}
                     sizes="(max-width: 639px) 249px, (max-width: 1023px) 310px, 365px"
-                    alt={DOCTOR_PORTRAIT.altHe}
+                    alt={t(DOCTOR_PORTRAIT.altHe, 'Dr. Saadallah Amro at AmroDent in Jerusalem')}
                     loading="lazy"
                     className="relative z-10 w-[92%] h-auto max-h-[89%] object-contain object-bottom block brightness-[0.98] contrast-[1.03] saturate-[0.96] drop-shadow-[0_20px_36px_rgba(18,12,8,0.48)]"
                   />
@@ -412,7 +437,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   <div className="absolute bottom-4 inset-x-4 z-30 flex items-center justify-center">
                     <span className="glass-dark-subtle rounded-full px-4 py-1.5 text-[10px] sm:text-[11px] tracking-wide text-[#F6E4CE] inline-flex items-center gap-1.5 border border-[#E5B08B]/28">
                       <MapPin className="w-3 h-3 text-[#E5B08B] shrink-0" aria-hidden="true" />
-                      <span>עמק רפאים · המושבה הגרמנית, ירושלים</span>
+                      <span>{t('עמק רפאים · המושבה הגרמנית, ירושלים', 'Emek Refaim · German Colony, Jerusalem')}</span>
                     </span>
                   </div>
                 </div>
@@ -420,35 +445,35 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             </div>
 
             <div className="lg:col-span-7 space-y-6 max-w-2xl mx-auto lg:mx-0">
-              <div className="space-y-3 text-center lg:text-right">
+              <div className="space-y-3 text-center lg:text-start">
                 <p className="inline-flex items-center gap-2 text-xs tracking-[0.14em] text-[#7F3E22] font-semibold">
                   <span className="w-5 h-px bg-[#B47848]/70 hidden sm:inline-block" aria-hidden="true" />
-                  <span>הכירו את הרופא</span>
+                  <span>{t('הכירו את הרופא', 'Meet your dentist')}</span>
                   <span className="w-5 h-px bg-[#B47848]/70 sm:hidden" aria-hidden="true" />
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-medium text-[#161412] leading-[1.16]">
-                  מאחורי כל חיוך, <span className="text-[#A6532F]">יש אדם.</span>
+                  {t('מאחורי כל חיוך, ', 'Behind every smile ')}<span className="text-[#A6532F]">{t('יש אדם.', 'is a person.')}</span>
                 </h2>
                 <p className="text-sm md:text-base text-[#5A4F46] leading-[1.85] max-w-xl mx-auto lg:mx-0">
-                  {SITE_CONFIG.doctorNameHe} — רופא שיניים ומייסד מרפאת AmroDent במושבה הגרמנית בירושלים, עם ניסיון קליני של כ-12 שנה בהשתלות שיניים, שיקום הפה ואסתטיקה דנטלית.
+                  {en ? 'Dr. Saadallah Amro founded AmroDent in Jerusalem’s German Colony. He has about 12 years of clinical experience in dental implants, restorative care and cosmetic dentistry.' : <>{SITE_CONFIG.doctorNameHe} — רופא שיניים ומייסד מרפאת AmroDent במושבה הגרמנית בירושלים, עם ניסיון קליני של כ-12 שנה בהשתלות שיניים, שיקום הפה ואסתטיקה דנטלית.</>}
                 </p>
               </div>
 
               {/* Clean Structured Glass Credential Strip */}
-              <div className="glass-editorial rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-7 text-center sm:text-right">
-                <div className="flex flex-col items-center sm:items-start shrink-0 sm:pl-7 sm:border-l border-[#D9BD91]/55">
+              <div className="glass-editorial rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4 sm:gap-7 text-center sm:text-start">
+                <div className="flex flex-col items-center sm:items-start shrink-0 sm:pe-7 sm:border-e border-[#D9BD91]/55">
                   <span className="font-display text-4xl sm:text-5xl font-medium text-[#A6532F] tabular-nums leading-none">
                     12
                   </span>
                   <span className="text-xs font-medium text-[#242321] mt-1.5 whitespace-nowrap">
-                    שנות ניסיון קליני
+                    {t('שנות ניסיון קליני', 'Years in practice')}
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-[#544A41] leading-[1.75] pt-3 sm:pt-0 border-t sm:border-t-0 border-[#D9BD91]/40">
-                  {SITE_CONFIG.educationHe}
+                  {t(SITE_CONFIG.educationHe, 'Advanced training at Hadassah and Tel Aviv University, including digital treatment planning')}
                   <span className="block mt-2">
-                    רישיון רופא שיניים מס׳ <bdi>{SITE_CONFIG.dentalLicense}</bdi>
-                    {' · '}<a href={SITE_CONFIG.ministryLicenseUrl} className="underline underline-offset-4 text-[#7F3E22]">בדיקת רישיון במאגר משרד הבריאות</a>
+                    {t('רישיון רופא שיניים מס׳', 'Dental license no.')} <bdi>{SITE_CONFIG.dentalLicense}</bdi>
+                    {' · '}<a href={SITE_CONFIG.ministryLicenseUrl} className="underline underline-offset-4 text-[#7F3E22]">{t('בדיקת רישיון במאגר משרד הבריאות', 'Check the Ministry of Health registry')}</a>
                   </span>
                 </p>
               </div>
@@ -459,18 +484,18 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   aria-hidden="true"
                   className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-gradient-to-l from-transparent via-[#B47848]/65 to-transparent"
                 />
-                <div className="space-y-2.5 text-center sm:text-right">
+                <div className="space-y-2.5 text-center sm:text-start">
                   <span
                     aria-hidden="true"
                     className="font-display text-4xl leading-none text-[#B47848]/70 block select-none h-6"
                   >
-                    ״
+                    {t('״', '“')}
                   </span>
                   <blockquote className="font-display text-xl sm:text-[1.6rem] md:text-[1.72rem] font-normal leading-[1.62] text-[#1D1916]">
-                    אני מאמין שטיפול איכותי מתחיל בהקשבה, ביחס אישי ובאמון. חשוב לי שתרגישו שאתם בידיים טובות.
+                    {t('אני מאמין שטיפול איכותי מתחיל בהקשבה, ביחס אישי ובאמון. חשוב לי שתרגישו שאתם בידיים טובות.', 'I believe good care begins with listening, personal attention and trust. I want you to feel you’re in good hands.')}
                   </blockquote>
                   <p className="font-handwritten text-base sm:text-lg text-[#8F532C] pt-1">
-                    האמון שלכם הוא האחריות שלנו.
+                    {t('האמון שלכם הוא האחריות שלנו.', 'We take your trust seriously.')}
                   </p>
                 </div>
 
@@ -479,26 +504,26 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     <ResponsiveImage
                       src={BRAND_VISUALS.signature}
                       sizes="90px"
-                      alt="חתימת ד״ר סעדאללה עמרו"
+                      alt={t('חתימת ד״ר סעדאללה עמרו', 'Dr. Saadallah Amro’s signature')}
                       className="h-12 sm:h-14 w-auto object-contain opacity-90 mix-blend-multiply"
                     />
-                    <div className="text-center sm:text-right leading-tight">
+                    <div className="text-center sm:text-start leading-tight">
                       <p className="font-display text-sm font-medium text-[#1D1916]">
-                        {SITE_CONFIG.doctorNameHe}
+                        {t(SITE_CONFIG.doctorNameHe, SITE_CONFIG.doctorNameEn)}
                       </p>
                       <p dir="ltr" className="text-[11px] text-[#7A6B5D] tracking-wide mt-0.5">
-                        Dr. Saadallah Amro
+                        {t('Dr. Saadallah Amro', 'Dentist and founder of AmroDent')}
                       </p>
                     </div>
                   </div>
 
                   <a
-                    href="/about-dr-amro"
+                    href={href('/about-dr-amro')}
                     onClick={(e) => go(e, '/about-dr-amro')}
                     className="btn-copper-glow px-6 py-3 rounded-full text-[#FFFFFF] text-xs font-medium inline-flex items-center justify-center gap-2 transition-all w-full sm:w-auto"
                   >
-                    <span>הכירו את ד״ר סעדאללה עמרו, רופא שיניים בירושלים</span>
-                    <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t('הכירו את ד״ר סעדאללה עמרו, רופא שיניים בירושלים', 'Meet Dr. Amro, your dentist in Jerusalem')}</span>
+                    <ArrowLeft className="ltr:rotate-180 w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -512,18 +537,18 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 <ResponsiveImage
                   src={CLINIC_POSTERS.planning.src}
                   sizes="(max-width: 639px) calc(100vw - 70px), 176px"
-                  alt={CLINIC_POSTERS.planning.altHe}
+                  alt={t(CLINIC_POSTERS.planning.altHe, 'AmroDent poster illustrating 3D implant planning')}
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="space-y-2 p-2 sm:p-0 text-center sm:text-right">
-                <p className="text-[11px] text-[#7F3E22] font-medium">אבחון ותכנון ממוחשב</p>
+              <div className="space-y-2 p-2 sm:p-0 text-center sm:text-start">
+                <p className="text-[11px] text-[#7F3E22] font-medium">{t('אבחון ותכנון ממוחשב', 'Digital assessment')}</p>
                 <h3 className="font-display text-2xl font-normal text-[#161412]">
-                  {CLINIC_POSTERS.planning.titleHe}
+                  {t(CLINIC_POSTERS.planning.titleHe, 'A close look at implant placement')}
                 </h3>
                 <p className="text-xs leading-relaxed text-[#5A4F46]">
-                  סריקה תוך-פומית וסימולציית עמדת השתל על בסיס צילום CT (בהפניה למכון הדמיה חיצוני) עוד לפני תחילת הטיפול.
+                  {t('סריקה תוך-פומית וסימולציית עמדת השתל על בסיס צילום CT (בהפניה למכון הדמיה חיצוני) עוד לפני תחילת הטיפול.', 'We combine a scan of your teeth with a CT scan from an imaging center to plan implant positions before surgery.')}
                 </p>
               </div>
             </div>
@@ -533,18 +558,18 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 <ResponsiveImage
                   src={CLINIC_POSTERS.complex.src}
                   sizes="(max-width: 639px) calc(100vw - 70px), 176px"
-                  alt={CLINIC_POSTERS.complex.altHe}
+                  alt={t(CLINIC_POSTERS.complex.altHe, 'AmroDent poster on complex restorative care')}
                   loading="lazy"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="space-y-2 p-2 sm:p-0 text-center sm:text-right">
-                <p className="text-[11px] text-[#7F3E22] font-medium">כירורגיה ושיקום מורכב</p>
+              <div className="space-y-2 p-2 sm:p-0 text-center sm:text-start">
+                <p className="text-[11px] text-[#7F3E22] font-medium">{t('כירורגיה ושיקום מורכב', 'Surgery and restorative care')}</p>
                 <h3 className="font-display text-2xl font-normal text-[#161412]">
-                  {CLINIC_POSTERS.complex.titleHe}
+                  {t(CLINIC_POSTERS.complex.titleHe, 'Planning complex cases')}
                 </h3>
                 <p className="text-xs leading-relaxed text-[#5A4F46]">
-                  פתרונות מותאמים גם במקרים של חוסר עצם, הרמת סינוס ושיקום לסת מלאה.
+                  {t('פתרונות מותאמים גם במקרים של חוסר עצם, הרמת סינוס ושיקום לסת מלאה.', 'Treatment planning for patients with bone loss or those considering a sinus lift or a full-arch restoration.')}
                 </p>
               </div>
             </div>
@@ -567,39 +592,39 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               <div className="flex flex-wrap items-center gap-3">
                 <p className="inline-flex items-center gap-2 text-xs text-[#E5B08B] tracking-wide font-medium">
                   <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                  <span>הסדרי ביטוח שיניים בירושלים</span>
+                  <span>{t('הסדרי ביטוח שיניים בירושלים', 'Dental insurance in Jerusalem')}</span>
                 </p>
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#C8764B]/26 border border-[#E5B08B]/55 text-[11px] font-semibold text-[#FBE9D4]">
-                  מורשה שתלים · ירושלים
+                  {t('מורשה שתלים · ירושלים', 'Approved implant provider')}
                 </span>
               </div>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#FFFFFF] leading-tight">
-                עובדים עם מנורה מבטחים, הראל והפניקס
+                {t('עובדים עם מנורה מבטחים, הראל והפניקס', 'Menora Mivtachim, Harel and The Phoenix')}
               </h2>
               <p className="text-sm md:text-base text-[#F0E9DF]/85 leading-relaxed">
-                {SITE_CONFIG.doctorNameHe} — <strong className="text-[#FFFFFF] font-semibold">מורשה שתלים בירושלים</strong> ({SITE_CONFIG.insuranceAuthorizedHe}). אנו מלווים מבוטחי מנורה מבטחים, הראל והפניקס בבדיקת הזכאות ובהסדרת המסמכים מראש בצורה פשוטה ושקופה.
+                {en ? <>{SITE_CONFIG.doctorNameEn} is an <strong className="text-[#FFFFFF] font-semibold">approved implant provider in Jerusalem</strong> under arrangements with these three insurers. We can help you check your benefits and prepare the forms your plan requires.</> : <>{SITE_CONFIG.doctorNameHe} — <strong className="text-[#FFFFFF] font-semibold">מורשה שתלים בירושלים</strong> ({SITE_CONFIG.insuranceAuthorizedHe}). אנו מלווים מבוטחי מנורה מבטחים, הראל והפניקס בבדיקת הזכאות ובהסדרת המסמכים מראש בצורה פשוטה ושקופה.</>}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
               {SITE_CONFIG.whatsappHref && (
                 <a
-                  href={`${SITE_CONFIG.whatsappHref}?text=${encodeURIComponent('שלום מרפאת AmroDent, אשמח לבדוק זכאות לטיפול בהסדר ביטוח (מנורה מבטחים / הראל / הפניקס).')}`}
+                  href={`${SITE_CONFIG.whatsappHref}?text=${encodeURIComponent(t('שלום מרפאת AmroDent, אשמח לבדוק זכאות לטיפול בהסדר ביטוח (מנורה מבטחים / הראל / הפניקס).', 'Hello AmroDent, could you help me check my dental insurance coverage?'))}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => trackNonPiiEvent('whatsapp_click', {pagePath: '/', placement: 'insurance_section'})}
+                  onClick={en ? undefined : () => trackNonPiiEvent('whatsapp_click', {pagePath: '/', placement: 'insurance_section'})}
                   className="btn-copper-glow px-7 py-3.5 rounded-full inline-flex items-center justify-center gap-2 text-xs font-semibold text-[#FFFFFF] whitespace-nowrap shrink-0"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>בדיקת זכאות ביטוחית בוואטסאפ</span>
+                  <span>{t('בדיקת זכאות ביטוחית בוואטסאפ', 'Ask about coverage on WhatsApp')}</span>
                 </a>
               )}
               <a
-                href="/insurance-jerusalem"
+                href={href('/insurance-jerusalem')}
                 onClick={(e) => go(e, '/insurance-jerusalem')}
                 className="px-6 py-3.5 rounded-full border border-[#E5B08B]/45 text-xs font-medium text-[#F5F0E8] hover:bg-[#FFFFFF]/10 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
               >
-                <span>למידע המלא על הסדרי הביטוח</span>
-                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t('למידע המלא על הסדרי הביטוח', 'Dental insurance details')}</span>
+                <ArrowLeft className="ltr:rotate-180 w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -614,7 +639,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[11px] tabular-nums text-[#E5B08B] inline-flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#D48D60]" aria-hidden="true" />
-                      <span>0{idx + 1} · מורשה שתלים</span>
+                      <span>0{idx + 1} · {t('מורשה שתלים', 'Implant provider')}</span>
                     </span>
                     <span dir="ltr" className="text-[10px] tracking-[0.12em] uppercase text-[#F0E9DF]/55">
                       {partner.nameEn}
@@ -624,24 +649,24 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     <ResponsiveImage
                       src={partner.logoSrc}
                       sizes="160px"
-                      alt={partner.logoAltHe}
+                      alt={t(partner.logoAltHe, partner.nameEn + ' logo')}
                       loading="lazy"
                       className="max-h-14 sm:max-h-16 w-auto h-auto max-w-full object-contain block"
                     />
                   </div>
                   <p className="font-display text-2xl font-normal text-[#FFFFFF] pt-1">
-                    {partner.nameHe} — ירושלים
+                    {t(partner.nameHe, partner.nameEn)} — {t('ירושלים', 'Jerusalem')}
                   </p>
                 </div>
                 <p className="text-xs sm:text-sm text-[#F0E9DF]/80 leading-relaxed pt-3.5 border-t border-[#F5F0E8]/12">
-                  {partner.noteHe}
+                  {t(partner.noteHe, insuranceNotes[partner.key])}
                 </p>
               </div>
             ))}
           </div>
 
           <p className="text-[11px] text-[#F0E9DF]/65 leading-relaxed">
-            * הכיסוי הביטוחי, ההשתתפות העצמית ותנאי ההסדר כפופים לפוליסה האישית של כל מטופל ולאישור חברת הביטוח הרלוונטית (מנורה מבטחים, הראל, הפניקס). הלוגואים מוצגים לצורך זיהוי חברות הביטוח בלבד והזכויות בהם שמורות לבעליהם.
+            {t('* הכיסוי הביטוחי, ההשתתפות העצמית ותנאי ההסדר כפופים לפוליסה האישית של כל מטופל ולאישור חברת הביטוח הרלוונטית (מנורה מבטחים, הראל, הפניקס). הלוגואים מוצגים לצורך זיהוי חברות הביטוח בלבד והזכויות בהם שמורות לבעליהם.', '* Coverage, out-of-pocket costs and eligibility depend on your policy and insurer approval. Logos identify the insurance companies and belong to their respective owners.')}
           </p>
         </div>
       </section>
@@ -655,12 +680,12 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="space-y-2.5 max-w-2xl">
-              <p className="text-xs text-[#E5B08B] tracking-wide font-medium">תוצאות אמיתיות מהמרפאה</p>
+              <p className="text-xs text-[#E5B08B] tracking-wide font-medium">{t('תוצאות אמיתיות מהמרפאה', 'Cases from our clinic')}</p>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#FFFFFF]">
-                לפני ואחרי — חיוכים שמדברים בעד עצמם
+                {t('לפני ואחרי — חיוכים שמדברים בעד עצמם', 'Before and after treatment')}
               </h2>
               <p className="text-sm text-[#F0E9DF]/76">
-                לחצו על כל מקרה לצפייה מלאה ומוגדלת בתוצאות הטיפול.
+                {t('לחצו על כל מקרה לצפייה מלאה ומוגדלת בתוצאות הטיפול.', 'Select a case for a closer look. Individual results vary.')}
               </p>
             </div>
             <button
@@ -668,7 +693,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               onClick={onBookClick}
               className="btn-copper-glow px-7 py-3 rounded-full text-xs font-semibold text-[#FFFFFF] self-start md:self-auto cursor-pointer whitespace-nowrap shrink-0"
             >
-              לפגישת ייעוץ אישית
+              {t('לפגישת ייעוץ אישית', 'Request a consultation')}
             </button>
           </div>
 
@@ -686,14 +711,14 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             <div className="space-y-2.5">
               <p className="inline-flex items-center gap-2 text-xs text-[#E5B08B] tracking-wide font-medium">
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>סרטוני הסבר והיכרות מהמרפאה</span>
+                <span>{t('סרטוני הסבר והיכרות מהמרפאה', 'Videos from AmroDent')}</span>
               </p>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#FFFFFF]">
-                להכיר את המרפאה, הרופא והמטופלים
+                {t('להכיר את המרפאה, הרופא והמטופלים', 'Meet Dr. Amro and hear from our patients')}
               </h2>
             </div>
             <div className="space-y-2">
-              <p className="text-[11px] text-[#E5B08B]/85 font-medium">עקבו אחרינו ברשתות</p>
+              <p className="text-[11px] text-[#E5B08B]/85 font-medium">{t('עקבו אחרינו ברשתות', 'Follow us')}</p>
               <SocialLinksBar
                 currentSlug="/"
                 placement="videos_section"
@@ -707,11 +732,11 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
             <div className="glass-dark rounded-3xl p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-[#E5B08B] font-medium">ד״ר עמרו מדבר</p>
+                <p className="text-xs text-[#E5B08B] font-medium">{t('ד״ר עמרו מדבר', 'Dr. Amro')}</p>
                 <div
                   className="inline-flex items-center gap-1 p-0.5 rounded-full bg-[#FFFFFF]/10"
                   role="tablist"
-                  aria-label="סרטוני ד״ר עמרו"
+                  aria-label={t('סרטוני ד״ר עמרו', 'Videos with Dr. Amro')}
                 >
                   <button
                     type="button"
@@ -724,7 +749,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                         : 'text-[#F5F0E8]/80 hover:text-[#FFFFFF]'
                     }`}
                   >
-                    ריאיון
+                    {t('ריאיון', 'Interview')}
                   </button>
                   <button
                     type="button"
@@ -737,7 +762,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                         : 'text-[#F5F0E8]/80 hover:text-[#FFFFFF]'
                     }`}
                   >
-                    הסבר
+                    {t('הסבר', 'Talk')}
                   </button>
                 </div>
               </div>
@@ -755,14 +780,14 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
 
             <div className="glass-dark rounded-3xl p-5 space-y-4">
               <p className="text-xs text-[#E5B08B] text-center font-medium">
-                עדות מצולמת · אופיר ביטון
+                {t('עדות מצולמת · אופיר ביטון', 'Patient story · Ofir Biton')}
               </p>
               <ClinicVideoPlayer video={CLINIC_VIDEOS.testimonialOfir} theme="dark" compactCaption />
             </div>
 
             <div className="glass-dark rounded-3xl p-5 space-y-4">
               <p className="text-xs text-[#E5B08B] text-center font-medium">
-                סרטון קליני · השתלות שיניים
+                {t('סרטון קליני · השתלות שיניים', 'Clinical video · Dental implants')}
               </p>
               <ClinicVideoPlayer video={CLINIC_VIDEOS.dentalImplants} theme="dark" compactCaption />
             </div>
@@ -775,19 +800,19 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-12 md:space-y-14">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="space-y-2.5 max-w-2xl">
-              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">הטיפולים שלנו</p>
+              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">{t('הטיפולים שלנו', 'Our treatments')}</p>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#161412]">
-                טיפולי שיניים במושבה הגרמנית בירושלים
+                {t('טיפולי שיניים במושבה הגרמנית בירושלים', 'Dental care in Jerusalem’s German Colony')}
               </h2>
               <p className="text-sm text-[#5A4F46] leading-relaxed">
-                בחרו טיפול כדי לקרוא על הבדיקה, החלופות והשאלות שכדאי להביא לפגישה.
+                {t('בחרו טיפול כדי לקרוא על הבדיקה, החלופות והשאלות שכדאי להביא לפגישה.', 'Choose a treatment to see what your dentist checks, which alternatives to consider and what to ask at your visit.')}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#5A4F46]">
               {SECONDARY_LINKS.map((link) => (
                 <a
                   key={link.slug}
-                  href={link.slug}
+                  href={href(link.slug)}
                   onClick={(e) => go(e, link.slug)}
                   className="hover:text-[#7F3E22] transition-colors underline underline-offset-4 decoration-[#DBC6B7] hover:decoration-[#A6532F]"
                 >
@@ -801,7 +826,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             {TREATMENT_CARDS.map((card) => (
               <a
                 key={card.slug}
-                href={card.slug}
+                href={href(card.slug)}
                 onClick={(e) => go(e, card.slug)}
                 className="group glass-light rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-[#A6532F]/55 hover:shadow-[0_24px_50px_-24px_rgba(166,83,47,0.28)]"
               >
@@ -829,7 +854,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                       className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161412]/38 via-transparent to-transparent"
                     />
                   )}
-                  <span className="absolute top-3 right-3 text-[11px] tabular-nums text-[#F5F0E8] bg-[#161412]/62 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-[#F5F0E8]/18">
+                  <span className="absolute top-3 start-3 text-[11px] tabular-nums text-[#F5F0E8] bg-[#161412]/62 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-[#F5F0E8]/18">
                     {card.index}
                   </span>
                 </div>
@@ -842,9 +867,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     <p className="text-xs leading-[1.7] text-[#5A4F46]">{card.subtitle}</p>
                   </div>
                   <div className="flex items-center justify-between pt-3 border-t border-[#DBC6B7]/60 text-xs font-medium text-[#7F3E22]">
-                    <span>לפרטי הטיפול</span>
+                    <span>{t('לפרטי הטיפול', 'Explore this treatment')}</span>
                     <ArrowLeft
-                      className="w-3.5 h-3.5 transition-transform duration-300 group-hover:-translate-x-1"
+                      className="ltr:rotate-180 w-3.5 h-3.5 transition-transform duration-300 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1"
                       aria-hidden="true"
                     />
                   </div>
@@ -853,8 +878,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             ))}
           </div>
 
-          <p className="text-[11px] text-[#5A4F46]/80 text-center sm:text-right">
-            * הדמיות הטיפולים מוצגות להמחשה בלבד ואינן מחליפות ייעוץ ואבחון רפואי אישי במרפאה.
+          <p className="text-[11px] text-[#5A4F46]/80 text-center sm:text-start">
+            {t('* הדמיות הטיפולים מוצגות להמחשה בלבד ואינן מחליפות ייעוץ ואבחון רפואי אישי במרפאה.', '* These illustrations are for general information. A dentist needs to examine you to recommend treatment.')}
           </p>
 
           {/* Compact Digital Dentistry Workflow Strip */}
@@ -872,7 +897,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 </div>
                 <div className="space-y-1 min-w-0">
                   <span className="text-[11px] tabular-nums text-[#A6532F] font-medium">
-                    שלב {item.step}
+                    {t('שלב', 'Step')} {item.step}
                   </span>
                   <p className="font-display text-lg font-normal text-[#161412] leading-tight">
                     {item.title}
@@ -890,18 +915,18 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2">
-              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">מאמרים מקצועיים</p>
+              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">{t('מאמרים מקצועיים', 'Patient guides')}</p>
               <h2 className="font-display text-3xl md:text-4xl font-normal text-[#161412]">
-                ידע, הסברים וטיפים חשובים לחיוך שלכם
+                {t('ידע, הסברים וטיפים חשובים לחיוך שלכם', 'Questions to ask before dental treatment')}
               </h2>
             </div>
             <a
-              href="/articles"
+              href={href('/articles')}
               onClick={(e) => go(e, '/articles')}
               className="inline-flex items-center gap-2 text-xs font-medium text-[#7F3E22] border-b border-[#A6532F] pb-1 self-start sm:self-auto"
             >
-              <span>לכל המאמרים</span>
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t('לכל המאמרים', 'View all guides')}</span>
+              <ArrowLeft className="ltr:rotate-180 w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
 
@@ -909,7 +934,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             {FEATURED_ARTICLES.map((article) => (
               <a
                 key={article.slug}
-                href={article.slug}
+                href={href(article.slug)}
                 onClick={(e) => go(e, article.slug)}
                 className="group glass-light rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-[#A6532F]/50"
               >
@@ -938,8 +963,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     </h3>
                   </div>
                   <span className="text-xs font-medium text-[#7F3E22] inline-flex items-center gap-1.5">
-                    <span>קראו את המאמר</span>
-                    <ArrowLeft className="w-3.5 h-3.5 transition-transform group-hover:-translate-x-1" aria-hidden="true" />
+                    <span>{t('קראו את המאמר', 'Read the guide')}</span>
+                    <ArrowLeft className="ltr:rotate-180 w-3.5 h-3.5 transition-transform rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1" aria-hidden="true" />
                   </span>
                 </div>
               </a>
@@ -953,7 +978,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <ResponsiveImage
           src={BRAND_VISUALS.wireframeSmile}
           sizes="100vw"
-          alt="איור קווי של חיוך ושיניים"
+          alt={t('איור קווי של חיוך ושיניים', 'Line drawing of a smile and teeth')}
           aria-hidden="true"
           loading="lazy"
           className="absolute inset-0 w-full h-full object-cover object-center opacity-[0.14] pointer-events-none"
@@ -961,15 +986,15 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-12 md:space-y-16">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-3 max-w-xl">
-              <p className="text-xs text-[#E5B08B] tracking-wide">הצעד הראשון</p>
-              <h2 className="font-display text-3xl md:text-5xl font-normal">הדרך לחיוך שלכם</h2>
+              <p className="text-xs text-[#E5B08B] tracking-wide">{t('הצעד הראשון', 'Getting started')}</p>
+              <h2 className="font-display text-3xl md:text-5xl font-normal">{t('הדרך לחיוך שלכם', 'From your first visit to follow-up care')}</h2>
             </div>
             <button
               type="button"
               onClick={onBookClick}
               className="btn-copper-glow px-8 py-3.5 rounded-full text-xs font-semibold text-[#FFFFFF] self-start md:self-auto cursor-pointer whitespace-nowrap shrink-0"
             >
-              לתיאום פגישת היכרות
+              {t('לתיאום פגישת היכרות', 'Request a first visit')}
             </button>
           </div>
 
@@ -997,17 +1022,17 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         <div className="max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="space-y-2.5">
-              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">המרפאה בעמק רפאים 43</p>
+              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">{t('המרפאה בעמק רפאים 43', '43 Emek Refaim Street')}</p>
               <h2 className="font-display text-3xl md:text-5xl font-normal text-[#161412]">
-                חללי קבלה, ייעוץ וטיפול
+                {t('חללי קבלה, ייעוץ וטיפול', 'Inside our clinic')}
               </h2>
             </div>
             <a
-              href="/gallery-patient-stories"
+              href={href('/gallery-patient-stories')}
               onClick={(e) => go(e, '/gallery-patient-stories')}
               className="text-xs text-[#161412] border-b border-[#A6532F] pb-1 hover:text-[#7F3E22] transition-colors self-start md:self-auto"
             >
-              לגלריה המלאה ולכל הסרטונים
+              {t('לגלריה המלאה ולכל הסרטונים', 'See all photos and videos')}
             </a>
           </div>
 
@@ -1022,14 +1047,24 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       <section className="surface-alabaster-glow py-16 md:py-28">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div className="lg:col-span-5 space-y-6">
+            {en && homeData.extraSections?.map(section => (
+              <section key={section.heading} className="glass-light rounded-3xl p-6 sm:p-7 space-y-4">
+                <h2 className="font-display text-2xl font-medium text-[#161412]">{section.heading}</h2>
+                {section.paragraphs.map(paragraph => <p key={paragraph} className="text-sm leading-6 text-[#5A4F46]">{paragraph}</p>)}
+                <div className="flex flex-wrap gap-4 text-sm font-medium text-[#7F3E22] underline underline-offset-4">
+                  <a href={SITE_CONFIG.phoneHref}>Call +972 2 651 0251</a>
+                  <a href={SITE_CONFIG.whatsappHref}>Message us on WhatsApp</a>
+                </div>
+              </section>
+            ))}
             <div className="glass-light rounded-3xl p-6 sm:p-7 space-y-4">
               <div className="space-y-1 pb-2 border-b border-[#DBC6B7]/70">
                 <p className="inline-flex items-center gap-2 text-xs text-[#7F3E22] tracking-wide font-semibold">
                   <FileText className="w-4 h-4 text-[#A6532F]" aria-hidden="true" />
-                  <span>ספריית מדריכים והנחיות למטופל</span>
+                  <span>{t('ספריית מדריכים והנחיות למטופל', 'Patient handouts')}</span>
                 </p>
                 <p className="text-xs text-[#5A4F46] leading-relaxed">
-                  כל החוברות הרשמיות של מרפאת AmroDent לעיון ולהורדה ישירה (PDF).
+                  {t('כל החוברות הרשמיות של מרפאת AmroDent לעיון ולהורדה ישירה (PDF).', 'Download our original clinic guides in Hebrew (PDF).')}
                 </p>
               </div>
               <div className="divide-y divide-[#DBC6B7]/60">
@@ -1037,19 +1072,20 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                   <a
                     key={guide.key}
                     href={guide.href}
+                    hrefLang="he"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="group flex items-start justify-between gap-4 py-3.5 first:pt-1 last:pb-1 transition-colors"
                   >
                     <div className="space-y-0.5 min-w-0">
                       <p className="text-sm font-medium text-[#161412] group-hover:text-[#7F3E22] transition-colors leading-snug">
-                        {guide.titleHe}
+                        {t(guide.titleHe, englishHandouts[guide.key]?.[0] || 'Patient handout')}
                       </p>
                       <p className="text-[11px] text-[#5A4F46] leading-snug">
-                        {guide.subtitleHe}
+                        {t(guide.subtitleHe, englishHandouts[guide.key]?.[1] || 'Clinic information')}
                       </p>
                       <span className="inline-block text-[10px] tabular-nums text-[#A6532F] font-medium pt-0.5">
-                        {guide.pagesLabelHe}
+                        {t(guide.pagesLabelHe, 'Hebrew · PDF')}
                       </span>
                     </div>
                     <span className="mt-1 inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F5F0E8] border border-[#DBC6B7]/80 text-[#A6532F] group-hover:bg-[#A6532F] group-hover:text-[#FFFFFF] group-hover:border-[#A6532F] transition-colors shrink-0">
@@ -1064,14 +1100,14 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           <div className="lg:col-span-7 glass-light rounded-3xl p-6 sm:p-8 md:p-10 space-y-6">
             <div className="flex items-baseline justify-between gap-4">
               <h2 className="font-display text-3xl md:text-4xl font-normal text-[#161412]">
-                שאלות נפוצות
+                {t('שאלות נפוצות', 'Frequently asked questions')}
               </h2>
               <a
-                href="/faq"
+                href={href('/faq')}
                 onClick={(e) => go(e, '/faq')}
                 className="text-xs text-[#7F3E22] border-b border-[#A6532F]/50 pb-0.5 hover:border-[#A6532F]"
               >
-                לכל השאלות
+                {t('לכל השאלות', 'All questions')}
               </a>
             </div>
             <FaqAccordion items={homeData.faqs} />
@@ -1081,26 +1117,26 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
 
       <section aria-labelledby="implant-planning" className="bg-[#F5F0E8] px-5 py-10 md:py-14">
         <div className="mx-auto max-w-5xl text-[#161412]">
-          <h2 id="implant-planning" className="font-display text-3xl md:text-4xl">מתי אפשר לחבר גשר זמני ביום ההשתלה?</h2>
-          <p className="mt-4 leading-7">במקרים מתאימים אפשר לחבר לשתלים גשר זמני ביום ההשתלה. גם אם אי אפשר להסיר אותו בבית, הוא מיועד לתקופת ההחלמה. ההחלמה נמשכת גם אחרי שיוצאים מהמרפאה, ולעיתים אורכת כמה חודשים. את מועד השיקום הסופי קובעים לפי קצב ההחלמה.</p>
-          <p className="mt-5 mb-3 text-sm text-[#544A41]">שתי דוגמאות להמחשה של תכנון שיקום ללסת ללא שיניים</p>
+          <h2 id="implant-planning" className="font-display text-3xl md:text-4xl">{t('מתי אפשר לחבר גשר זמני ביום ההשתלה?', 'Can I get a temporary bridge on the day of implant surgery?')}</h2>
+          <p className="mt-4 leading-7">{t('במקרים מתאימים אפשר לחבר לשתלים גשר זמני ביום ההשתלה. גם אם אי אפשר להסיר אותו בבית, הוא מיועד לתקופת ההחלמה. ההחלמה נמשכת גם אחרי שיוצאים מהמרפאה, ולעיתים אורכת כמה חודשים. את מועד השיקום הסופי קובעים לפי קצב ההחלמה.', 'Some patients can have a fixed temporary bridge attached on the day their implants are placed. Even if you can’t remove it at home, it’s designed for the healing period. Healing may take several months and determines when your final bridge can be fitted.')}</p>
+          <p className="mt-5 mb-3 text-sm text-[#544A41]">{t('שתי דוגמאות להמחשה של תכנון שיקום ללסת ללא שיניים', 'Two possible plans for replacing all the teeth in one jaw')}</p>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="glass-editorial rounded-2xl p-5">
-              <h3 className="text-lg font-semibold">מתי אפשר לשקול גשר זמני מיד?</h3>
-              <p className="mt-2 leading-7">אם הבדיקה והתכנון מתאימים, בודקים בזמן ההשתלה את היציבות הראשונית של כל שתל. כשיש יציבות מספקת אפשר לשקול חיבור גשר זמני. לכן אי אפשר להבטיח מראש שהגשר יחובר באותו יום.</p>
-              <a className="inline-block mt-3 text-sm text-[#7F3E22] underline underline-offset-4" href="https://academy.iti.org/academy/consensus-database/consensus-statement/-/consensus/implant-placement-and-loading-protocols/1802">הגדרות ITI למועד ההשתלה וההעמסה</a>
+              <h3 className="text-lg font-semibold">{t('מתי אפשר לשקול גשר זמני מיד?', 'When can a temporary bridge be fitted right away?')}</h3>
+              <p className="mt-2 leading-7">{t('אם הבדיקה והתכנון מתאימים, בודקים בזמן ההשתלה את היציבות הראשונית של כל שתל. כשיש יציבות מספקת אפשר לשקול חיבור גשר זמני. לכן אי אפשר להבטיח מראש שהגשר יחובר באותו יום.', 'If the initial exam and scans support this option, your dentist checks how firmly each implant sits in the bone during surgery. The decision depends on that stability, so a same-day bridge cannot be guaranteed in advance.')}</p>
+              <a className="inline-block mt-3 text-sm text-[#7F3E22] underline underline-offset-4" href="https://academy.iti.org/academy/consensus-database/consensus-statement/-/consensus/implant-placement-and-loading-protocols/1802">{t('הגדרות ITI למועד ההשתלה וההעמסה', 'ITI guidance on implant placement and timing')}</a>
             </div>
             <div className="glass-editorial rounded-2xl p-5">
-              <h3 className="text-lg font-semibold">מה קורה אם צריך להמתין?</h3>
-              <p className="mt-2 leading-7">אם היציבות אינה מספקת, אפשר לדחות את חיבור הגשר ולדון בפתרון זמני אחר. בפגישת הייעוץ כדאי לברר מה יקרה בתקופת ההחלמה, מתי תתקיים ביקורת ומה כלול במחיר השיקום הסופי.</p>
-              <a className="inline-block mt-3 text-sm text-[#7F3E22] underline underline-offset-4" href="https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know">מדריך ה־FDA למטופלים על החלמה וסיכונים בשתלים</a>
+              <h3 className="text-lg font-semibold">{t('מה קורה אם צריך להמתין?', 'What happens if I need to wait?')}</h3>
+              <p className="mt-2 leading-7">{t('אם היציבות אינה מספקת, אפשר לדחות את חיבור הגשר ולדון בפתרון זמני אחר. בפגישת הייעוץ כדאי לברר מה יקרה בתקופת ההחלמה, מתי תתקיים ביקורת ומה כלול במחיר השיקום הסופי.', 'If the implants need more time to stabilize, ask about a different temporary option. Discuss what to expect during healing, when to return for a checkup and what the estimate includes for the final bridge.')}</p>
+              <a className="inline-block mt-3 text-sm text-[#7F3E22] underline underline-offset-4" href="https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know">{t('מדריך ה־FDA למטופלים על החלמה וסיכונים בשתלים', 'FDA patient guide to implant risks and recovery')}</a>
             </div>
           </div>
-          <p className="mt-5 text-sm leading-7">לפגישת ייעוץ עם {SITE_CONFIG.doctorNameHe} במרפאת AmroDent בעמק רפאים 43, המושבה הגרמנית, ירושלים, אפשר להביא צילומים קיימים ותוכנית טיפול קודמת. ההתאמה נקבעת בבדיקה אישית.</p>
+          <p className="mt-5 text-sm leading-7">{en ? 'Bring any recent X-rays and a previous treatment plan to your consultation with Dr. Saadallah Amro at 43 Emek Refaim Street in Jerusalem’s German Colony. An exam helps determine which options fit your needs.' : <>לפגישת ייעוץ עם {SITE_CONFIG.doctorNameHe} במרפאת AmroDent בעמק רפאים 43, המושבה הגרמנית, ירושלים, אפשר להביא צילומים קיימים ותוכנית טיפול קודמת. ההתאמה נקבעת בבדיקה אישית.</>}</p>
           <div className="mt-3 flex flex-wrap gap-5 text-[#7F3E22] underline underline-offset-4">
-            <a href="/same-day-implants">מה ההבדל בין השתלה מיידית להעמסה מיידית?</a>
-            <a href="/dental-implant-prices">מה כוללת הצעת המחיר?</a>
-            <a href="/editorial-policy">מדיניות עריכת המידע הרפואי</a>
+            <a href={href('/same-day-implants')}>{t('מה ההבדל בין השתלה מיידית להעמסה מיידית?', 'How do immediate placement and immediate loading differ?')}</a>
+            <a href={href('/dental-implant-prices')}>{t('מה כוללת הצעת המחיר?', 'What does my estimate include?')}</a>
+            <a href={href('/editorial-policy')}>{t('מדיניות עריכת המידע הרפואי', 'Our editorial policy')}</a>
           </div>
         </div>
       </section>
@@ -1111,7 +1147,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           <ClinicMediaImage
             authenticSrc={PREVIEW_IMAGES.exterior}
             fallbackSrc={PREVIEW_IMAGES.exterior}
-            alt="מרפאת AmroDent במושבה הגרמנית בירושלים"
+            alt={t('מרפאת AmroDent במושבה הגרמנית בירושלים', 'AmroDent Dental Clinic in Jerusalem’s German Colony')}
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div
@@ -1120,31 +1156,31 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           />
 
           <div className="relative z-10 glass-dark rounded-2xl p-6 space-y-5">
-            <p className="text-xs text-[#E5B08B] tracking-wide">הגעה וניווט</p>
+            <p className="text-xs text-[#E5B08B] tracking-wide">{t('הגעה וניווט', 'Getting here')}</p>
             <h2 className="font-display text-3xl md:text-4xl font-normal leading-tight">
-              המושבה הגרמנית, ירושלים
+              {t('המושבה הגרמנית, ירושלים', 'German Colony, Jerusalem')}
             </h2>
             <p className="text-xs leading-relaxed text-[#F0E9DF]/85 max-w-md">
-              {JERUSALEM_AREAS_NOTE}
+              {t(JERUSALEM_AREAS_NOTE, 'From the US or elsewhere abroad, call our international number or use WhatsApp. If you’re visiting Jerusalem, please let us know your travel dates.')}
             </p>
             <div className="space-y-2.5 text-sm pt-3 border-t border-[#F5F0E8]/18">
               <p className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#D48D60] shrink-0 mt-1" aria-hidden="true" />
-                <span>{SITE_CONFIG.addressHe}</span>
+                <span>{t(SITE_CONFIG.addressHe, '43 Emek Refaim Street, entrance B, floor 2, German Colony, Jerusalem')}</span>
               </p>
               <p className="flex items-center gap-2.5 text-xs text-[#F0E9DF]/85">
                 <Car className="w-4 h-4 text-[#D48D60] shrink-0" aria-hidden="true" />
-                <span>{SITE_CONFIG.parkingHe}</span>
+                <span>{t(SITE_CONFIG.parkingHe, 'Patient parking is available on site.')}</span>
               </p>
               <p className="flex flex-wrap items-center gap-3 pt-1">
                 <Phone className="w-4 h-4 text-[#D48D60] shrink-0" aria-hidden="true" />
                 <a
                   href={SITE_CONFIG.phoneHref}
-                  onClick={() => trackNonPiiEvent('phone_click', {pagePath: '/', placement: 'contact_section'})}
+                  onClick={en ? undefined : () => trackNonPiiEvent('phone_click', {pagePath: '/', placement: 'contact_section'})}
                   className="tabular-nums hover:text-[#D48D60] transition-colors"
                   dir="ltr"
                 >
-                  {SITE_CONFIG.phoneDisplay}
+                  {t(SITE_CONFIG.phoneDisplay, '+972 2 651 0251')}
                 </a>
                 {SITE_CONFIG.whatsappHref && (
                   <>
@@ -1153,11 +1189,11 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                       href={SITE_CONFIG.whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => trackNonPiiEvent('whatsapp_click', {pagePath: '/', placement: 'contact_section'})}
+                      onClick={en ? undefined : () => trackNonPiiEvent('whatsapp_click', {pagePath: '/', placement: 'contact_section'})}
                       className="tabular-nums hover:text-[#D48D60] transition-colors"
                       dir="ltr"
                     >
-                      {SITE_CONFIG.whatsappDisplay}
+                      {t(SITE_CONFIG.whatsappDisplay, 'WhatsApp +972 52 893 2004')}
                     </a>
                   </>
                 )}
@@ -1175,15 +1211,15 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-gradient-to-br from-[#F3ECE2] via-[#ECE1D3] to-[#E6D9C9] flex items-center px-5 sm:px-6 md:px-16 lg:px-24 py-16 md:py-24 pb-24 lg:pb-24">
+        <div id={en ? 'request' : undefined} className="lg:col-span-7 scroll-mt-24 bg-gradient-to-br from-[#F3ECE2] via-[#ECE1D3] to-[#E6D9C9] flex items-center px-5 sm:px-6 md:px-16 lg:px-24 py-16 md:py-24 pb-24 lg:pb-24">
           <div className="w-full max-w-xl glass-light rounded-3xl p-6 sm:p-9 md:p-10 space-y-8">
             <div className="space-y-2.5">
-              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">פגישת ייעוץ אישית</p>
+              <p className="text-xs text-[#7F3E22] tracking-wide font-medium">{t('פגישת ייעוץ אישית', 'Personal consultation')}</p>
               <h3 className="font-display text-3xl md:text-5xl font-normal text-[#161412]">
-                נשמח לחזור אליכם
+                {t('נשמח לחזור אליכם', 'Request a call')}
               </h3>
               <p className="text-sm text-[#5A4F46]">
-                השאירו פרטי קשר וצוות המרפאה יחזור אליכם בטווח השעות הנוח לכם.
+                {t('השאירו פרטי קשר וצוות המרפאה יחזור אליכם בטווח השעות הנוח לכם.', 'Enter an Israeli number and choose a convenient time. From the US or another country, call us directly or use WhatsApp.')}
               </p>
             </div>
             <AppointmentForm sourcePageSlug="/" theme="light" onNavigate={onNavigate} />
@@ -1193,4 +1229,3 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
     </div>
   );
 }
-

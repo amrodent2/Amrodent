@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createElement} from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
-import {build} from 'esbuild';
+import {renderToString} from 'react-dom/server';
 import {EnglishPage} from './english-page.tsx';
 import {EN_PAGES,enGroups,enSources,visual} from '../src/data/english';
 import {languageUrls,englishPath} from '../src/data/languages';
@@ -68,17 +67,17 @@ function structured(p){
   }
   return JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c');
 }
-function htmlFor(p,css,js){
+function htmlFor(p,assets){
   const title=safe(p.title),description=safe(p.metaDescription),url=safe(languageUrls(p.slug).en);
   const [image,alt]=visual(p);
-  const body=renderToStaticMarkup(createElement(EnglishPage,{page:p}));
+  const body=renderToString(createElement(EnglishPage,{page:p}));
   return [
     '<!doctype html><html lang="en" dir="ltr"><head>',
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
     '<title>'+title+'</title>',
     '<meta name="description" content="'+description+'">',
     '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">',
-    '<meta name="theme-color" content="#fffefa">',
+    '<meta name="theme-color" content="#161412">',
     '<link rel="icon" href="/media/amrodent-logo.png?v=2">',
     '<link rel="apple-touch-icon" href="/media/amrodent-logo.png?v=2">',
     '<link rel="canonical" href="'+url+'" />',langTags(p.slug),
@@ -87,20 +86,21 @@ function htmlFor(p,css,js){
       .map(([key,val])=>'<meta property="'+key+'" content="'+val+'">'),
     ...Object.entries({card:'summary_large_image',title,description,image:safe(base+image),'image:alt':safe(alt)})
       .map(([key,val])=>'<meta name="twitter:'+key+'" content="'+val+'">'),
-    '<link rel="stylesheet" href="'+css+'">',
+    assets,
     '<script id="amrodent-json-ld" type="application/ld+json">'+structured(p)+'</script>',
-    '<script type="module" src="'+js+'"></script>',
-    '</head><body>',body,'</body></html>'
+    '</head><body class="bg-[#F5F0E8] text-[#161412] antialiased selection:bg-[#A6532F]/20 selection:text-[#161412]">',
+    '<a href="#main-content" class="skip-to-content">Skip to main content</a>',
+    '<div id="root">',body,'</div></body></html>'
   ].join('\n');
 }
-export async function publishEnglish(dist){
-  // Keep the English route free of the Hebrew SPA, and the Hebrew bundle free of English page data.
-  const assets=await build({entryPoints:{'en-client':'src/english-client.ts','en-site':'scripts/english-site.css'},
-    bundle:true,format:'esm',target:'es2020',minify:true,outdir:path.join(dist,'assets'),
-    entryNames:'[name]-[hash]',metafile:true,define:{'import.meta.env':'{}'}});
-  const files=Object.keys(assets.metafile.outputs);
-  const asset=ext=>'/assets/'+path.basename(files.find(x=>x.endsWith('.'+ext)));
-  const css=asset('css'),js=asset('js');
+export async function publishEnglish(dist,baseHtml){
+  // Reuse the Vite entry, visual styles and typography. Per-language metadata stays local.
+  const styles=(baseHtml.match(/<link\b[^>]*>/gi)||[]).filter(tag=>
+    /href="\/assets\/[^"]+\.css"/.test(tag)||/rel="modulepreload"/.test(tag)||
+    /rel="preconnect".*fonts\./.test(tag)||(/fonts\.googleapis\.com\/css/.test(tag)&&/media="print"/.test(tag)));
+  const client=baseHtml.match(/<script\b[^>]*src="\/assets\/[^"]+\.js"[^>]*><\/script>/i)?.[0];
+  if(!client || !styles.some(x=>x.includes('.css"')))throw Error('Shared site assets missing from Vite output');
+  const assets=[...styles,client].join('\n');
   const titles=new Set(), descriptions=new Set(),headings=new Set();
   const paths=new Set(EN_PAGES.map(p=>englishPath(p.slug)));
   if(enGroups.flatMap(group=>group.pages).length!==new Set(enGroups.flatMap(group=>group.pages.map(p=>p.slug))).size)
@@ -109,14 +109,14 @@ export async function publishEnglish(dist){
   const localAssets=new Set();
   for(const p of EN_PAGES){
     const slug=englishPath(p.slug);
-    const html=htmlFor(p,css,js);
+    const html=htmlFor(p,assets);
     const hebrew=fs.readFileSync(path.join(dist,p.slug.slice(1),'index.html'),'utf8');
     if(!hebrew.includes(langTags(p.slug))||!hebrew.includes('href="'+slug+'"')||
        !html.includes('href="'+p.slug+'"')||!html.includes(langTags(p.slug)))throw Error('Unpaired language link '+slug);
     if(!p.h1||!p.title||!p.metaDescription||!p.lead||!p.overviewParagraphs.length||
        headings.has(p.h1)||titles.has(p.title)||descriptions.has(p.metaDescription))throw Error('Missing or duplicate English copy '+slug);
     if((html.match(/<h1[ >]/g)||[]).length!==1||!html.includes('rel="canonical" href="'+base+slug+'"')||
-       !html.includes('<form')||!html.includes('id="request"'))throw Error('Incomplete English markup '+slug);
+       (p.slug!=='/privacy' && (!html.includes('<form')||!html.includes('id="appointment-section"'))))throw Error('Incomplete English markup '+slug);
     for(const [,href] of html.matchAll(/href="(\/en(?:\/[^"#?]*)?)"/g)){
       if(!paths.has(href))throw Error('Unknown English link '+href);
     }

@@ -32,7 +32,7 @@ export function FaqAccordion({items, theme = 'light'}: FaqAccordionProps) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
-                className={`w-full py-6 flex items-center justify-between gap-6 text-right cursor-pointer transition-colors ${
+                className={`w-full py-6 flex items-center justify-between gap-6 text-start cursor-pointer transition-colors ${
                   isDark ? 'text-[#F7F4EE] hover:text-[#E8DFD0]' : 'text-[#141210] hover:text-[#8F532C]'
                 }`}
               >
@@ -44,7 +44,7 @@ export function FaqAccordion({items, theme = 'light'}: FaqAccordionProps) {
                 </span>
               </button>
             </h3>
-            <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!isOpen} className="pb-7 pl-10">
+            <div id={panelId} role="region" aria-labelledby={buttonId} hidden={!isOpen} className="pb-7 pe-10">
               <p className={`text-sm md:text-base leading-[1.85] max-w-3xl ${isDark ? 'text-[#E8DFD0]/80' : 'text-[#5F584E]'}`}>
                 {item.answer}
               </p>

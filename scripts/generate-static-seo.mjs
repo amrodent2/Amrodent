@@ -296,7 +296,7 @@ const notFoundHtml = baseHtml
   .replace(/<meta\s+name="description"[\s\S]*?\/>/, '<meta name="description" content="העמוד שחיפשתם אינו זמין. חזרו לדף הבית של מרפאת AmroDent במושבה הגרמנית בירושלים." />');
 fs.writeFileSync(path.resolve(distDir, '404.html'), notFoundHtml, 'utf8');
 
-await publishEnglish(distDir);
+await publishEnglish(distDir,baseHtml);
 
 // Enriched sitemap.xml with image namespace (100% live assets)
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>

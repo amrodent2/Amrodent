@@ -1,7 +1,8 @@
 
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useState, useMemo} from 'react';
 import {X, Lock} from 'lucide-react';
-import {PAGE_BY_SLUG} from './data/allPages';
+import {SiteLanguageContext, siteLanguage} from './siteLanguage';
+import type {SitePage} from './data/types';
 import {SiteHeader} from './components/SiteHeader';
 import {SiteFooter} from './components/SiteFooter';
 import {HomePage} from './components/HomePage';
@@ -22,7 +23,9 @@ function normalizePathname(raw: string): string {
   return clean.startsWith('/') ? clean : `/${clean}`;
 }
 
-export default function App({initialPath}: {initialPath?: string} = {}) {
+export default function App({initialPath, englishPages}: {initialPath?: string; englishPages?: Record<string,SitePage>} = {}) {
+  const lang=useMemo(()=>siteLanguage(englishPages),[englishPages]);
+  const {en,t,pages,href}=lang;
   const [pathname, setPathname] = useState<string>(() =>
     initialPath !== undefined ? normalizePathname(initialPath) : typeof window !== 'undefined'
       ? normalizePathname(window.location.pathname)
@@ -35,16 +38,17 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
     if (pathname === '/crm' || pathname === '/staff') window.location.replace('/crm-full/');
   }, [pathname]);
 
-  const page = PAGE_BY_SLUG[pathname];
+  const page = pages[pathname];
   const isNotFound = !page;
-  const fallbackPage = page || PAGE_BY_SLUG['/'];
+  const fallbackPage = page || pages['/'];
 
   useEffect(() => {
     captureUtmParams();
-    initTrackingScriptsIfConfigured();
-  }, []);
+    if (!en) initTrackingScriptsIfConfigured();
+  }, [en]);
 
   useEffect(() => {
+    if (en) return;
     const onPopState = () => {
       setPathname(normalizePathname(window.location.pathname));
       window.scrollTo({top: 0, behavior: 'auto'});
@@ -54,13 +58,13 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
 
     return () =>
       window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [en]);
 
   useEffect(() => {
-    if (!isNotFound) {
+    if (!isNotFound && !en) {
       trackNonPiiEvent('page_view', {pagePath: pathname});
     }
-  }, [pathname, isNotFound]);
+  }, [pathname, isNotFound, en]);
 
   useEffect(() => {
     if (!bookingModalOpen) return;
@@ -78,6 +82,11 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
   }, [bookingModalOpen]);
 
   const navigate = useCallback((rawSlug: string) => {
+    if (en) {
+      // Direct navigation preserves the canonical English document and its metadata.
+      window.location.assign(href(rawSlug));
+      return;
+    }
     const next = normalizePathname(rawSlug);
 
     if (window.location.pathname !== next) {
@@ -91,7 +100,7 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
       top: 0,
       behavior: 'smooth'
     });
-  }, []);
+  }, [en, href]);
 
   const handleBookClick = useCallback(() => {
     const target = document.getElementById('appointment-section');
@@ -107,8 +116,9 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
   }, []);
 
   return (
+    <SiteLanguageContext.Provider value={lang}>
     <div
-      dir="rtl"
+      dir={en?'ltr':'rtl'}
       className="min-h-screen flex flex-col bg-[#F7F4EE] text-[#191919]"
     >
 
@@ -153,10 +163,10 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
         }
       `}</style>
 
-      <SeoHead
+      {!en && <SeoHead
         page={fallbackPage}
         isNotFound={isNotFound}
-      />
+      />}
 
       <SiteHeader
         currentSlug={pathname}
@@ -195,7 +205,7 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
           href="/crm-full/"
           target="_blank"
           rel="noopener noreferrer nofollow"
-          aria-label="כניסת מנהלים למערכת AmroDent CRM"
+          aria-label={t("כניסת מנהלים למערכת AmroDent CRM","Open AmroDent CRM for staff")}
           className="amrodent-crm-button inline-flex items-center justify-center gap-3 border border-[#A6532F] text-[#E8B68D] px-7 py-3 rounded-lg text-sm font-medium cursor-pointer"
         >
           <Lock
@@ -203,7 +213,7 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
             aria-hidden="true"
           />
 
-          <span>כניסת מנהלים | CRM</span>
+          <span>{t("כניסת מנהלים | CRM","Staff sign-in | CRM")}</span>
         </a>
 
         <p className="text-[10px] text-[#A99B8D] mt-3 tracking-widest">
@@ -227,7 +237,7 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="תיאום פגישת ייעוץ במרפאת AmroDent"
+          aria-label={t("תיאום פגישת ייעוץ במרפאת AmroDent","Request a consultation at AmroDent")}
           className="fixed inset-0 z-50 bg-[#101010]/80 flex items-center justify-center p-4"
           onClick={() => setBookingModalOpen(false)}
         >
@@ -239,18 +249,18 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
 
               <div>
                 <p className="text-xs text-[#93562E] font-medium">
-                  AmroDent · המושבה הגרמנית
+                  {t("AmroDent · המושבה הגרמנית","AmroDent · German Colony")}
                 </p>
 
                 <h2 className="font-display text-2xl md:text-3xl font-medium text-[#101010] mt-1">
-                  לתיאום פגישת ייעוץ
+                  {t("לתיאום פגישת ייעוץ","Request a consultation")}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={() => setBookingModalOpen(false)}
-                aria-label="סגירת חלון תיאום תור"
+                aria-label={t("סגירת חלון תיאום תור","Close consultation form")}
                 className="w-10 h-10 inline-flex items-center justify-center text-[#191919] hover:text-[#93562E] cursor-pointer"
               >
                 <X
@@ -272,5 +282,6 @@ export default function App({initialPath}: {initialPath?: string} = {}) {
       )}
 
     </div>
+    </SiteLanguageContext.Provider>
   );
 }

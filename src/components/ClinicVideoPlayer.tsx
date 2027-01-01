@@ -1,3 +1,5 @@
+import {useSiteLanguage} from '../siteLanguage';
+import {englishClip} from '../data/mediaEnglish';
 import {ResponsiveImage} from './ResponsiveImage';
 import {optimizedImages} from '../config/optimizedImages';
 
@@ -14,10 +16,12 @@ interface ClinicVideoPlayerProps {
 }
 
 export function ClinicVideoPlayer({
-  video,
+  video:source,
   theme = 'dark',
   compactCaption = false,
 }: ClinicVideoPlayerProps) {
+  const {en,t}=useSiteLanguage();
+  const video=en?englishClip(source):source;
   const consentBlocked = Boolean(video.requiresConsent && !SITE_CONFIG.patientTestimonialsConsentConfirmed);
   const [availability, setAvailability] = useState<'ready' | 'missing'>('ready');
   const [activated, setActivated] = useState(false);
@@ -51,11 +55,11 @@ export function ClinicVideoPlayer({
               className={`w-full block bg-[#0F0E0D] ${isPortrait ? 'aspect-[9/16] object-contain' : 'aspect-video object-contain'}`}
               onError={() => setAvailability('missing')}>
               <source src={video.localSrc} type="video/mp4" />
-              הדפדפן אינו תומך בניגון וידאו מובנה.
+              {t('הדפדפן אינו תומך בניגון וידאו מובנה.','Your browser does not support video playback.')}
             </video>
           ) : (
             <button type="button" onClick={() => setActivated(true)}
-              aria-label={`נגן סרטון: ${video.titleHe}`}
+              aria-label={`${t('נגן סרטון','Play video')}: ${video.titleHe}`}
               className={`relative block w-full cursor-pointer focus-visible:outline focus-visible:outline-4 focus-visible:outline-white ${isPortrait ? 'aspect-[9/16]' : 'aspect-video'}`}>
               <ResponsiveImage src={video.posterSrc} alt="" loading="lazy"
                 className="absolute inset-0 w-full h-full object-contain" />
@@ -109,7 +113,7 @@ export function ClinicVideoPlayer({
             >
               {Math.floor(video.durationSec / 60)}:
               {String(video.durationSec % 60).padStart(2, '0')}
-              {' דקות'}
+              {t(' דקות',' min')}
             </span>
           )}
         </figcaption>
@@ -164,7 +168,7 @@ export function ClinicVideoPlayer({
 
               <span>
                 {consentBlocked
-                  ? 'פרסום בכפוף לאישור הסכמה חתום'
+                  ? t('פרסום בכפוף לאישור הסכמה חתום','Written permission required')
                   : video.subtitleHe}
               </span>
             </p>

@@ -1,3 +1,4 @@
+import {useSiteLanguage} from '../siteLanguage';
 import {ExternalLink, Facebook, Instagram, MapPin, Navigation} from 'lucide-react';
 import {SITE_CONFIG, SocialProfile} from '../config/siteConfig';
 import {trackNonPiiEvent} from '../lib/analytics';
@@ -44,6 +45,7 @@ export function SocialLinksBar({
   includeDirectories = false,
   variant = 'pills',
 }: SocialLinksBarProps) {
+  const {en, t} = useSiteLanguage();
   const isDark = theme === 'dark';
   const allowedKeys: Set<SocialProfile['key']> = includeDirectories
     ? new Set(['googleBusiness', 'waze', 'b144', 'facebook', 'instagram', 'tiktok'])
@@ -58,7 +60,7 @@ export function SocialLinksBar({
   return (
     <div
       className={`flex flex-wrap items-center ${variant === 'pills' ? 'gap-2.5' : 'gap-x-5 gap-y-2.5'}`}
-      aria-label="רשתות חברתיות ודפי העסק של AmroDent"
+      aria-label={t('רשתות חברתיות ודפי העסק של AmroDent', 'AmroDent profiles and directions')}
     >
       {links.map((profile) => {
         const pillClasses = isDark
@@ -75,6 +77,7 @@ export function SocialLinksBar({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
+              if (en) return;
               if (profile.key === 'waze') {
                 trackNonPiiEvent('waze_click', {pagePath: currentSlug, placement});
               } else if (profile.key === 'googleBusiness') {
@@ -86,7 +89,7 @@ export function SocialLinksBar({
             <span className={isDark ? 'text-[#E5B08B]' : 'text-[#A6532F]'}>
               {getProfileIcon(profile.key)}
             </span>
-            <span>{profile.label}</span>
+            <span>{en && profile.key === 'b144' ? 'Bezeq B144' : profile.label}</span>
           </a>
         );
       })}

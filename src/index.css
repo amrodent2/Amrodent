@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../scripts/english-site.css";
 
 @theme {
   --color-ivory: #f5f0e8;

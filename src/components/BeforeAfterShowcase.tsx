@@ -1,9 +1,13 @@
+import {useSiteLanguage} from '../siteLanguage';
+import {englishCases} from '../data/mediaEnglish';
 import {ResponsiveImage} from './ResponsiveImage';
 import {useEffect, useRef, useState} from 'react';
 import {X, ChevronRight, ChevronLeft, Maximize2} from 'lucide-react';
 import {BEFORE_AFTER_CASES} from '../config/mediaManifest';
 
 export function BeforeAfterShowcase() {
+  const {en,t}=useSiteLanguage();
+  const cases=en?englishCases:BEFORE_AFTER_CASES;
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -13,14 +17,14 @@ export function BeforeAfterShowcase() {
     if (selectedIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedIndex(null);
-      if (e.key === 'ArrowLeft') {
+      if (e.key === (en ? 'ArrowRight' : 'ArrowLeft')) {
         setSelectedIndex((prev) =>
-          prev === null ? null : (prev + 1) % BEFORE_AFTER_CASES.length
+          prev === null ? null : (prev + 1) % cases.length
         );
       }
-      if (e.key === 'ArrowRight') {
+      if (e.key === (en ? 'ArrowLeft' : 'ArrowRight')) {
         setSelectedIndex((prev) =>
-          prev === null ? null : (prev - 1 + BEFORE_AFTER_CASES.length) % BEFORE_AFTER_CASES.length
+          prev === null ? null : (prev - 1 + cases.length) % cases.length
         );
       }
     };
@@ -29,7 +33,7 @@ export function BeforeAfterShowcase() {
   }, [selectedIndex]);
 
   function scrollToSlide(index: number) {
-    const clamped = Math.max(0, Math.min(index, BEFORE_AFTER_CASES.length - 1));
+    const clamped = Math.max(0, Math.min(index, cases.length - 1));
     const track = trackRef.current;
     if (!track) return;
     const child = track.children[clamped] as HTMLElement | undefined;
@@ -100,9 +104,9 @@ export function BeforeAfterShowcase() {
           onPointerUp={onPointerUp}
           onPointerLeave={onPointerUp}
           className="no-scrollbar flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 -mx-5 px-5 sm:mx-0 sm:px-1 cursor-grab active:cursor-grabbing select-none"
-          aria-label="קרוסלת תוצאות לפני ואחרי"
+          aria-label={t("קרוסלת תוצאות לפני ואחרי","Before and after gallery")}
         >
-          {BEFORE_AFTER_CASES.map((item, idx) => {
+          {cases.map((item, idx) => {
             const isActive = idx === activeSlide;
             return (
               <div
@@ -126,11 +130,11 @@ export function BeforeAfterShowcase() {
                       className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
                     />
                     <span className="absolute top-3 right-3 text-[11px] tabular-nums text-[#F5F0E8] bg-[#120F0D]/72 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-[#E5B08B]/25">
-                      {String(idx + 1).padStart(2, '0')} / {String(BEFORE_AFTER_CASES.length).padStart(2, '0')}
+                      {String(idx + 1).padStart(2, '0')} / {String(cases.length).padStart(2, '0')}
                     </span>
                     <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 text-[11px] text-[#F5F0E8] bg-[#120F0D]/72 backdrop-blur-md px-3 py-1 rounded-full border border-[#F5F0E8]/20">
                       <Maximize2 className="w-3 h-3 text-[#E5B08B]" aria-hidden="true" />
-                      <span>להגדלה</span>
+                      <span>{t("להגדלה","Enlarge")}</span>
                     </span>
                   </div>
 
@@ -156,32 +160,32 @@ export function BeforeAfterShowcase() {
         {/* Desktop Floating Glass Arrows */}
         <button
           type="button"
-          onClick={() => scrollToSlide((activeSlide - 1 + BEFORE_AFTER_CASES.length) % BEFORE_AFTER_CASES.length)}
-          aria-label="תוצאה קודמת"
-          className="hidden md:inline-flex absolute -right-4 top-[38%] z-10 w-12 h-12 rounded-full glass-dark items-center justify-center text-[#F5F0E8] hover:border-[#E5B08B]/80 hover:text-[#E5B08B] transition-all cursor-pointer shadow-xl"
+          onClick={() => scrollToSlide((activeSlide - 1 + cases.length) % cases.length)}
+          aria-label={t("תוצאה קודמת","Previous result")}
+          className="hidden md:inline-flex absolute -start-4 top-[38%] z-10 w-12 h-12 rounded-full glass-dark items-center justify-center text-[#F5F0E8] hover:border-[#E5B08B]/80 hover:text-[#E5B08B] transition-all cursor-pointer shadow-xl"
         >
-          <ChevronRight className="w-5 h-5" aria-hidden="true" />
+          <ChevronRight className="ltr:rotate-180 w-5 h-5" aria-hidden="true" />
         </button>
         <button
           type="button"
-          onClick={() => scrollToSlide((activeSlide + 1) % BEFORE_AFTER_CASES.length)}
-          aria-label="תוצאה הבאה"
-          className="hidden md:inline-flex absolute -left-4 top-[38%] z-10 w-12 h-12 rounded-full glass-dark items-center justify-center text-[#F5F0E8] hover:border-[#E5B08B]/80 hover:text-[#E5B08B] transition-all cursor-pointer shadow-xl"
+          onClick={() => scrollToSlide((activeSlide + 1) % cases.length)}
+          aria-label={t("תוצאה הבאה","Next result")}
+          className="hidden md:inline-flex absolute -end-4 top-[38%] z-10 w-12 h-12 rounded-full glass-dark items-center justify-center text-[#F5F0E8] hover:border-[#E5B08B]/80 hover:text-[#E5B08B] transition-all cursor-pointer shadow-xl"
         >
-          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+          <ChevronLeft className="ltr:rotate-180 w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 
       {/* Animated Dots + Swipe Hint */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-2" role="tablist" aria-label="בחירת מקרה לפני ואחרי">
-          {BEFORE_AFTER_CASES.map((item, idx) => (
+        <div className="flex items-center gap-2" role="tablist" aria-label={t("בחירת מקרה לפני ואחרי","Select a treatment example")}>
+          {cases.map((item, idx) => (
             <button
               key={item.id}
               type="button"
               role="tab"
               aria-selected={idx === activeSlide}
-              aria-label={`מקרה ${idx + 1}: ${item.titleHe}`}
+              aria-label={`${t('מקרה','Case')} ${idx + 1}: ${item.titleHe}`}
               onClick={() => scrollToSlide(idx)}
               className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                 idx === activeSlide
@@ -193,14 +197,14 @@ export function BeforeAfterShowcase() {
         </div>
 
         <p className="text-[11px] text-[#E5B08B]/85 inline-flex items-center gap-1.5">
-          <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>החליקו ימינה ושמאלה לצפייה בכל המקרים</span>
-          <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          <ChevronRight className="ltr:rotate-180 w-3.5 h-3.5" aria-hidden="true" />
+          <span>{t("החליקו ימינה ושמאלה לצפייה בכל המקרים","Swipe to explore the cases")}</span>
+          <ChevronLeft className="ltr:rotate-180 w-3.5 h-3.5" aria-hidden="true" />
         </p>
       </div>
 
       <p className="text-[11px] text-[#F0E9DF]/65 text-center">
-        * התוצאות משתנות ממטופל למטופל ותלויות במצב הרפואי והקליני האישי. כל טיפול נקבע לאחר אבחון ובדיקה במרפאה.
+        {t('* התוצאות משתנות ממטופל למטופל ותלויות במצב הרפואי והקליני האישי.', '* Results vary according to each patient’s health and clinical circumstances.')} {t('כל טיפול נקבע לאחר אבחון ובדיקה במרפאה.', 'Treatment is planned after an examination at the clinic.')}
       </p>
 
       {/* Fullscreen Lightbox */}
@@ -208,14 +212,14 @@ export function BeforeAfterShowcase() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="צפייה בתוצאת לפני ואחרי"
+          aria-label={t("צפייה בתוצאת לפני ואחרי","View before and after")}
           className="fixed inset-0 z-50 bg-[#0B0A09]/92 backdrop-blur-xl flex flex-col items-center justify-center p-4 sm:p-8"
           onClick={() => setSelectedIndex(null)}
         >
           <button
             type="button"
             onClick={() => setSelectedIndex(null)}
-            aria-label="סגירת תצוגה"
+            aria-label={t("סגירת תצוגה","Close")}
             className="absolute top-4 left-4 sm:top-6 sm:left-6 w-11 h-11 rounded-full glass-dark inline-flex items-center justify-center text-[#F5F0E8] hover:text-[#E5B08B] cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -229,41 +233,41 @@ export function BeforeAfterShowcase() {
               type="button"
               onClick={() =>
                 setSelectedIndex(
-                  (selectedIndex - 1 + BEFORE_AFTER_CASES.length) % BEFORE_AFTER_CASES.length
+                  (selectedIndex - 1 + cases.length) % cases.length
                 )
               }
-              aria-label="מקרה קודם"
+              aria-label={t("מקרה קודם","Previous case")}
               className="hidden sm:inline-flex shrink-0 w-11 h-11 rounded-full glass-dark items-center justify-center text-[#F5F0E8] hover:text-[#E5B08B] cursor-pointer"
             >
-              <ChevronRight className="w-5 h-5" aria-hidden="true" />
+              <ChevronRight className="ltr:rotate-180 w-5 h-5" aria-hidden="true" />
             </button>
 
             <div className="w-full space-y-4">
               <div className="rounded-2xl overflow-hidden border border-[#E5B08B]/25 shadow-2xl bg-[#0E0C0B]">
                 <ResponsiveImage
-                  src={BEFORE_AFTER_CASES[selectedIndex].src}
-                  alt={BEFORE_AFTER_CASES[selectedIndex].altHe}
+                  src={cases[selectedIndex].src}
+                  alt={cases[selectedIndex].altHe}
                   className="w-full max-h-[76svh] object-contain mx-auto block"
                 />
               </div>
               <div className="text-center space-y-1">
                 <p className="font-display text-xl sm:text-2xl text-[#FFFFFF]">
-                  {BEFORE_AFTER_CASES[selectedIndex].titleHe}
+                  {cases[selectedIndex].titleHe}
                 </p>
                 <p className="text-xs text-[#E5B08B]">
-                  {BEFORE_AFTER_CASES[selectedIndex].categoryHe} · {selectedIndex + 1} מתוך{' '}
-                  {BEFORE_AFTER_CASES.length}
+                  {cases[selectedIndex].categoryHe} · {selectedIndex + 1} {t('מתוך','of')}{' '}
+                  {cases.length}
                 </p>
               </div>
             </div>
 
             <button
               type="button"
-              onClick={() => setSelectedIndex((selectedIndex + 1) % BEFORE_AFTER_CASES.length)}
-              aria-label="מקרה הבא"
+              onClick={() => setSelectedIndex((selectedIndex + 1) % cases.length)}
+              aria-label={t("מקרה הבא","Next case")}
               className="hidden sm:inline-flex shrink-0 w-11 h-11 rounded-full glass-dark items-center justify-center text-[#F5F0E8] hover:text-[#E5B08B] cursor-pointer"
             >
-              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              <ChevronLeft className="ltr:rotate-180 w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -275,19 +279,19 @@ export function BeforeAfterShowcase() {
               type="button"
               onClick={() =>
                 setSelectedIndex(
-                  (selectedIndex - 1 + BEFORE_AFTER_CASES.length) % BEFORE_AFTER_CASES.length
+                  (selectedIndex - 1 + cases.length) % cases.length
                 )
               }
               className="px-4 py-2 rounded-full glass-dark text-xs text-[#F5F0E8]"
             >
-              הקודם
+              {t("הקודם","Previous")}
             </button>
             <button
               type="button"
-              onClick={() => setSelectedIndex((selectedIndex + 1) % BEFORE_AFTER_CASES.length)}
+              onClick={() => setSelectedIndex((selectedIndex + 1) % cases.length)}
               className="px-4 py-2 rounded-full glass-dark text-xs text-[#F5F0E8]"
             >
-              הבא
+              {t("הבא","Next")}
             </button>
           </div>
         </div>
@@ -295,4 +299,3 @@ export function BeforeAfterShowcase() {
     </div>
   );
 }
-
