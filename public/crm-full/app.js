@@ -716,10 +716,18 @@ function campaignFunnel(rows){
 // Owner-only aggregate view. It never becomes part of the editable CRM snapshot.
 let intakeStats=null, intakePeriod="30", intakeCampaign="";
 function intakeProof(report){
- const stamp=report?.lastFormTest;
- if(!stamp||!Number.isFinite(Date.parse(stamp)))return "";
- const local=new Date(stamp).toLocaleString("en-GB",{timeZone:"Asia/Jerusalem",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
- return '<div class="hint" data-intake-test><strong>'+tr("آخر اختبار قرأه النظام من الشيت","בדיקת הטופס האחרונה שנקראה מהגיליון")+'</strong> · <bdi>'+esc(local)+'</bdi> '+tr("بتوقيت القدس","בשעון ירושלים")+'<br>'+tr("نموذج ميتا ← Google Sheets ← نظام العيادة. الاختبار مستبعد من المرضى ونتائج الحملات.","טופס Meta ← Google Sheets ← מערכת המרפאה. הבדיקה לא נספרת כמטופל או כתוצאה של קמפיין.")+'</div>';
+ const stampText=stamp=>{
+  if(!stamp||!Number.isFinite(Date.parse(stamp)))return tr("ما ظهر اختبار بعد","טרם נקראה בדיקה");
+  const local=new Date(stamp).toLocaleString("en-GB",{timeZone:"Asia/Jerusalem",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+  return '<bdi>'+esc(local)+'</bdi>';
+ };
+ const tests=report?.formTests;
+ if(!tests&&!report?.lastFormTest)return "";
+ const lines=tests ? [
+  tr("الزراعة والتركيبات","השתלות ושיקום הפה")+' · <bdi>5179</bdi> · '+stampText(tests.implants),
+  tr("التقويم الشفاف","יישור שיניים שקוף")+' · <bdi>02</bdi> · '+stampText(tests.aligners)
+ ] : [stampText(report.lastFormTest)];
+ return '<div class="hint" data-intake-test><strong>'+tr("آخر اختبار قرأه النظام من الشيت","בדיקת הטופס האחרונה שנקראה מהגיליון")+'</strong> · '+tr("بتوقيت القدس","בשעון ירושלים")+'<br>'+lines.join('<br>')+'<br>'+tr("نموذج ميتا ← Google Sheets ← نظام العيادة. الاختبارات مستبعدة من المرضى ونتائج الحملات.","טופס Meta ← Google Sheets ← מערכת המרפאה. הבדיקות אינן נספרות כמטופלים או כתוצאות של קמפיין.")+'</div>';
 }
 function intakeLabel(report,key){
  const title=report.labels?.[key];
