@@ -1,3 +1,4 @@
+import {whatsapp,reserveWhatsApp} from '../lib/whatsapp-direct.js';
 import {qualityView,qualifyOne} from '../lib/meta-quality.js';
 import {sheetPreferences} from '../lib/meta-sheet.js';
 import {readMetaForm,mergeMetaForm} from '../lib/meta-form-intake.js';
@@ -283,7 +284,25 @@ if(action.startsWith('full-meta-')){
  const result=await metaAds(action,req);
  return json(res,result.status,result.data);
 }
-if(action==='full-whatsapp-status'&&req.method==='GET')return json(res,200,{configured:false,sendEnabled:false});
+if(action.startsWith('full-whatsapp-')){
+ const storage=root(c.storage),token=session.token;
+ const post=(path,body)=>google(storage+path,token,{method:'POST',body:JSON.stringify(body)});
+ const result=await whatsapp(action,req,{
+  key:c.key,
+  latest:async()=>{
+   const storageTabs=tabs(token,c.storage);
+   const [snapshot,records]=await Promise.all([fullHistory(c,token,storageTabs),list(c,token,{},storageTabs)]);
+   return {revision:snapshot.revision,leads:composeFull(snapshot.state,records).leads};
+  },
+  reserve:(dayKey,ticketKey)=>reserveWhatsApp(dayKey,ticketKey,{
+   list:()=>tabs(token,c.storage),
+   create:title=>post(':batchUpdate',{requests:[{addSheet:{properties:{title,gridProperties:{rowCount:100,columnCount:2}}}}]}),
+   append:(title,values)=>post('/values/'+encodeURIComponent("'"+title+"'!A:B")+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{values}),
+   read:(title,n)=>google(storage+'/values/'+encodeURIComponent("'"+title+"'!A1:B"+n)+'?valueRenderOption=FORMULA',token)
+  })
+ });
+ return json(res,result.status,result.data);
+}
 if(action==='full-market-report'&&req.method==='GET'){let report=null;try{const v=JSON.parse(process.env.CRM_MARKET_SNAPSHOT||'null');if(v&&Array.isArray(v.ads)&&Array.isArray(v.recommendations))report=v}catch{}return json(res,200,{report,snapshot:true})}
 
 if(action==='leads'&&req.method==='GET')return json(res,200,{records:await list(c,session.token)});

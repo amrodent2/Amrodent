@@ -20,7 +20,7 @@ function opt(values,v,all){return '<option value="">'+all+'</option>'+values.map
 const LEAD_SOURCES=["Facebook Ads","Instagram Ads","Meta (غير محدد)","Google Ads","Bezeq 144","Zap","Dapei Zahav","موقع AmroDent","WhatsApp","Google Maps","يدوي","إحالة / توصية","مصدر غير محدد"];
 function sourceGroup(raw){const v=String(raw||"").trim(),x=v.toLowerCase();if(LEAD_SOURCES.includes(v))return v;if(!v)return "مصدر غير محدد";if(/instagram|\b(?:ig|instagram_ads)\b|אינסטגרם|انستا|إنستا/i.test(x))return "Instagram Ads";if(/facebook|\bfb\b|פייסבוק|فيسبوك|فيس بوك/i.test(x))return "Facebook Ads";if(/google[ _-]*ads|adwords|גוגל אדס|جوجل ادز|غوغل أدز/i.test(x))return "Google Ads";if(/google[ _-]*(?:maps|business profile)|google my business|גוגל מפות|خرائط جوجل/i.test(x))return "Google Maps";if(/bezeq|b144|\b144\b|בזק|بيزك/i.test(x))return "Bezeq 144";if(/dapei zahav|דפי זהב|دפי זהב|دبي ذهب/i.test(x))return "Dapei Zahav";if(/\bzap\b|זאפ/i.test(x))return "Zap";if(/whats[ _-]*app|וואטסאפ|واتساب|واتس اب/i.test(x))return "WhatsApp";if(/website|amrodent\.co\.il|אתר|موقع/i.test(x))return "موقع AmroDent";if(/\bmeta\b|_meta_|ميتا/i.test(x))return "Meta (غير محدد)";if(/manual|ידני|يدوي/i.test(x))return "يدوي";if(/referral|recommendation|המלצה|إحالة|توصية/i.test(x))return "إحالة / توصية";return "مصدر غير محدد"}
 function sourceListOptions(){return LEAD_SOURCES.map(v=>'<option value="'+esc(v)+'"></option>').join("")}
-function sourceStats(){let rows=filtered(),all=rows.length;return '<div class="summary"><div><h2>أداء مصادر الليدز</h2><p>سجّل المصدر عند إضافة ليد، وقارن التحويل إلى حجز وحضور.</p></div><span class="pill closed">حسب سجلات العيادة</span></div><section class="card"><div class="sectionHead"><h2>المصادر والحملات</h2><small>'+all+' ليد ضمن الفلاتر</small></div>'+filters()+'<div class="tableWrap"><table><thead><tr><th>المصدر</th><th>الليدز</th><th>تم التواصل</th><th>الحجوزات</th><th>الحضور</th><th>حجز / ليدز</th><th>حضور / حجوزات</th><th>الإجراء</th></tr></thead><tbody>'+LEAD_SOURCES.map(k=>{let m=metrics(rows.filter(x=>sourceGroup(x.source)===k));return '<tr><td><b>'+esc(k)+'</b></td><td>'+m.total+'</td><td>'+m.contact+'</td><td>'+m.book+'</td><td>'+m.arr+'</td><td>'+ (m.total?pct(m.book,m.total)+"%":"—")+'</td><td>'+(m.book?pct(m.arr,m.book)+"%":"—")+'</td><td><button class="outline" data-source-filter="'+esc(k)+'">عرض الليدز</button></td></tr>'}).join("")+'</tbody></table></div><p class="hint">الليدز القديمة التي لا يحدد مصدرها منصة واضحة تظهر ضمن مصدر غير محدد؛ تبقى بياناتها الأصلية محفوظة.</p></section><section class="card" style="margin-top:16px"><h2>حالة الربط</h2><div class="formGrid">'+["Meta Lead Ads","Google Ads","Bezeq 144","Zap","Dapei Zahav","موقع AmroDent","Google Maps","WhatsApp Business"].map(k=>'<div class="field"><label>'+esc(k)+'</label><span class="pill closed">غير مربوط مباشرةً</span></div>').join("")+'</div><p class="hint">Google Sheets هو مسار الاستيراد الحالي. تسجيل مصدر يدوي لا يعني تفعيل حساب أو تكامل خارجي.</p><button class="outline" data-go="data">إدارة Google Sheets</button></section>'}
+function sourceStats(){let rows=filtered(),all=rows.length;return '<div class="summary"><div><h2>أداء مصادر الليدز</h2><p>سجّل المصدر عند إضافة ليد، وقارن التحويل إلى حجز وحضور.</p></div><span class="pill closed">حسب سجلات العيادة</span></div><section class="card"><div class="sectionHead"><h2>المصادر والحملات</h2><small>'+all+' ليد ضمن الفلاتر</small></div>'+filters()+'<div class="tableWrap"><table><thead><tr><th>المصدر</th><th>الليدز</th><th>تم التواصل</th><th>الحجوزات</th><th>الحضور</th><th>حجز / ليدز</th><th>حضور / حجوزات</th><th>الإجراء</th></tr></thead><tbody>'+LEAD_SOURCES.map(k=>{let m=metrics(rows.filter(x=>sourceGroup(x.source)===k));return '<tr><td><b>'+esc(k)+'</b></td><td>'+m.total+'</td><td>'+m.contact+'</td><td>'+m.book+'</td><td>'+m.arr+'</td><td>'+ (m.total?pct(m.book,m.total)+"%":"—")+'</td><td>'+(m.book?pct(m.arr,m.book)+"%":"—")+'</td><td><button class="outline" data-source-filter="'+esc(k)+'">عرض الليدز</button></td></tr>'}).join("")+'</tbody></table></div><p class="hint">الليدز القديمة التي لا يحدد مصدرها منصة واضحة تظهر ضمن مصدر غير محدد؛ تبقى بياناتها الأصلية محفوظة.</p></section><section class="card" style="margin-top:16px"><h2>حالة الربط</h2><div class="formGrid">'+["Meta Lead Ads","Google Ads","Bezeq 144","Zap","Dapei Zahav","موقع AmroDent","Google Maps","WhatsApp Business"].map(k=>k==="WhatsApp Business"?'<div class="field"><label>WhatsApp Business</label><button class="outline" type="button" data-go="settings">'+tr("فحص حالة الربط","בדיקת מצב החיבור")+'</button></div>':'<div class="field"><label>'+esc(k)+'</label><span class="pill closed">غير مربوط مباشرةً</span></div>').join("")+'</div><p class="hint">Google Sheets هو مسار الاستيراد الحالي. تسجيل مصدر يدوي لا يعني تفعيل حساب أو تكامل خارجي.</p><button class="outline" data-go="data">إدارة Google Sheets</button></section>'}
 document.addEventListener("click",e=>{let b=e.target.closest("[data-source-filter]");if(!b)return;filter.source=b.dataset.sourceFilter;go("leads")});
 const unique=k=>[...new Set(db.leads.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 function filtered(){return db.leads.filter(x=>{let q=filter.q.toLowerCase().trim();return (!q||[x.name,x.phone,x.notes,x.campaign,x.area,x.websiteRef].join(" ").toLowerCase().includes(q))&&["area","source","campaign","status"].every(k=>!filter[k]||(k==="source"?sourceGroup(x.source)===filter[k]:x[k]===filter[k]))&&(!filter.from||(x.date||"").slice(0,10)>=filter.from)&&(!filter.to||(x.date||"").slice(0,10)<=filter.to)}).sort((a,b)=>(b.date||"").localeCompare(a.date||""))}
@@ -64,7 +64,7 @@ let revision=0,cloudReady=false,cloudBusy=false,pending=false,conflict=false,clo
 function banner(){let el=$("#syncStatus");if(el){el.textContent=cloudStatus;el.className="syncLabel "+(cloudReady&&!conflict?"online":"offline")}}
 function cloudMessage(s){cloudStatus=s;banner()}
 async function api(path,body){
- const actions={"/api/state":"full-state","/api/sheet-config":"full-sheet-config","/api/incoming":"full-incoming","/api/catalog/status":"full-catalog-status","/api/meta/status":"full-meta-status","/api/whatsapp/status":"full-whatsapp-status","/api/market-report":"full-market-report"};
+ const actions={"/api/state":"full-state","/api/sheet-config":"full-sheet-config","/api/incoming":"full-incoming","/api/catalog/status":"full-catalog-status","/api/meta/status":"full-meta-status","/api/market-report":"full-market-report"};
  const action=actions[path]||path;
  const r=await fetch("/api/crm?action="+encodeURIComponent(action),{method:body===undefined?"GET":"POST",credentials:"same-origin",cache:"no-store",headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
  const v=await r.json();if(!r.ok){if(r.status===401)lockGate("انتهت الجلسة. سجل دخولك مرة أخرى.");let e=Error(v.error||"فشل الاتصال");e.status=r.status;throw e}return v
@@ -100,11 +100,149 @@ async function syncSheet(quiet=false){return syncIncoming(quiet)}
 let month=new Date();month.setDate(1);
 function calendar(){let y=month.getFullYear(),m=month.getMonth(),prefix=y+"-"+String(m+1).padStart(2,"0"),days=new Date(y,m+1,0).getDate(),offset=new Date(y,m,1).getDay(),list=db.leads.filter(x=>(x.appointment||"").startsWith(prefix)|| (x.next||"").startsWith(prefix));let cells=Array.from({length:offset},()=>'<div class="day blank"></div>').join("");for(let d=1;d<=days;d++){let date=prefix+"-"+String(d).padStart(2,"0");let matches=[];for(let x of list){if((x.appointment||"").startsWith(date))matches.push([x,"حجز",x.appointment]);if((x.next||"").startsWith(date))matches.push([x,"اتصال",x.next])}cells+='<div class="day '+(date===day()?"today":"")+'"><b>'+d+'</b>'+matches.map(([x,t,v])=>'<button class="event '+(t==="حجز"?"book":"call")+'" data-detail="'+esc(x.id)+'" title="'+esc(t+" "+x.name)+'">'+esc((v||"").slice(11,16))+' '+esc(x.name||"بدون اسم")+'</button>').join("")+'</div>'}return '<section class="card"><div class="sectionHead"><h2>'+month.toLocaleDateString("ar",{month:"long",year:"numeric"})+'</h2><div class="actions"><button class="outline" data-v2="prevMonth">السابق</button><button class="outline" data-v2="nextMonth">التالي</button></div></div><div class="calendarScroll"><div class="calendarGrid">'+["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"].map(t=>'<div class="weekday">'+t+'</div>').join("")+cells+'</div></div><div class="actions" style="margin-top:12px"><span class="event book">حجز موعد</span><span class="event call">متابعة</span></div></section><section class="card" style="margin-top:16px"><h2>مواعيد هذا الشهر</h2>'+ (list.length?list.map(x=>'<div class="calendarItem"><div><button class="nameButton" data-detail="'+esc(x.id)+'">'+esc(x.name)+'</button><small>حجز: '+fmt(x.appointment)+' · متابعة: '+fmt(x.next)+'</small></div>'+pill(x.status)+'</div>').join(""):'<div class="empty">لا توجد حجوزات أو متابعات مسجلة لهذا الشهر.</div>')+'</section>'}
 function pipeline(){return '<div class="summary"><div><h2>مسار إدارة الليدز</h2><p>انقل الليد بين المراحل، أو افتح ملفه لتسجيل الملاحظات والمتابعة.</p></div><button class="outline" data-go="leads">عرض القائمة</button></div><div class="kanban">'+Object.keys(STATUS).map(s=>{let ls=filtered().filter(x=>x.status===s);return '<section class="lane" data-lane="'+s+'"><div class="sectionHead">'+pill(s)+'<b>'+ls.length+'</b></div>'+ls.map(x=>'<article class="leadCard"><button class="nameButton" data-detail="'+esc(x.id)+'">'+esc(x.name||"بدون اسم")+'<small>'+esc(x.phone)+'</small></button><p>'+esc(x.area||"")+' · '+esc(x.source||"")+'</p><select aria-label="تغيير المرحلة" data-move="'+esc(x.id)+'">'+statusOptions(s)+'</select></article>').join("")+(!ls.length?'<div class="empty">لا توجد ليدز</div>':'')+'</section>'}).join("")+'</div>'}
-let waState=null,waVerified=null,waChecking=false;
-function waPanel(){const c=waState;const state=waVerified?'تم التحقق من الرقم':!c?'جارٍ فحص الإعدادات':c.configured?'مهيأ — يحتاج تحقق':'غير متصل';return '<section class="card" style="margin-bottom:16px"><div class="sectionHead"><h2>WhatsApp Business</h2><span class="pill '+(waVerified?'arrived':'closed')+'">'+esc(state)+'</span></div><p>ربط رسمي بحساب Meta، مع بقاء زر فتح واتساب الحالي. لا يُرسل النظام أي رسائل تلقائية.</p><p class="hint">مكالمات WhatsApp: زر الاتصال يفتح المحادثة؛ بدء المكالمة من التطبيق. الاتصال الصوتي داخل CRM عبر Calling API يحتاج تأهيل الرقم وموافقة الاتصال وإعدادًا إضافيًا.</p><div class="formGrid"><div class="field"><label>حالة الإرسال المباشر</label><p>'+ (c?.sendEnabled?'مفعّل لقالب معتمد':'متوقف')+'</p></div><div class="field"><label>استقبال المحادثات داخل CRM</label><p>غير مفعّل — يحتاج Webhook آمنًا لاحقًا</p></div></div>'+(waVerified?'<div class="hint"><b>'+esc(waVerified.verifiedName)+'</b> <span dir="ltr">'+esc(waVerified.displayPhone)+'</span><br>تم التحقق من هوية رقم Meta، وليس من تسليم الرسائل.</div>':'')+'<div class="actions"><button class="primary" data-wa="test" '+(!c?.configured||waChecking?'disabled':'')+'>فحص الاتصال الآمن</button><button class="outline" data-wa="refresh">تحديث حالة الربط</button><a class="outline" style="text-decoration:none;padding:12px;border-radius:10px" href="https://business.facebook.com/latest/whatsapp_manager" target="_blank" rel="noopener">فتح WhatsApp Manager</a></div><details style="margin-top:14px"><summary>إعداد الربط لاحقًا</summary><ol><li>تحقق من رقم AmroDent وصلاحياته في Meta. لا تنقل الرقم أو تحذف التطبيق الحالي دون التحقق من دعم استخدامهما معًا.</li><li>اطلب إعداد مفاتيح السيرفر الآمنة: <code>WHATSAPP_PHONE_NUMBER_ID</code> و<code>WHATSAPP_ACCESS_TOKEN</code>. لا تلصق رمز الوصول في الشيت أو المتصفح.</li><li>اضغط فحص الاتصال للتحقق من الرقم. لإتاحة إرسال قالب معتمد بدون متغيرات، يلزم ضبط <code>WHATSAPP_TEMPLATE_NAME</code> و<code>WHATSAPP_TEMPLATE_LANGUAGE</code> ثم تفعيل <code>WHATSAPP_ENABLE_SEND</code> بقيمة true.</li><li>الإرسال يتم فقط بعد موافقة جهة الاتصال وتأكيدك لكل رسالة.</li></ol></details></section>'}
-async function waStatus(){try{waState=await api("/api/whatsapp/status")}catch{waState=null}if(page()==="settings")render()}
-document.addEventListener("click",async e=>{let b=e.target.closest("[data-wa]");if(!b)return;let action=b.dataset.wa;if(action==="refresh"){waVerified=null;await waStatus();toast(waState?.configured?"تم تحديث حالة الربط":"لا يوجد اتصال مهيأ بعد");return}if(action==="test"){if(!waState?.configured||waChecking)return;waChecking=true;waVerified=null;render();try{waVerified=await api("/api/whatsapp/test",{});toast("تم التحقق من رقم واتساب")}catch{toast("فشل التحقق؛ راجع صلاحيات Meta ومفاتيح السيرفر")}finally{waChecking=false;render()}return}if(action==="send"){const x=db.leads.find(l=>l.id===b.dataset.id);if(!x||!waState?.sendEnabled||!waVerified||waChecking)return;if(!confirm("هل وافق "+x.name+" على التواصل عبر واتساب؟ سيتم إرسال القالب المعتمد "+waState.template+" إلى "+x.phone+" الآن."))return;waChecking=true;b.disabled=true;try{const out=await api("/api/whatsapp/send-template",{leadId:x.id,confirm:true,optIn:true});if(out.accepted){log(x,"قبلت Meta طلب إرسال قالب WhatsApp (التسليم غير مؤكد)");save();toast("قبلت Meta الطلب؛ لا يعني ذلك وصول الرسالة")}}catch{toast("لم يتم تأكيد الإرسال. افحص WhatsApp Manager قبل إعادة المحاولة.")}finally{waChecking=false;render()}}});
-let originalLeadDetail=leadDetail;leadDetail=function(){let original=originalLeadDetail();let x=db.leads.find(l=>l.id===decodeURIComponent(location.hash.split("/")[1]||""));if(!x)return original;let extra=waState?.sendEnabled&&waVerified?'<button class="outline" data-wa="send" data-id="'+esc(x.id)+'">إرسال القالب المعتمد عبر Meta</button>':'<button class="plain" data-go="settings">إعداد الربط الرسمي بواتساب</button>';return original.replace('<button class="outline" data-action="copyWelcome">نسخ الرسالة</button>','<button class="outline" data-action="copyWelcome">نسخ الرسالة</button>'+extra)};
+// The owner explicitly checks coexistence before preparing a single message.
+// Verification and any per-recipient confirmation are confined to this session.
+let waState=null,waVerified=null,waChecking=false,waEpoch=0;
+const waAttempts=new Map();
+function clearWaSession(){
+ waEpoch++;waState=null;waVerified=null;waChecking=false;waAttempts.clear();
+ $("#waOwner")?.remove();$("#waManual")?.remove();
+}
+function waReady(){
+ return hubAllowed()&&waState?.configured===true&&waVerified?.verified===true&&
+  waVerified.coexistence===true&&waVerified.connected===true&&waVerified.phoneSuffix==="2004";
+}
+function waPlainTemplate(t){
+ return t?.category==="UTILITY"&&["name","language","body","category"].every(k=>typeof t[k]==="string"&&t[k].trim()&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u202a-\u202e\u2066-\u2069]/.test(t[k]))&&
+  !/[{}]/.test(t.body)&&t.body.length<=1024;
+}
+function waCanSend(){
+ return waReady()&&waVerified.sendEnabled===true&&waPlainTemplate(waVerified.template);
+}
+function waNote(){
+ switch(waVerified?.reason){
+  case "NUMBER_MISMATCH":return tr("تعذّرت مطابقة رقم العيادة مع حساب واتساب المطلوب.","לא ניתן להתאים את מספר המרפאה לחשבון WhatsApp הנדרש.");
+  case "COEXISTENCE_REQUIRED":return tr("لم يؤكد واتساب بقاء التطبيق والمنصة معًا. لا تنقل الرقم.","WhatsApp לא אישרה חיבור כפול. אין להעביר את המספר.");
+  case "OFFLINE":return tr("الرقم غير متصل بالمنصة حاليًا.","המספר אינו מחובר כעת לפלטפורמה.");
+  case "APP_REQUIRED":return tr("يلزم التحقق من اشتراك تطبيق العيادة في حساب واتساب.","יש לאמת את רישום אפליקציית המרפאה לעדכונים מחשבון WhatsApp.");
+  case "TEMPLATE_REQUIRED":return tr("يلزم قالب خدمة معتمد بالنص واللغة المحددين.","נדרשת תבנית שירות מאושרת בנוסח ובשפה שנקבעו.");
+  default:return "";
+ }
+}
+function waPanel(){
+ const linked=waReady(),configured=waState?.configured===true,enabled=waCanSend();
+ const status=linked?tr("تم التحقق من تسجيل الرقم المزدوج · 2004","החיבור הכפול אומת · 2004"):
+  waChecking?tr("جارٍ الفحص…","הבדיקה מתבצעת…"):
+  !waState?tr("جارٍ قراءة الإعدادات…","ההגדרות בטעינה…"):
+  waState.failed?tr("تعذّر تحميل الإعدادات","טעינת ההגדרות נכשלה"):
+  !configured?tr("لم يكتمل إعداد الربط","הגדרת החיבור טרם הושלמה"):
+  waVerified?tr("تعذّر إثبات الربط المزدوج","לא ניתן לאמת את החיבור הכפול"):
+  tr("بانتظار فحص الرقم","ממתין לבדיקת המספר");
+ return '<section class="card" id="waOwner" style="margin-bottom:16px"><div class="sectionHead"><h2>WhatsApp Business</h2><span role="status" class="pill '+(linked?'arrived':'closed')+'">'+status+'</span></div>'+
+  '<p>'+tr("يتحقق من تسجيل رقم العيادة على تطبيق واتساب بزنس ومنصة ميتا معًا دون إرسال رسالة. لا يفحص جهاز الآيفون نفسه.","בדיקת רישום המספר באפליקציית WhatsApp Business ובפלטפורמת Meta במקביל, ללא שליחת הודעה. המכשיר עצמו לא נבדק.")+'</p>'+
+  '<p>'+ (enabled?tr("متاح إرسال قالب معتمد بعد مراجعتك وتأكيدك لكل طلب.","אפשר לשלוח תבנית מאושרת לאחר בדיקה ואישור שלך לכל פנייה."):tr("الإرسال المباشر متوقف. يمكنك فتح المحادثة في تطبيق واتساب.","שליחה ישירה מושבתת. אפשר לפתוח את השיחה באפליקציית WhatsApp."))+'</p>'+
+  (waNote()?'<p class="hint">'+waNote()+'</p>':'')+
+  (enabled?'<p class="hint" dir="auto">'+esc(waVerified.template.body)+'</p>':'')+
+  '<p class="hint">'+tr("ما في إرسال تلقائي. فحص الرقم لا يثبت تسليم الرسائل أو استقبال المحادثات في النظام.","אין שליחה אוטומטית. בדיקת המספר אינה מאשרת מסירה או קבלת שיחות במערכת.")+'</p>'+
+  '<div class="actions"><button type="button" class="primary" data-wa="test" '+(!configured||waChecking?'disabled':'')+'>'+tr("فحص الربط المزدوج","בדיקת החיבור הכפול")+'</button>'+
+  '<button type="button" class="outline" data-wa="refresh" '+(waChecking?'disabled':'')+'>'+tr("تحديث الحالة","רענון מצב")+'</button>'+
+  '<a class="outline" style="text-decoration:none;padding:12px;border-radius:10px" href="https://business.facebook.com/latest/whatsapp_manager" target="_blank" rel="noopener noreferrer">'+tr("فتح مدير واتساب","פתיחת מנהל WhatsApp")+'</a></div>'+
+  '<details style="margin-top:14px"><summary>'+tr("كيف نحافظ على واتساب الآيفون؟","איך משאירים את WhatsApp פעיל באייפון?")+'</summary><p>'+
+  tr("استخدم مسار Meta لربط تطبيق WhatsApp Business الحالي (Coexistence) فقط. لا تنقل الرقم ولا تحذف الحساب أو تفصل التطبيق. قد تحتاج لإعادة ربط الأجهزة المرافقة. تجنّب مشاركة سجل المحادثات وجهات الاتصال.","יש להשתמש רק במסלול Meta לחיבור אפליקציית WhatsApp Business הקיימת (Coexistence). אין להעביר את המספר, למחוק את החשבון או לנתק את האפליקציה. ייתכן שיהיה צורך לקשר מכשירים נלווים מחדש. יש להימנע משיתוף היסטוריית הודעות ואנשי קשר.")+'</p></details></section>';
+}
+function waPaint(){
+ if(!hubAllowed())return;
+ const panel=$("#waOwner");if(page()==="settings"&&panel)panel.outerHTML=waPanel();
+ const manual=$("#waManual"),x=waCurrentLead();if(manual&&x)manual.outerHTML=waManual(x);
+}
+async function waStatus(){
+ if(!hubAllowed()||waChecking)return;
+ const epoch=waEpoch;waChecking=true;waVerified=null;waPaint();
+ try{
+  const v=await api("full-whatsapp-status");
+  if(epoch===waEpoch&&hubAllowed())waState={configured:v?.configured===true};
+ }catch{if(epoch===waEpoch&&hubAllowed())waState={failed:true}}
+ finally{if(epoch===waEpoch){waChecking=false;waPaint()}}
+}
+function waCurrentLead(){
+ if(page()!=="detail"||!hubAllowed())return null;
+ const id=decodeURIComponent(location.hash.split("/")[1]||"");
+ const matches=db.leads.filter(l=>l.id===id);
+ return id&&matches.length===1?matches[0]:null;
+}
+function waEligible(x){
+ return x&&!x.doNotContact&&!x.optOut&&!x.whatsappOptOut&&x.status!=="closed"&&
+  validContact(x.name,x.phone)&&/^(972|970)5\d{8}$/.test(wa(x.phone));
+}
+function waManual(x){
+ if(!waEligible(x))return "";
+ const attempt=waAttempts.get(x.id);
+ return '<span id="waManual">'+(attempt?'<span role="status" class="hint">'+
+  (attempt==="accepted"?tr("قبلت ميتا الطلب، والتسليم غير مؤكد.","Meta קיבלה את הבקשה. המסירה טרם אומתה."):tr("تحقق من سجل واتساب قبل إعادة المحاولة.","יש לבדוק את היסטוריית WhatsApp לפני ניסיון נוסף."))+'</span>':
+  waCanSend()?'<button type="button" class="outline" data-wa="send" data-id="'+esc(x.id)+'" '+(waChecking?'disabled':'')+'>'+tr("مراجعة قالب واتساب وإرساله","בדיקה ושליחה של תבנית WhatsApp")+'</button>':
+  '<button type="button" class="plain" data-go="settings">'+tr("إعداد الربط الرسمي بواتساب","הגדרת החיבור הרשמי ל־WhatsApp")+'</button>')+'</span>';
+}
+async function waReview(b){
+ const x=waCurrentLead();
+ if(!waEligible(x)||x.id!==b.dataset.id||waAttempts.has(x.id)||!waCanSend())return;
+ const epoch=waEpoch,leadId=x.id,rev=revision,recipient=wa(x.phone),label=x.name,template=waVerified.template;
+ const current=()=>{
+  const contact=waCurrentLead();
+  return epoch===waEpoch&&waCanSend()&&revision===rev&&!pending&&!cloudBusy&&!pullBusy&&
+   waEligible(contact)&&contact.id===leadId&&wa(contact.phone)===recipient&&contact.name===label;
+ };
+ if(!current()){toast(tr("انتظر اكتمال المزامنة وأعد المحاولة.","יש להמתין לסיום הסנכרון ולנסות שוב."));return}
+ waChecking=true;b.disabled=true;
+ let submitted=false;
+ try{
+  const p=await api("full-whatsapp-prepare",{leadId,revision:rev});
+  if(!current()||typeof p?.ticket!=="string"||!p.ticket.trim()||p.recipient!==recipient||
+     p.phoneSuffix!==recipient.slice(-4)||!waPlainTemplate(p.template)||
+     !["id","name","language","body","category"].every(k=>p.template[k]===template[k]))throw Error();
+  const summary=[
+   tr("تأكيد إرسال رسالة واحدة عبر واتساب إلى","אישור שליחת הודעת WhatsApp אחת אל")+" \u2066+"+recipient+"\u2069",
+   tr("القالب","תבנית")+" · "+template.name+" · "+template.language+" · "+template.category,
+   "",template.body,"",
+   tr("تأكيدك يعني أن صاحب الرقم وافق على تلقي هذه الرسالة عبر واتساب. قد تفرض ميتا رسومًا. نسمح بمحاولة واحدة لنفس القالب لهذا الرقم في اليوم. إرسال الآن؟","באישורך את/ה מאשר/ת שבעל המספר הסכים לקבל הודעה זו ב־WhatsApp. ייתכן חיוב של Meta. אפשר לנסות לשלוח תבנית זו למספר זה פעם אחת ביום. לשלוח עכשיו?")
+  ].join("\n");
+  if(!confirm(summary))return;
+  if(!current()||waAttempts.has(leadId))throw Error();
+  submitted=true;waAttempts.set(leadId,"unknown");
+  const result=await api("full-whatsapp-send-template",{leadId,revision:rev,ticket:p.ticket,confirm:true,optIn:true});
+  if(epoch!==waEpoch||!hubAllowed())return;
+  if(result?.accepted!==true)throw Error();
+  waAttempts.set(leadId,"accepted");
+  const text=tr("قبلت ميتا طلب إرسال قالب واتساب. التسليم غير مؤكد.","Meta קיבלה את הבקשה לשליחת תבנית WhatsApp. המסירה טרם אומתה.");
+  if(current()){log(waCurrentLead(),text);save()}
+  toast(text);
+ }catch{
+  if(epoch===waEpoch&&hubAllowed())toast(submitted?
+    tr("تعذّر تأكيد الإرسال. تحقق من واتساب قبل أي محاولة أخرى.","אין אישור לשליחה. יש לבדוק ב־WhatsApp לפני ניסיון נוסף."):
+    tr("تعذّر التحقق من المستلم أو القالب. لم يُرسل شيء. حدّث البيانات وافحص الربط.","אימות הנמען או התבנית נכשל. לא נשלח דבר. יש לרענן ולבדוק את החיבור."));
+ }finally{if(epoch===waEpoch){waChecking=false;waPaint()}}
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest?.("[data-wa]");
+ if(!b||!e.isTrusted||!hubAllowed()||waChecking||b.disabled)return;
+ const action=b.dataset.wa;
+ if(action==="send"){await waReview(b);return}
+ if(page()!=="settings")return;
+ if(action==="refresh"){await waStatus();return}
+ if(action!=="test"||!waState?.configured)return;
+ const epoch=waEpoch;
+ waChecking=true;waVerified=null;waPaint();
+ try{
+  const result=await api("full-whatsapp-test",{});
+  if(epoch===waEpoch&&hubAllowed())waVerified=result||{};
+ }catch{if(epoch===waEpoch&&hubAllowed())waVerified={}}
+ finally{if(epoch===waEpoch){waChecking=false;waPaint()}}
+});
+let originalLeadDetail=leadDetail;leadDetail=function(){
+ const original=originalLeadDetail(),x=waCurrentLead();
+ if(!x)return original;
+ const anchor='<button class="outline" data-action="copyWelcome">نسخ الرسالة</button>';
+ return original.replace(anchor,()=>anchor+waManual(x));
+};
 let oldSettings=settings;settings=function(){return waPanel()+'<section class="card" style="margin-bottom:16px"><h2>مزامنة الأجهزة</h2><p class="count">'+esc(cloudStatus)+'</p><div class="actions"><button class="primary" data-v2="saveCloud">محاولة الحفظ الآن</button><button class="outline" data-v2="reloadCloud">تحميل النسخة السحابية</button><button class="outline" data-v2="localBackup">تنزيل النسخة المحلية السابقة</button></div><div class="hint">عند تعارض النسخ، نزّل النسخة المحلية أولًا، ثم حمّل السحابة لتجنب فقد المتابعات.</div></section>'+oldSettings()};
 let oldRender=render;render=function(){oldRender();banner()};document.addEventListener("click",async e=>{let b=e.target.closest("[data-v2]");if(!b)return;let a=b.dataset.v2;if(a==="prevMonth"||a==="nextMonth"){month.setMonth(month.getMonth()+(a==="nextMonth"?1:-1));render()}if(a==="generateSecret"){let f=$("#connectForm");f.elements.secret.value=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");toast("تم إنشاء مفتاح سري؛ انسخ الكود الآن")}if(a==="copyScript"){let secret=$("#connectForm").elements.secret.value;if(secret.length<24){toast("أنشئ مفتاحًا سريًا أولًا");return}try{await navigator.clipboard.writeText(privateScript(secret));toast("تم نسخ الكود إلى الحافظة")}catch{download(privateScript(secret),"AmroDent_AppsScript.gs","text/plain")}}if(a==="syncSheet")await syncSheet();if(a==="syncIncoming")await syncIncoming(false);if(a==="disconnect"&&confirm("فصل اتصال Google Sheets؟")){try{await api("/api/sheet-config",{clear:true});sheetReady=false;sheetEndpoint="";render();toast("تم فصل الاتصال")}catch{toast("تعذر فصل الاتصال")}}if(a==="saveCloud"){if(conflict){toast("حل التعارض أولًا عبر تحميل النسخة السحابية");return}if(!cloudReady){await loadCloud();return}pending=true;await pushCloud()}if(a==="reloadCloud"&&confirm("تحميل النسخة السحابية؟ سيتم حفظ نسخة من الصفحة احتياطية قبل التحميل.")){download(JSON.stringify(db),"AmroDent_Backup.json","application/json");await loadCloud(true)}if(a==="localBackup"){let raw=JSON.stringify(db);if(raw)download(raw,"AmroDent_Local_Backup.json","application/json");else toast("لا توجد نسخة سابقة محفوظة")}});document.addEventListener("change",e=>{if(!e.target.dataset.move)return;let x=db.leads.find(l=>l.id===e.target.dataset.move);if(x&&STATUS[e.target.value]){let old=x.status;x.status=e.target.value;mark(x,x.status);log(x,"تغيير الحالة: "+STATUS[old][0]+" ← "+STATUS[x.status][0]);save();render();toast("تم تغيير المرحلة")}});document.addEventListener("submit",async e=>{if(e.target.id!=="connectForm")return;e.preventDefault();let v=Object.fromEntries(new FormData(e.target));try{await api("/api/sheet-config",v);sheetReady=true;sheetEndpoint=v.endpoint;render();toast("تم حفظ الاتصال — يتم التحقق من القراءة الآن");await syncSheet()}catch(err){toast("تعذر حفظ الاتصال. تحقق من الرابط والمفتاح.")}});
 let incomingBusy=false;
@@ -221,6 +359,7 @@ function managedAdsPanel(){
  '<a class="outline" style="padding:12px;text-decoration:none;border-radius:10px" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+tr("فتح مدير الإعلانات","פתיחת מנהל המודעות")+'</a></div></section>';
 }
 function resetManagedAds(){
+ clearWaSession();
  qualityInbox=null;qualityBusy="";qualityEpoch++;if(typeof clearCampaignCosts==="function")clearCampaignCosts();
  sheetForm=null;
  metaReads=[];directFormState="not_configured";metaBridge?.abort();metaBridge=null;metaRows=null;metaNotice="";metaStatus=null;metaVerified=null;metaBusy=false;
