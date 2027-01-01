@@ -1,3 +1,5 @@
+import {languageUrls} from '../src/data/languages';
+import {publishEnglish, langTags, EN_DATE} from './publish-english.mjs';
 import {pageEvidence, guideList, modifiedOn} from '../src/data/patientGuides';
 import sharp from 'sharp';
 import {treatmentCatalog, treatmentEntity, clinicDirectoryProfiles} from '../src/data/allPages';
@@ -140,7 +142,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
       name: `${SITE_CONFIG.brandEn} — ${SITE_CONFIG.brandHe}`,
-      inLanguage: 'he-IL',
+      inLanguage: ['he-IL', 'en'],
       publisher: {'@id': `${SITE_URL}/#clinic`},
     },
     {
@@ -267,7 +269,7 @@ for (const page of ALL_PAGES) {
     .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/, `<meta name="twitter:description" content="${esc(page.metaDescription)}" />`)
     .replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image" content="${esc(ogImg)}" />`)
     .replace(/<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:image:alt" content="${esc(ogAlt)}" />`)
-    .replace('</head>', `  ${jsonLdScript}\n  </head>`)
+    .replace('</head>', `  ${langTags(page.slug)}\n  ${jsonLdScript}\n  </head>`)
     .replace('<div id="root"></div>', () => {
       const markup = renderToString(createElement(App, {initialPath: page.slug}));
       if (!/<h1[\s>]/i.test(markup) || !/<h2[\s>]/i.test(markup) || !/<a\s[^>]*href="\//i.test(markup)) {
@@ -294,22 +296,27 @@ const notFoundHtml = baseHtml
   .replace(/<meta\s+name="description"[\s\S]*?\/>/, '<meta name="description" content="העמוד שחיפשתם אינו זמין. חזרו לדף הבית של מרפאת AmroDent במושבה הגרמנית בירושלים." />');
 fs.writeFileSync(path.resolve(distDir, '404.html'), notFoundHtml, 'utf8');
 
+await publishEnglish(distDir);
+
 // Enriched sitemap.xml with image namespace (100% live assets)
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${ALL_PAGES.map((p) => {
-  const loc = `${SITE_URL}${p.slug === '/' ? '/' : p.slug}`;
+${ALL_PAGES.flatMap(p => ['he','en'].map(code => {
+  const urls = languageUrls(p.slug);
+  const loc = urls[code];
   const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
   return `  <url>
     <loc>${esc(loc)}</loc>
-    <lastmod>${modifiedOn(p.slug)}</lastmod>
+    <lastmod>${code === 'en' ? EN_DATE : modifiedOn(p.slug)}</lastmod>
+    ${Object.entries(urls).map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${esc(href)}"/>`).join('\n    ')}
     <priority>${esc(String(p.priority || 0.5))}</priority>
     <image:image>
       <image:loc>${esc(imgUrl)}</image:loc>
       </image:image>
   </url>`;
-}).join('\n')}
+})).join('\n')}
 </urlset>
 `;
 fs.writeFileSync(path.resolve(distDir, 'sitemap.xml'), sitemapXml, 'utf8');

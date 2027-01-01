@@ -1,3 +1,4 @@
+import {englishPath} from '../data/languages';
 import {useEffect, useState} from 'react';
 import {Menu, X, Phone} from 'lucide-react';
 import {OfficialLogo} from './OfficialLogo';
@@ -68,7 +69,7 @@ export function SiteHeader({currentSlug, onNavigate, onBookClick}: SiteHeaderPro
             : 'bg-[#F5F0E8]/88 backdrop-blur-xl text-[#161412] border-b border-[#DBC6B7]/75 shadow-[0_8px_28px_-18px_rgba(22,20,18,0.18)]'
         }`}
       >
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4 md:gap-8 h-[64px] md:h-[76px] px-4 sm:px-6 md:px-12">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-2 xl:gap-6 h-[64px] md:h-[76px] px-3 sm:px-6 xl:px-12">
           {/* Zone 1: Brand mark */}
           <a
             href="/"
@@ -82,7 +83,7 @@ export function SiteHeader({currentSlug, onNavigate, onBookClick}: SiteHeaderPro
           {/* Zone 2: Minimal navigation */}
           <nav
             aria-label="ניווט ראשי"
-            className={`hidden lg:flex items-center gap-8 text-[13px] font-normal tracking-wide ${
+            className={`hidden xl:flex items-center gap-6 text-[13px] font-normal tracking-wide ${
               isHomeTop ? 'text-[#F7F4EE]/92' : 'text-[#191919]/82'
             }`}
           >
@@ -111,7 +112,10 @@ export function SiteHeader({currentSlug, onNavigate, onBookClick}: SiteHeaderPro
           </nav>
 
           {/* Zone 3: Slender luxury action zone */}
-          <div className="flex items-center gap-4 md:gap-5 shrink-0">
+          <div className="flex items-center gap-1 md:gap-3 shrink-0">
+            <a href={englishPath(currentSlug)} lang="en" dir="ltr" hrefLang="en"
+              className="inline-flex items-center min-h-11 px-2 text-sm font-medium underline underline-offset-4"
+              aria-label="English version of this page">English</a>
             <a
               href={SITE_CONFIG.phoneHref}
               onClick={() => trackNonPiiEvent('phone_click', {pagePath: currentSlug, placement: 'header'})}
@@ -144,7 +148,7 @@ export function SiteHeader({currentSlug, onNavigate, onBookClick}: SiteHeaderPro
               aria-expanded={menuOpen}
               aria-controls="mobile-site-menu"
               aria-label={menuOpen ? 'סגירת תפריט' : 'פתיחת תפריט ניווט'}
-              className={`lg:hidden inline-flex items-center justify-center w-11 h-11 transition-colors shrink-0 cursor-pointer ${
+              className={`xl:hidden inline-flex items-center justify-center w-11 h-11 transition-colors shrink-0 cursor-pointer ${
                 isHomeTop ? 'text-[#F7F4EE]' : 'text-[#191919]'
               }`}
             >

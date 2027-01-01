@@ -1,3 +1,4 @@
+import {languageUrls} from '../data/languages';
 import {pageEvidence, guideList} from '../data/patientGuides';
 import {treatmentCatalog, treatmentEntity, clinicDirectoryProfiles} from '../data/allPages';
 import {useEffect} from 'react';
@@ -42,6 +43,13 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
     const description = isNotFound
       ? 'העמוד שחיפשתם אינו זמין. חזרו לדף הבית של מרפאת AmroDent במושבה הגרמנית בירושלים.'
       : page.metaDescription;
+    if (isNotFound) {
+      document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => link.remove());
+    } else {
+      for (const [code, url] of Object.entries(languageUrls(page.slug))) {
+        setLinkTag('link[rel="alternate"][hreflang="' + code + '"]', 'alternate', url, {hreflang: code});
+      }
+    }
     const canonicalUrl = `${SITE_CONFIG.siteUrl}${page.slug === '/' ? '/' : page.slug}`;
     const ogImagePath = getRouteOgImagePath(page.slug);
     const ogImage = `${SITE_CONFIG.siteUrl}${ogImagePath}`;
@@ -176,7 +184,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         '@id': `${SITE_CONFIG.siteUrl}/#website`,
         url: SITE_CONFIG.siteUrl,
         name: `${SITE_CONFIG.brandEn} — ${SITE_CONFIG.brandHe}`,
-        inLanguage: 'he-IL',
+        inLanguage: ['he-IL', 'en'],
         publisher: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`},
       },
     ];
