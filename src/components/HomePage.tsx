@@ -1,3 +1,4 @@
+import {ClinicShorts, ShortsLink} from './ClinicShorts';
 import {EnglishBannerText} from './EnglishBannerText';
 import {StartingPoints} from './PatientTools';
 import {ConsentBanner} from './ConsentBanner';
@@ -276,6 +277,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             />
           </div>
 
+          <ShortsLink />
           {/* The doctor's existing message, animated independently of the hero photograph. */}
           {showHeroQuote && (
             <aside className="hero-doctor-quote" dir={en ? 'ltr' : 'rtl'} aria-label={t('מסר אישי מד״ר עמרו', 'A message from Dr. Amro')}>
@@ -343,6 +345,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       </section>
 
       <ConsentBanner />
+
+      <ClinicShorts onBookClick={onBookClick} />
 
       <StartingPoints />
 
