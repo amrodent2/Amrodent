@@ -391,9 +391,9 @@ export function AppointmentForm({
 
           </h2>
 
-          <p className="text-[13px] text-[#94623F] mt-2">
+          <p className="text-sm text-[#754322] mt-2 leading-relaxed">
 
-            הצעד הראשון לחיוך חדש
+            נחזור אליכם בשעות הפעילות. התור ייקבע רק לאחר אישור בשיחה.
 
           </p>
 
@@ -423,11 +423,8 @@ export function AppointmentForm({
             <p className="text-sm text-[#66503F]">
 
               תודה, {form.fullName.trim()}.
-              נחזור אליכם טלפונית{' '}
-
-              {form.callbackWindow
-                ? `בטווח: ${form.callbackWindow}`
-                : 'בהקדם'}.
+              נחזור אליכם טלפונית לתיאום. עדיין לא נקבע תור.
+              {form.callbackWindow && <span className="block mt-1">זמן השיחה המועדף שבחרתם · {form.callbackWindow}</span>}
 
             </p>
 

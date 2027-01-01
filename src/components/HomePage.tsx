@@ -1,3 +1,4 @@
+import {StartingPoints} from './PatientTools';
 import {ConsentBanner} from './ConsentBanner';
 import {ResponsiveImage} from './ResponsiveImage';
 import {useState} from 'react';
@@ -245,7 +246,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             <button
               type="button"
               onClick={onBookClick}
-              aria-label="קביעת תור אונליין לייעוץ במרפאת AmroDent"
+              aria-label="בקשה לתיאום פגישת ייעוץ במרפאת AmroDent"
               className="absolute left-[26.3%] top-[76%] w-[18.6%] h-[6.8%] rounded-full cursor-pointer transition-all duration-200 hover:bg-[#FFFFFF]/12 hover:ring-1 hover:ring-[#F6D9BE]/80 focus-visible:ring-2 focus-visible:ring-[#F6D9BE]"
             />
           </div>
@@ -287,7 +288,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
               className="btn-copper-glow w-full px-6 py-3.5 rounded-full inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#FFFFFF] cursor-pointer"
             >
               <Calendar className="w-4 h-4" aria-hidden="true" />
-              <span>קביעת תור אונליין לייעוץ</span>
+              <span>בקשה לתיאום ייעוץ</span>
             </button>
             <div className="grid grid-cols-2 gap-2.5">
               <button
@@ -317,6 +318,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       </section>
 
       <ConsentBanner />
+
+      <StartingPoints />
 
       {/* Clinic promo */}
       <section id="clinic-video-section" className="relative scroll-mt-24 bg-gradient-to-b from-[#211914] via-[#302219] to-[#211914] px-4 sm:px-6 py-8 md:py-14">
@@ -1078,14 +1081,14 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
 
       <section aria-labelledby="implant-planning" className="bg-[#F5F0E8] px-5 py-10 md:py-14">
         <div className="mx-auto max-w-5xl text-[#161412]">
-          <h2 id="implant-planning" className="font-display text-3xl md:text-4xl">השתלות שיניים ביום אחד בירושלים – מה מקבלים באותו יום?</h2>
-          <p className="mt-4 leading-7">במקרים מתאימים אפשר לחבר לשתלים גשר זמני קבוע ביום ההשתלה. הגשר מחובר לשתלים, אך הוא זמני. ההחלמה נמשכת גם אחרי שיוצאים מהמרפאה, ולעיתים אורכת כמה חודשים. את מועד השיקום הסופי קובעים לפי קצב ההחלמה.</p>
+          <h2 id="implant-planning" className="font-display text-3xl md:text-4xl">מתי אפשר לחבר גשר זמני ביום ההשתלה?</h2>
+          <p className="mt-4 leading-7">במקרים מתאימים אפשר לחבר לשתלים גשר זמני ביום ההשתלה. גם אם אי אפשר להסיר אותו בבית, הוא מיועד לתקופת ההחלמה. ההחלמה נמשכת גם אחרי שיוצאים מהמרפאה, ולעיתים אורכת כמה חודשים. את מועד השיקום הסופי קובעים לפי קצב ההחלמה.</p>
           <p className="mt-5 mb-3 text-sm text-[#544A41]">שתי דוגמאות להמחשה של תכנון שיקום ללסת ללא שיניים</p>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="glass-editorial rounded-2xl p-5">
               <h3 className="text-lg font-semibold">מתי אפשר לשקול גשר זמני מיד?</h3>
               <p className="mt-2 leading-7">אם הבדיקה והתכנון מתאימים, בודקים בזמן ההשתלה את היציבות הראשונית של כל שתל. כשיש יציבות מספקת אפשר לשקול חיבור גשר זמני. לכן אי אפשר להבטיח מראש שהגשר יחובר באותו יום.</p>
-              <a className="inline-block mt-3 text-sm text-[#7F3E22] underline underline-offset-4" href="https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&amp;recFromId=1216">המלצות ITI על העמסה של שתלים בלסת ללא שיניים</a>
+              <a className="inline-block mt-3 text-sm text-[#7F3E22] underline underline-offset-4" href="https://academy.iti.org/academy/consensus-database/consensus-statement/-/consensus/implant-placement-and-loading-protocols/1802">הגדרות ITI למועד ההשתלה וההעמסה</a>
             </div>
             <div className="glass-editorial rounded-2xl p-5">
               <h3 className="text-lg font-semibold">מה קורה אם צריך להמתין?</h3>
@@ -1095,7 +1098,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           </div>
           <p className="mt-5 text-sm leading-7">לפגישת ייעוץ עם {SITE_CONFIG.doctorNameHe} במרפאת AmroDent בעמק רפאים 43, המושבה הגרמנית, ירושלים, אפשר להביא צילומים קיימים ותוכנית טיפול קודמת. ההתאמה נקבעת בבדיקה אישית.</p>
           <div className="mt-3 flex flex-wrap gap-5 text-[#7F3E22] underline underline-offset-4">
-            <a href="/same-day-implants">שלבי ההשתלה ביום אחד</a>
+            <a href="/same-day-implants">מה ההבדל בין השתלה מיידית להעמסה מיידית?</a>
             <a href="/dental-implant-prices">מה כוללת הצעת המחיר?</a>
             <a href="/editorial-policy">מדיניות עריכת המידע הרפואי</a>
           </div>
@@ -1103,7 +1106,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       </section>
 
       {/* 10. PRIVATE CONSULTATION CONCIERGE & JERUSALEM LOCATION */}
-      <section id="appointment-section" className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+      <section id="appointment-section" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 items-stretch">
         <div className="lg:col-span-5 relative min-h-[460px] lg:min-h-[660px] bg-[#161412] text-[#F5F0E8] flex flex-col justify-end p-5 sm:p-8 md:p-12 overflow-hidden">
           <ClinicMediaImage
             authenticSrc={PREVIEW_IMAGES.exterior}

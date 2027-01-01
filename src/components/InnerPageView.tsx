@@ -1,10 +1,11 @@
+import {Directions, GuideDirectory, PatientSources, QuoteReview, SingleToothOptions} from './PatientTools';
 import {ConsentBanner} from './ConsentBanner';
 import {ResponsiveImage} from './ResponsiveImage';
 import {ArrowLeft, ChevronLeft, Download, MapPin, Phone, Car, MessageCircle, ShieldCheck} from 'lucide-react';
 import {SitePage} from '../data/types';
 import {PAGE_BY_SLUG} from '../data/allPages';
 import {BRAND_VISUALS, CLINIC_VIDEOS, DOCTOR_PORTRAIT, PREVIEW_IMAGES} from '../config/mediaManifest';
-import {INSURANCE_PARTNERS, PATIENT_GUIDES, SITE_CONFIG, JERUSALEM_AREAS_NOTE} from '../config/siteConfig';
+import {INSURANCE_PARTNERS, PATIENT_GUIDES, SITE_CONFIG} from '../config/siteConfig';
 import {ClinicMediaImage} from './ClinicMediaImage';
 import {ClinicVideoPlayer} from './ClinicVideoPlayer';
 import {GalleryLightbox} from './GalleryLightbox';
@@ -20,6 +21,14 @@ interface InnerPageViewProps {
 }
 
 const patientLinks: Record<string, [string, string][]> = {
+  "/same-day-implants": [
+    ["/single-tooth-implant", "מה האפשרויות לשן קדמית חסרה?"],
+    ["/full-mouth-rehabilitation-jerusalem", "איך מתכננים שיקום של לסת שלמה?"]
+  ],
+  "/single-tooth-implant": [
+    ["/same-day-implants", "מתי אפשר לחבר כתר זמני?"],
+    ["/zirconia-crowns", "איך מתאימים את הכתר הסופי?"]
+  ],
   "/about-dr-amro": [
     [
       "/dental-implants-jerusalem",
@@ -291,7 +300,7 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
                   onClick={onBookClick}
                   className="px-8 py-4 bg-[#141210] text-[#F7F4EE] hover:bg-[#B87345] transition-colors text-sm font-medium cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  לתיאום פגישת ייעוץ
+                  בקשו שיחה לתיאום ייעוץ
                 </button>
               )}
 
@@ -359,6 +368,10 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
               ))}
             </div>
 
+            {page.slug === '/articles' && <GuideDirectory />}
+            {page.slug === '/single-tooth-implant' && <SingleToothOptions />}
+            {page.slug === '/contact' && <Directions />}
+            {page.slug === '/dental-implant-prices' && <QuoteReview onBookClick={onBookClick} />}
             {visitGuides[page.slug] && <ConsultationGuide key={page.slug} guide={visitGuides[page.slug]} />}
 
             {patientLinks[page.slug] && (
@@ -519,31 +532,7 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
                 </div>
               ))}
 
-            {/* Verified public patient information; no unverified outcomes or clinical-review claims. */}
-            {['/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro'].includes(page.slug) && (
-              <div className="pt-5 border-t border-[#EEE8DC] text-sm text-[#5F584E] leading-relaxed space-y-2">
-                <p className="font-medium text-[#141210]">מידע ומקורות לעיון</p>
-                <p>עדכון מידע וקישורים: {['/about-dr-amro','/dental-implants-jerusalem','/full-mouth-rehabilitation-jerusalem'].includes(page.slug) ? <time dateTime="2026-12-29">29.12.2026</time> : <time dateTime="2026-12-27">27.12.2026</time>}</p>
-                {page.slug !== '/about-dr-amro' && (
-                  <>
-                    <p>כדאי לשוחח עם הרופא על התאמה אישית, חלופות, סיכונים וזמן החלמה. התוצאה והצורך בשיקום זמני משתנים בין מטופלים; התמונות והדוגמאות אינן מבטיחות תוצאה זהה.</p>
-                    <p>
-                      <a className="underline underline-offset-4" href="https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know" target="_blank" rel="noopener noreferrer">FDA – מידע למטופלים על השתלות שיניים</a>
-                      {' · '}<a className="underline underline-offset-4" href="https://www.mouthhealthy.org/all-topics-a-z/implants" target="_blank" rel="noopener noreferrer">ADA – מידע על שתלים דנטליים</a>
-                      {' · '}<a className="underline underline-offset-4" href="https://pubmed.ncbi.nlm.nih.gov/?term=dental+implants" target="_blank" rel="noopener noreferrer">PubMed – מחקרים על שתלים דנטליים</a>
-                      {' · '}<a className="underline underline-offset-4" href="https://www.cochranelibrary.com/search?q=dental%20implants" target="_blank" rel="noopener noreferrer">Cochrane – סקירות על השתלות</a>
-                    </p>
-                    <p><a href="/dental-implant-prices" className="underline underline-offset-4">מה כוללת הצעת המחיר להשתלות ושיקום?</a></p>
-                  </>
-                )}
-                <p>
-                  <a className="underline underline-offset-4" href={SITE_CONFIG.idaProfileUrl} target="_blank" rel="noopener noreferrer">IDA – פרופיל ד״ר סעדאללה עמרו</a>
-                  {' · '}<a className="underline underline-offset-4" href={SITE_CONFIG.ministryLicenseUrl} target="_blank" rel="noopener noreferrer">משרד הבריאות – מאגר הרישוי 2138775</a>
-                  {' · '}<a className="underline underline-offset-4" href="https://www.iti.org/" target="_blank" rel="noopener noreferrer">ITI – ארגון להשתלות שיניים</a>
-                  {' · '}<a className="underline underline-offset-4" href="https://www.eao.org/" target="_blank" rel="noopener noreferrer">EAO – האקדמיה האירופית להשתלות</a>
-                </p>
-              </div>
-            )}
+            <PatientSources slug={page.slug} />
 
             {(page.risksAndLimitations?.length || page.recoveryAndMaintenance?.length) && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-12 pt-10 border-t border-[#EEE8DC]">
@@ -614,11 +603,7 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
               </div>
             )}
 
-            {!isPrivacy && (
-              <p className="text-xs leading-relaxed text-[#5F584E] pt-8 border-t border-[#EEE8DC]">
-                {JERUSALEM_AREAS_NOTE}
-              </p>
-            )}
+
           </article>
 
           {/* Quiet Floating Margin Column */}
@@ -635,6 +620,7 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
                     <Car className="w-4 h-4 text-[#B87345] shrink-0" aria-hidden="true" />
                     <span>{SITE_CONFIG.parkingHe}</span>
                   </p>
+                  <p className="text-sm leading-6">{SITE_CONFIG.hoursSummaryHe}</p>
                   <p className="flex items-center gap-2.5 pt-1">
                     <Phone className="w-4 h-4 text-[#B87345] shrink-0" aria-hidden="true" />
                     <a
@@ -721,7 +707,7 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
 
       {/* Minimalist Consultation Section */}
       {!isPrivacy && (
-        <section id="appointment-section" className="bg-[#F7F4EE] border-t border-[#D8CEBE] py-20 md:py-28">
+        <section id="appointment-section" className="scroll-mt-24 bg-[#F7F4EE] border-t border-[#D8CEBE] py-20 md:py-28">
           <div className="max-w-[780px] mx-auto px-6 md:px-12 space-y-10">
             <div className="text-center space-y-3">
               <p className="text-xs text-[#8F532C] tracking-wide">פגישת ייעוץ אישית</p>

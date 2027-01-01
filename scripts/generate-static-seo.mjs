@@ -1,3 +1,4 @@
+import {pageEvidence, guideList, modifiedOn} from '../src/data/patientGuides';
 import sharp from 'sharp';
 import {treatmentCatalog, treatmentEntity, clinicDirectoryProfiles} from '../src/data/allPages';
 import fs from 'fs';
@@ -8,7 +9,7 @@ import path from 'path';
 import {ALL_PAGES} from '../src/data/allPages';
 import {SITE_CONFIG} from '../src/config/siteConfig';
 import {CLINIC_VIDEOS} from '../src/config/mediaManifest';
-import {JERUSALEM_AREAS, SEO_KEYWORDS_HE, SEO_KEYWORDS_STRING, getRouteOgImagePath} from '../src/config/seoAssets';
+import {JERUSALEM_AREAS, getRouteOgImagePath} from '../src/config/seoAssets';
 
 const distDir = path.resolve(process.cwd(), 'dist');
 const baseHtmlPath = path.resolve(distDir, 'index.html');
@@ -39,7 +40,7 @@ const esc = (s) =>
     .replace(/"/g, '&quot;');
 
 const verifiedSameAs = SITE_CONFIG.profiles
-  .filter((p) => p.verified && p.url)
+  .filter((p) => p.verified && p.key !== 'waze' && p.url)
   .map((p) => p.url);
 
 function buildStaticJsonLd(page, canonical, ogImg) {
@@ -50,10 +51,9 @@ function buildStaticJsonLd(page, canonical, ogImg) {
       name: `${SITE_CONFIG.brandEn} — ${SITE_CONFIG.brandHe}`,
       alternateName: ['AmroDent Jerusalem', 'עמרודנט ירושלים', 'מרפאת ד״ר סעדאללה עמרו'],
       description:
-        'מרפאת שיניים פרטית במושבה הגרמנית, ירושלים. השתלות שיניים, השתלות שיניים ביום אחד בירושלים, שיקום הפה, All-on-4, All-on-6, השתלות עצם, הרמות סינוס, עקירת שיני בינה, יישור שיניים שקוף, סדציה עמוקה ורפואת שיניים דיגיטלית. ד״ר סעדאללה עמרו — מורשה שתלים בירושלים בהסדר מנורה מבטחים, הראל והפניקס.',
-      keywords: SEO_KEYWORDS_STRING,
+        'מרפאת השיניים של ד״ר סעדאללה עמרו במושבה הגרמנית בירושלים. במרפאה מתכננים השתלות ושיקום הפה ומבצעים גם יישור שיניים שקוף, טיפולי שורש ועקירות שיני בינה.',
       paymentAccepted: 'ביטוחי שיניים בהסדר: מנורה מבטחים, הראל, הפניקס (בכפוף לתנאי הפוליסה)',
-      knowsAbout: SEO_KEYWORDS_HE,
+      knowsAbout: ['השתלות שיניים', 'שיקום הפה', 'כירורגיית שיניים', 'יישור שיניים שקוף', 'רפואת שיניים דיגיטלית'],
       url: SITE_URL,
       logo: `${SITE_URL}/media/brand/amrodent-logo-official.png`,
       image: [
@@ -145,7 +145,10 @@ function buildStaticJsonLd(page, canonical, ogImg) {
     },
     {
       '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
-      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro','/clear-aligners','/deep-sedation','/wisdom-tooth-extraction'].includes(page.slug) ? {dateModified: ['/','/about-dr-amro','/full-mouth-rehabilitation-jerusalem','/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(page.slug) ? '2026-12-29' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
+      ...pageEvidence(page.slug),
+      ...(page.slug === '/articles' ? {mainEntity:guideList(SITE_URL)} : {}),
+      hasPart:page.faqs.length ? {'@id':SITE_URL+page.slug+'#faq'} : undefined,
+      publisher:{'@id':SITE_URL+'/#clinic'},
       '@id': `${canonical}#webpage`,
       url: canonical,
       name: page.h1,
@@ -187,8 +190,8 @@ function buildStaticJsonLd(page, canonical, ogImg) {
     itemListElement: breadcrumbItems,
   });
 
-  if (page.slug === '/') {
-    const videoList = [
+  if (page.slug === '/' || page.videoKey) {
+    const videoList = page.slug !== '/' && page.videoKey ? [CLINIC_VIDEOS[page.videoKey]] : [
       CLINIC_VIDEOS.clinicPromo,
       CLINIC_VIDEOS.drAmroInterview,
       CLINIC_VIDEOS.dentalImplants,
@@ -197,6 +200,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
     for (const vid of videoList) {
       graph.push({
         '@type': 'VideoObject',
+        isPartOf: {'@id': SITE_URL+page.slug+'#webpage'},
         '@id': `${SITE_URL}${vid.localSrc}#video`,
         about: {'@id': `${SITE_URL}/#clinic`},
         name: vid.titleHe,
@@ -299,7 +303,7 @@ ${ALL_PAGES.map((p) => {
   const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
   return `  <url>
     <loc>${esc(loc)}</loc>
-    <lastmod>${['/','/about-dr-amro','/insurance-jerusalem','/full-mouth-rehabilitation-jerusalem','/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(p.slug) ? '2026-12-29' : '2026-12-27'}</lastmod>
+    <lastmod>${modifiedOn(p.slug)}</lastmod>
     <priority>${esc(String(p.priority || 0.5))}</priority>
     <image:image>
       <image:loc>${esc(imgUrl)}</image:loc>
@@ -346,6 +350,17 @@ for (const page of ALL_PAGES) {
       const expected = SITE_URL + (page.slug === '/' ? '/#clinic' : '/#dr-amro');
       if (entity?.mainEntity?.['@id'] !== expected) throw new Error('Incorrect clinic or dentist identity: ' + url);
     } else if (!graph.some(node => node['@id'] === url + '#service' && node.provider?.['@id'] === SITE_URL + '/#clinic')) throw new Error('Missing service provider: ' + url);
+  }
+  const pageNode = graph.find(node => node['@id'] === url + '#webpage');
+  for (const source of pageNode?.citation || []) {
+    if (!html.includes('href="' + esc(source) + '"')) throw new Error('Citation not visible on ' + url + ': ' + source);
+  }
+  if (page.slug === '/articles') {
+    const paths = pageNode.mainEntity.itemListElement.map(item => item.url.slice(SITE_URL.length));
+    for (const slug of paths) {
+      if (!ALL_PAGES.some(p => p.slug === slug) || !html.includes('href="' + slug + '"')) throw new Error('Guide link missing: ' + slug);
+    }
+    if (new Set(paths).size !== paths.length || catalog.some(offer => !paths.includes(offer.url.slice(SITE_URL.length)))) throw new Error('Incomplete treatment directory');
   }
   const listed = catalog.find(offer => offer.url === url);
   if (listed) {

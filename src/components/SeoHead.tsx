@@ -1,9 +1,10 @@
+import {pageEvidence, guideList} from '../data/patientGuides';
 import {treatmentCatalog, treatmentEntity, clinicDirectoryProfiles} from '../data/allPages';
 import {useEffect} from 'react';
 import {SitePage} from '../data/types';
 import {SITE_CONFIG} from '../config/siteConfig';
 import {CLINIC_VIDEOS} from '../config/mediaManifest';
-import {JERUSALEM_AREAS, SEO_KEYWORDS_HE, SEO_KEYWORDS_STRING, getRouteOgImagePath} from '../config/seoAssets';
+import {JERUSALEM_AREAS, getRouteOgImagePath} from '../config/seoAssets';
 
 interface SeoHeadProps {
   page: SitePage;
@@ -48,7 +49,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
       ? 'מרפאת השיניים AmroDent במושבה הגרמנית, ירושלים'
       : `${page.h1} — מרפאת השיניים AmroDent במושבה הגרמנית, ירושלים`;
     const verifiedSameAs = SITE_CONFIG.profiles
-      .filter((p) => p.verified && p.url)
+      .filter((p) => p.verified && p.key !== 'waze' && p.url)
       .map((p) => p.url as string);
 
     document.title = pageTitle;
@@ -56,7 +57,6 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
     document.documentElement.dir = 'rtl';
 
     setMetaTag('meta[name="description"]', 'name', 'description', description);
-    setMetaTag('meta[name="keywords"]', 'name', 'keywords', SEO_KEYWORDS_STRING);
     setMetaTag(
       'meta[name="robots"]',
       'name',
@@ -87,10 +87,9 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         name: `${SITE_CONFIG.brandEn} — ${SITE_CONFIG.brandHe}`,
         alternateName: ['AmroDent Jerusalem', 'עמרודנט ירושלים', 'מרפאת ד״ר סעדאללה עמרו'],
         description:
-          'מרפאת שיניים פרטית במושבה הגרמנית, ירושלים. השתלות שיניים, השתלות שיניים ביום אחד בירושלים, שיקום הפה, All-on-4, All-on-6, השתלות עצם, הרמות סינוס, עקירת שיני בינה, יישור שיניים שקוף, סדציה עמוקה ורפואת שיניים דיגיטלית. ד״ר סעדאללה עמרו — מורשה שתלים בירושלים בהסדר מנורה מבטחים, הראל והפניקס.',
-        keywords: SEO_KEYWORDS_STRING,
+          'מרפאת השיניים של ד״ר סעדאללה עמרו במושבה הגרמנית בירושלים. במרפאה מתכננים השתלות ושיקום הפה ומבצעים גם יישור שיניים שקוף, טיפולי שורש ועקירות שיני בינה.',
         paymentAccepted: 'ביטוחי שיניים בהסדר: מנורה מבטחים, הראל, הפניקס (בכפוף לתנאי הפוליסה)',
-        knowsAbout: SEO_KEYWORDS_HE,
+        knowsAbout: ['השתלות שיניים', 'שיקום הפה', 'כירורגיית שיניים', 'יישור שיניים שקוף', 'רפואת שיניים דיגיטלית'],
         url: SITE_CONFIG.siteUrl,
         logo: `${SITE_CONFIG.siteUrl}/media/brand/amrodent-logo-official.png`,
         image: [
@@ -185,7 +184,10 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
     if (!isNotFound) {
       graph.push({
         '@type': page.schemaType === 'FAQPage' ? 'WebPage' : page.schemaType,
-      ...(['/', '/dental-implants-jerusalem','/same-day-implants','/full-mouth-rehabilitation-jerusalem','/all-on-4','/all-on-6','/single-tooth-implant','/about-dr-amro','/clear-aligners','/deep-sedation','/wisdom-tooth-extraction'].includes(page.slug) ? {dateModified: ['/','/about-dr-amro','/full-mouth-rehabilitation-jerusalem','/dental-implants-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(page.slug) ? '2026-12-29' : '2026-12-27', ...(page.slug === '/' ? {citation: ['https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/loading-protocols-for-fixed-prostheses-in-edentulous-jaws/1313?recFrom=10801&recFromId=1216', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know']} : {})} : {}),
+      ...pageEvidence(page.slug),
+      ...(page.slug === '/articles' ? {mainEntity:guideList(SITE_CONFIG.siteUrl)} : {}),
+      hasPart:page.faqs.length ? {'@id':SITE_CONFIG.siteUrl+page.slug+'#faq'} : undefined,
+      publisher:{'@id':SITE_CONFIG.siteUrl+'/#clinic'},
         '@id': `${canonicalUrl}#webpage`,
         url: canonicalUrl,
         name: page.h1,
@@ -226,8 +228,8 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         itemListElement: breadcrumbItems,
       });
 
-      if (page.slug === '/') {
-        const videoList = [
+      if (page.slug === '/' || page.videoKey) {
+    const videoList = page.slug !== '/' && page.videoKey ? [CLINIC_VIDEOS[page.videoKey]] : [
           CLINIC_VIDEOS.clinicPromo,
           CLINIC_VIDEOS.drAmroInterview,
           CLINIC_VIDEOS.dentalImplants,
@@ -236,6 +238,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         for (const vid of videoList) {
           graph.push({
             '@type': 'VideoObject',
+        isPartOf: {'@id': SITE_CONFIG.siteUrl+page.slug+'#webpage'},
         '@id': `${SITE_CONFIG.siteUrl}${vid.localSrc}#video`,
         about: {'@id': `${SITE_CONFIG.siteUrl}/#clinic`},
             name: vid.titleHe,
