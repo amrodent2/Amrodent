@@ -1,0 +1,119 @@
+// All inference runs in this browser. The only assets requested are versioned files
+// on this site's origin. Keep the source and intermediate canvases off the DOM.
+const base = '/smile-ai/mp-0.10.21-v1';
+const innerLip = [78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95];
+const needSmile = 'לא רואים את השיניים בבירור. נסו סלפי מקרוב, עם חיוך פתוח ובאור טבעי.';
+const needFace = 'לא זיהינו פנים. נסו סלפי ברור מול המצלמה, בלי מסננים.';
+let loading;
+async function loadDetector() {
+  const {FilesetResolver, FaceLandmarker} = await import(base + '/vision_bundle.mjs');
+  const files = await FilesetResolver.forVisionTasks(base + '/wasm');
+  return FaceLandmarker.createFromOptions(files, {
+    baseOptions: {modelAssetPath: base + '/face_landmarker.task', delegate: 'CPU'},
+    runningMode: 'IMAGE', numFaces: 2, outputFaceBlendshapes: false,
+    outputFacialTransformationMatrixes: false
+  });
+}
+
+function smooth(lo, hi, v) {
+  const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+  return t * t * (3 - 2 * t);
+}
+function quantile(hist, n) {
+  for (let i = 0; i < 256; i++) if ((n -= hist[i]) <= 0) return i;
+  return 255;
+}
+function mouth(canvas, face) {
+  const points = innerLip.map(k => [face[k].x * canvas.width, face[k].y * canvas.height]);
+  const [x0, y0] = points[0], [x1, y1] = points[10];
+  const span = Math.hypot(x1-x0, y1-y0);
+  const opening = Math.abs((points[15][1]-points[5][1])*(x1-x0) -
+    (points[15][0]-points[5][0])*(y1-y0)) / span;
+  if (!(span >= 40 && opening >= Math.max(4, span * .063))) throw new Error(needSmile);
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  const x = Math.floor(Math.min(...xs)), y = Math.floor(Math.min(...ys));
+  const w = Math.ceil(Math.max(...xs)) - x, h = Math.ceil(Math.max(...ys)) - y;
+  if (x < 0 || y < 0 || x+w > canvas.width || y+h > canvas.height) throw new Error(needSmile);
+  const shape = document.createElement('canvas');
+  shape.width = w; shape.height = h;
+  const ctx = shape.getContext('2d', {willReadFrequently: true});
+  ctx.beginPath();
+  points.forEach(([a,b]) => ctx.lineTo(a-x,b-y));
+  ctx.closePath();
+  ctx.fill();
+  const mask = ctx.getImageData(0,0,w,h).data;
+  shape.width = shape.height = 0;
+  const area = canvas.getContext('2d').getImageData(x,y,w,h);
+  const rgb = area.data, weights = new Float32Array(w*h), hist = new Uint32Array(256);
+  let total = 0;
+  // Estimate exposure from this smile rather than applying global skin/colour thresholds.
+  for (let k=0; k<rgb.length; k+=4) {
+    if (mask[k+3] < 128) continue;
+    hist[Math.round(.213*rgb[k] + .715*rgb[k+1] + .072*rgb[k+2])]++;
+    total++;
+  }
+  const peak = quantile(hist, total*.85);
+  if (!total || peak < 84) throw new Error(needSmile);
+  let enamel = 0;
+  for (let k=0; k<rgb.length; k+=4) {
+    if (!mask[k+3]) continue;
+    const r = rgb[k], g = rgb[k+1], b = rgb[k+2];
+    const light = .213*r + .715*g + .072*b;
+    // Suppress gingiva, tongue, lip spill, specular pinpoints and deep shadows.
+    const bright = smooth(Math.max(62, peak*.46), peak*.87, light);
+    const red = smooth(.095, .255, (r-g) / Math.max(1,light));
+    const chroma = smooth(.33, .57, (Math.max(r,g,b)-Math.min(r,g,b))/Math.max(1,light));
+    const weight = (mask[k+3]/255) * bright * (1-red) * (1-chroma);
+    weights[k/4] = weight;
+    enamel += weight;
+  }
+  if (enamel < Math.max(55, .016*span*span, .16*total)) throw new Error(needSmile);
+  // Feather only inwards; zero-weight pixels always keep the original colour.
+  const alpha = weights.slice();
+  const radius = Math.max(1, Math.round(span * .006));
+  for (let j=0; j<w*h; j++) {
+    if (!weights[j]) continue;
+    let sum = 0;
+    for (let dy=-radius; dy<=radius; dy++) {
+      for (let dx=-radius; dx<=radius; dx++) {
+        if (j%w+dx >= 0 && j%w+dx < w) sum += weights[j+dy*w+dx] || 0;
+      }
+    }
+    alpha[j] *= .4 + .6*sum/((2*radius+1)**2);
+  }
+  const result = new ImageData(w,h);
+  return {
+    render(ctx, level=2) {
+      const gain = [0,.32,.61,.9][level] ?? .61;
+      result.data.set(rgb);
+      for (let j=0; j<alpha.length; j++) {
+        if (!alpha[j]) continue;
+        const k = j*4, t = alpha[j] * gain;
+        const light = .213*rgb[k] + .715*rgb[k+1] + .072*rgb[k+2];
+        // Retain natural shading and texture. Preserve a small warm bias in the whites.
+        const lift = Math.min(58, Math.max(0, 252-light)*.58);
+        const neutral = .79 * t;
+        result.data[k]   += t*lift + neutral*(light+2-rgb[k]);
+        result.data[k+1] += t*lift + neutral*(light-rgb[k+1]);
+        result.data[k+2] += t*lift + neutral*(light-3-rgb[k+2]);
+      }
+      ctx.drawImage(canvas,0,0);
+      ctx.putImageData(result,x,y);
+    }
+  };
+}
+
+export async function analyze(canvas) {
+  let faces;
+  try {
+    loading ??= loadDetector();
+    const detector = await loading;
+    faces = detector.detect(canvas).faceLandmarks;
+  } catch {
+    loading = undefined;
+    throw new Error('לא הצלחנו להפעיל את ההדמיה. בדקו את החיבור ונסו לפתוח את הדף ב־Safari או ב־Chrome.');
+  }
+  if (!faces?.length) throw new Error(needFace);
+  if (faces.length > 1) throw new Error('זיהינו כמה אנשים. בחרו סלפי שבו רק אתם מופיעים.');
+  return mouth(canvas, faces[0]);
+}
