@@ -1,3 +1,4 @@
+import {qualityView,qualifyOne} from '../lib/meta-quality.js';
 import {sheetPreferences} from '../lib/meta-sheet.js';
 import {readMetaForm,mergeMetaForm} from '../lib/meta-form-intake.js';
 import {metaAds} from '../lib/meta-ads.js';
@@ -24,7 +25,7 @@ function status(x){let v=s(x).toLowerCase();if(STATUSES.includes(v))return v;if(
 const validName=x=>/\p{L}/u.test(x)&&! /^(test(?: lead)?|dummy|sample|placeholder|בדיקה|טסט|ליד בדיקה|تجربة|اختبار|تست|unknown|null|n\/a)$/i.test(x);
 async function google(url,token,opts={}){let r=await fetch(url,{...opts,headers:{Authorization:'Bearer '+token,...(opts.body?{'Content-Type':'application/json'}:{}),...opts.headers},redirect:'error',cache:'no-store'});if(!r.ok){let e=await r.json().catch(()=>({})),reason=e.error?.details?.find(x=>typeof x.reason==='string')?.reason||e.error?.status||'';let allow=['SERVICE_DISABLED','ACCESS_TOKEN_SCOPE_INSUFFICIENT','PERMISSION_DENIED','NOT_FOUND','INVALID_ARGUMENT','UNAUTHENTICATED','RESOURCE_EXHAUSTED','RATE_LIMIT_EXCEEDED','CONSUMER_INVALID'];throw Object.assign(new Error('Google request failed'),{status:r.status,reason:allow.includes(reason)?reason:'GOOGLE_REQUEST_FAILED'})}return r.json()}
 const root=id=>'https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(id);
-async function tabs(token,id){let x=await google(root(id)+'?fields=sheets(properties(title,gridProperties(rowCount,columnCount)) )'.replace(/ /g,''),token);return x.sheets?.map(a=>a.properties)||[]}
+async function tabs(token,id){let x=await google(root(id)+'?fields=sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)) )'.replace(/ /g,''),token);return x.sheets?.map(a=>a.properties)||[]}
 async function read(token,id,titles,metadata){
  const meta=await (metadata||tabs(token,id)),ranges=[];
  const colNumber=x=>[...x].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
@@ -85,8 +86,9 @@ async function readSources(token,id){
  return result.map(tab=>{
    const title=tab.range.slice(0,tab.range.lastIndexOf('!')).replace(/^'|'$/g,'').replace(/''/g,"'");
    if(!discovered.has(title))return tab;
+   tab.sheetId=meta.find(t=>t.title===title)?.sheetId;
    const offset=(tab.values||[]).slice(0,5).findIndex(row=>metaColumns(row));
-   return offset>0?{...tab,values:tab.values.slice(offset)}:tab;
+   return offset>0?{...tab,headerOffset:offset,values:tab.values.slice(offset)}:tab;
  });
 }
 function archiveRows(rows,records,title){
@@ -181,7 +183,10 @@ async function fullGet(c,token){
  catch{ /* Reporting must never prevent access to follow-ups. */ }
  let sheetForm=null;
  try{sheetForm=sheetPreferences(feeds.main,state.leads,{phone,validName})}catch{ /* optional sheet fields */ }
- return {revision:current.revision,state,tracking,metaFormState:direct.state,metaReads:direct.forms,sheetForm}
+ let quality={coverage:false,items:[]};
+ try{quality=qualityView(feeds.main,state.leads,{phone,validName,key:c.key,source:c.source})}catch{ /* Optional, fail closed. */ }
+ if(tracking)tracking.qualityCoverage=quality.coverage;
+ return {revision:current.revision,state,tracking,quality,metaFormState:direct.state,metaReads:direct.forms,sheetForm}
 }
 async function fullPut(c,token,b){if(!fullValid(b))return {status:400,error:'Invalid CRM state — check names and phone numbers'};const storageTabs=tabs(token,c.storage);
   const [h,records]=await Promise.all([fullHistory(c,token,storageTabs),list(c,token,null,storageTabs)]);
@@ -255,6 +260,21 @@ if(action==='owner-push'&&req.method==='POST'){
 if(action==='full-ai-status'&&req.method==='GET')return json(res,200,{configured:!!aiCredential(req),model:AI_MODEL});
 if(action==='full-ai-marketing'&&req.method==='POST')return await aiMarketing(req,res);
 if(action==='full-audit'&&req.method==='GET')return json(res,200,await fullAudit(c,session.token));
+if(action==='full-qualify'){
+ if(req.method!=='POST'||!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type']||''))return json(res,405,{error:'OWNER_POST_REQUIRED'});
+ const source=root(c.source);
+ const result=await qualifyOne(safeBody(req),{
+   phone,validName,key:c.key,source:c.source,
+   latest:async()=>{
+     const feeds={},storageTabs=tabs(session.token,c.storage);
+     const [snapshot,records]=await Promise.all([fullHistory(c,session.token,storageTabs),list(c,session.token,feeds,storageTabs)]);
+     return {main:feeds.main,leads:composeFull(snapshot.state,records).leads};
+   },
+   get:path=>google(source+path,session.token),
+   replace:body=>google(source+':batchUpdate',session.token,{method:'POST',body:JSON.stringify(body)})
+ });
+ return json(res,result.status,result.data);
+}
 if(action==='full-state'&&req.method==='GET')return json(res,200,await fullGet(c,session.token));
 if(action==='full-state'&&req.method==='POST'){const r=await fullPut(c,session.token,safeBody(req));return json(res,r.status,r.status===200?{revision:r.revision}:{error:r.error})}
 if(action==='full-sheet-config'&&req.method==='GET')return json(res,200,{connected:true,endpoint:''});
