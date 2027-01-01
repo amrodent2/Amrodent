@@ -181,7 +181,7 @@ async function fullGet(c,token){
  catch{ /* Reporting must never prevent access to follow-ups. */ }
  let sheetForm=null;
  try{sheetForm=sheetPreferences(feeds.main,state.leads,{phone,validName})}catch{ /* optional sheet fields */ }
- return {revision:current.revision,state,tracking,metaFormState:direct.state,sheetForm}
+ return {revision:current.revision,state,tracking,metaFormState:direct.state,metaReads:direct.forms,sheetForm}
 }
 async function fullPut(c,token,b){if(!fullValid(b))return {status:400,error:'Invalid CRM state — check names and phone numbers'};const storageTabs=tabs(token,c.storage);
   const [h,records]=await Promise.all([fullHistory(c,token,storageTabs),list(c,token,null,storageTabs)]);

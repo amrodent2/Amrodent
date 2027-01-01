@@ -1,3 +1,4 @@
+import {intakeRoutes} from '../lib/meta-lead-routes.js';
 import {createHmac,timingSafeEqual} from 'node:crypto';
 export const config={api:{bodyParser:false}};
 const pages=['1286826131174404','1276593365542809'];
@@ -39,19 +40,20 @@ async function save(rows,e){
 // The 4152 integration uses Meta's native Sheet sync and owner-authenticated
 // readMetaForm(). Store only a receipt, never a second copy of patient data.
 async function receipt4152(v,e){
- if(String(v.form_id)!==e.META_LEAD_FORM_ID||e.META_LEAD_PAGE_ID!==currentPage||
-    e.META_AD_ACCOUNT_ID!==currentAccount)return;
+ const targets=intakeRoutes(e).filter(r=>r.form===String(v.form_id));
+ if(!targets.length||e.META_LEAD_PAGE_ID!==currentPage||
+    String(e.META_AD_ACCOUNT_ID||'').replace(/^act_/,'')!==currentAccount)return;
  if(!e.META_LEADS_PAGE_TOKEN||!e.META_4152_READ_TOKEN)throw Error();
  const graph='https://graph.facebook.com/v27.0/';
  const lead=await request(graph+v.leadgen_id+'?fields=id,form_id,ad_id,campaign_id',e.META_LEADS_PAGE_TOKEN);
  if(String(lead.id)!==String(v.leadgen_id)||String(lead.form_id)!==String(v.form_id))throw Error();
  const adId=lead.ad_id||v.ad_id;
  if(!numeric(adId)||String(adId)==='0')return;
- if(lead.campaign_id&&String(lead.campaign_id)!==e.META_LEAD_CAMPAIGN_ID)return;
+ if(lead.campaign_id&&!targets.some(r=>r.campaign===String(lead.campaign_id)))return;
  const ad=await request(graph+adId+'?fields=id,account_id,campaign_id',e.META_4152_READ_TOKEN);
  if(String(ad.id)!==String(adId)||String(ad.account_id)!==currentAccount||
-    !numeric(ad.campaign_id)||String(ad.campaign_id)!==e.META_LEAD_CAMPAIGN_ID)return;
- if(!(e.META_MANAGED_CAMPAIGN_IDS||'').split(',').map(x=>x.trim()).includes(String(ad.campaign_id)))return;
+    !numeric(ad.campaign_id)||!targets.some(r=>r.campaign===String(ad.campaign_id))||
+    (lead.campaign_id&&String(lead.campaign_id)!==String(ad.campaign_id)))return;
  const {put}=await import('@vercel/blob');
  const digest=createHmac('sha256',e.META_APP_SECRET).update('receipt/'+String(v.leadgen_id)).digest('hex');
  await put('crm-meta/4152/latest.json',JSON.stringify({digest,receivedAt:new Date().toISOString()}),
@@ -67,7 +69,7 @@ async function receive(data,e){
  for(const {field,value:v} of entry.changes||[]){
  if(field!=='leadgen'||String(v?.page_id)!==page||!numeric(v.leadgen_id)||!numeric(v.form_id))continue;
  if(page===currentPage&&e.META_4152_READ_TOKEN){
-   if(String(v.form_id)===e.META_LEAD_FORM_ID){await receipt4152(v,e);continue}
+   if(intakeRoutes(e).some(r=>r.form===String(v.form_id))||String(v.form_id)===e.META_LEAD_FORM_ID){await receipt4152(v,e);continue}
    if(!e['META_PAGE_TOKEN_'+page])continue;
  }
  const token=e['META_PAGE_TOKEN_'+page];
