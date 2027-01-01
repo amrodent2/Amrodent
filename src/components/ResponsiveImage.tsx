@@ -17,6 +17,7 @@ export function ResponsiveImage({src, sizes, width, height, decoding, onError, .
       {avifSrcSet && <source type="image/avif" srcSet={avifSrcSet} sizes={intrinsicSizes} />}
       <img
         {...rest}
+        fetchPriority={rest.fetchPriority ?? (rest.loading === 'lazy' ? 'low' : undefined)}
         src={defaultVariant.url}
         srcSet={webpSrcSet}
         sizes={intrinsicSizes}

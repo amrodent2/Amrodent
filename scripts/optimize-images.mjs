@@ -40,7 +40,8 @@ for (let i=0; i<files.length; i+=4) {
     const maxWidth=Math.min(width,1920);
     const targetWidths=[...new Set([...widths.filter(w=>w<maxWidth),maxWidth])];
     // Content hash includes the encoding revision; long-lived browser cache is safe.
-    const hash=crypto.createHash('sha256').update(source).update('amrodent-webp-v2').digest('hex').slice(0,20);
+    const isHero=url==='/media/brand/hero-banner-fixed.jpg';
+    const hash=crypto.createHash('sha256').update(source).update(isHero?'amrodent-hero-v3':'amrodent-webp-v2').digest('hex').slice(0,20);
     const isGraphic=info.hasAlpha || /logo|mark|signature/i.test(url);
     const quality=/hero-banner/i.test(url)?85:78;
     const variants=[];
@@ -58,7 +59,7 @@ for (let i=0; i<files.length; i+=4) {
       const avifName=hash+'-'+w+'.avif';
       const avifDest=path.join(output,avifName);
       const avif=await sharp(source).autoOrient().resize({width:w,withoutEnlargement:true})
-        .avif(isGraphic?{quality:62,effort:4}:{quality:72,effort:4}).toBuffer();
+        .avif(isHero ? {quality:60,effort:6} : isGraphic?{quality:62,effort:4}:{quality:72,effort:4}).toBuffer();
       await fs.writeFile(avifDest,avif);
       variantBytes+=avif.length;
       avifVariants.push({url:'/media/optimized/'+avifName,width:w});

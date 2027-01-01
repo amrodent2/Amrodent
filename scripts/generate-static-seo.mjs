@@ -1,3 +1,4 @@
+import {optimizedImages} from '../src/config/optimizedImages';
 import {languageUrls} from '../src/data/languages';
 import {publishEnglish, langTags, EN_DATE} from './publish-english.mjs';
 import {pageEvidence, guideList, modifiedOn} from '../src/data/patientGuides';
@@ -297,6 +298,23 @@ const notFoundHtml = baseHtml
 fs.writeFileSync(path.resolve(distDir, '404.html'), notFoundHtml, 'utf8');
 
 await publishEnglish(distDir,baseHtml,homeHtml);
+// Discover the responsive hero before inline CSS, JSON-LD and scripts.
+// Match the picture's AVIF candidates exactly, with no extra fallback download.
+const heroVariants = optimizedImages['/media/brand/hero-banner-fixed.jpg']?.avifVariants;
+if (heroVariants?.length) {
+  const candidates = heroVariants.map(v => v.url+' '+v.width+'w').join(', ');
+  for (const dir of ['', 'en']) {
+    const target = path.join(distDir, dir, 'index.html');
+    const html = fs.readFileSync(target, 'utf8');
+    const firstPicture = html.match(/<picture>[\s\S]*?fetchPriority="high"/i)?.[0];
+    const source = firstPicture?.split('<picture>').pop()?.match(/<source[^>]+type="image\/avif"[^>]+>/i)?.[0];
+    const heroSizes = source?.match(/sizes="([^"]+)"/i)?.[1];
+    if (!heroSizes || !source.includes(candidates)) continue;
+    const link = '<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="'+candidates+'" imagesizes="'+heroSizes+'">';
+    fs.writeFileSync(target,html.replace(/<meta[^>]*name="viewport"[^>]*>/i, tag => tag+'\n'+link));
+  }
+}
+
 
 // Enriched sitemap.xml with image namespace (100% live assets)
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
