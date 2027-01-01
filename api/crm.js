@@ -4,6 +4,7 @@ import {sheetPreferences} from '../lib/meta-sheet.js';
 import {readMetaForm,mergeMetaForm} from '../lib/meta-form-intake.js';
 import {metaAds} from '../lib/meta-ads.js';
 import {intakeDay, intakeReport, websiteAttribution} from '../lib/lead-attribution.js';
+import {smileHistory} from '../lib/smile-receipts.js';
 import receiveWebsiteLead from './appointments.js';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
@@ -184,10 +185,13 @@ async function fullGet(c,token){
  catch{ /* Reporting must never prevent access to follow-ups. */ }
  let sheetForm=null;
  try{sheetForm=sheetPreferences(feeds.main,state.leads,{phone,validName})}catch{ /* optional sheet fields */ }
+ let smileReceipts=[];
+ try{smileReceipts=smileHistory(feeds.main,state.leads,{phone,date,headerKey,validName})}
+ catch{console.warn('Smile history unavailable')}
  let quality={coverage:false,items:[]};
  try{quality=qualityView(feeds.main,state.leads,{phone,validName,key:c.key,source:c.source})}catch{ /* Optional, fail closed. */ }
  if(tracking)tracking.qualityCoverage=quality.coverage;
- return {revision:current.revision,state,tracking,quality,metaFormState:direct.state,metaReads:direct.forms,sheetForm}
+ return {revision:current.revision,state,tracking,quality,metaFormState:direct.state,metaReads:direct.forms,sheetForm,smileReceipts}
 }
 async function fullPut(c,token,b){if(!fullValid(b))return {status:400,error:'Invalid CRM state — check names and phone numbers'};const storageTabs=tabs(token,c.storage);
   const [h,records]=await Promise.all([fullHistory(c,token,storageTabs),list(c,token,null,storageTabs)]);

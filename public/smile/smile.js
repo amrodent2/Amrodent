@@ -1,3 +1,4 @@
+import {smileVisit} from './attribution.js?v=1';
 import {analyze} from './engine.js?v=4';
 import {guide,cleanGuide} from './guide.js?v=4';
 
@@ -116,20 +117,7 @@ file.onchange=async()=>{
   }
 };
 
-function attribution(){
-  const query=new URLSearchParams(location.search);
-  const src=(query.get('utm_source')||'').toLowerCase();
-  const utm_source=['fb','ig','facebook','instagram','share','story'].includes(src)?src:'direct';
-  const utm={utm_source,utm_medium:'social',utm_campaign:'smile_jerusalem_'+utm_source};
-  if(query.get('utm_medium')==='paid_social'){
-    utm.utm_medium='paid_social';
-    for(const key of ['utm_campaign','utm_term','utm_content']){
-      const val=query.get(key);
-      if(/^\d{11,22}$/.test(val))utm[key]=val;
-    }
-  }
-  return utm;
-}
+const visit=smileVisit(location.pathname,location.search);
 function clearIssues(){
   for(const id of ['name','mobile','consent']){
     el(id).removeAttribute('aria-invalid');
@@ -183,7 +171,7 @@ form.onsubmit=async event=>{
     const response=await fetch('/api/crm?action=website-lead',{
       method:'POST',mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'strict-origin',
       headers:{'Content-Type':'application/json'},signal:ac.signal,
-      body:JSON.stringify({fullName,phone,consent:true,sourcePage:'/smile/',utm:attribution()})
+      body:JSON.stringify({fullName,phone,consent:true,...visit})
     });
     status=response.status;
     const receipt=await response.json();

@@ -98,3 +98,21 @@ body.locked .loginGate{display:block;margin-inline:auto;width:calc(100% - 28px)}
 .receiptTrend i:first-child,.receiptLegend span:last-child:before{background:#347568}
 .receiptTrend i:last-child,.receiptLegend span:first-of-type:before{background:#af542e}
 @media(max-width:520px){.adPick{grid-template-columns:1fr}.adCounts{gap:6px}.adReport .funnelLabel{gap:8px;flex-wrap:wrap}}
+
+/* The contact's own source stays in place. Follow-up requests have a separate history. */
+.smileSummary,.smileHeading{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;min-width:0;overflow-wrap:anywhere}
+.smileSummary{grid-column:2/-1;background:#ecf5f1;color:#1f5147;border-radius:10px;padding:8px 12px;font-size:13px}
+.smileSummary span,.smileHeading strong{min-width:0;flex:1 1 180px}
+.smileSummary time,.smileHistory time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.smileHistory{margin-bottom:16px;border-inline-start:4px solid #347568}
+.smileHistory ol{margin:12px 0 0;padding:0;list-style:none;max-height:24rem;overflow:auto}
+.smileHistory li{border-top:1px solid var(--line);padding:14px 0}
+.smileHistory li:last-child{padding-bottom:0}
+.smileHistory time{font-size:14px;color:var(--muted)}
+.smileHistory dl,.smileHistory dl div{display:flex;flex-wrap:wrap;gap:5px 9px}
+.smileHistory dl{margin:8px 0 0;gap:5px 18px;font-size:13px;overflow-wrap:anywhere}
+.smileHistory dt{color:var(--muted)}
+.smileHistory dd{margin:0;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.smileSummary{grid-column:1/-1}.smileSummary b{flex-basis:100%}.smileHistory .smileHeading strong{flex-basis:100%}}
+.smileCount{color:#264c45;background:#eef7f4;border-radius:10px;padding:9px 12px;font-size:14px;margin:8px 0}
+.smileCount b{font-variant-numeric:tabular-nums}

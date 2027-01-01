@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/smile/maya",
+      "destination": "/smile/index.html"
+    },
+    {
+      "source": "/smile/maya/",
+      "destination": "/smile/index.html"
+    },
+    {
       "source": "/smile",
       "destination": "/smile/index.html"
     },

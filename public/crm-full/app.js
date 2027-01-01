@@ -21,18 +21,101 @@ const LEAD_SOURCES=["Facebook Ads","Instagram Ads","Meta (غير محدد)","Goo
 function sourceGroup(raw){const v=String(raw||"").trim(),x=v.toLowerCase();if(LEAD_SOURCES.includes(v))return v;if(!v)return "مصدر غير محدد";if(/instagram|\b(?:ig|instagram_ads)\b|אינסטגרם|انستا|إنستا/i.test(x))return "Instagram Ads";if(/facebook|\bfb\b|פייסבוק|فيسبوك|فيس بوك/i.test(x))return "Facebook Ads";if(/google[ _-]*ads|adwords|גוגל אדס|جوجل ادز|غوغل أدز/i.test(x))return "Google Ads";if(/google[ _-]*(?:maps|business profile)|google my business|גוגל מפות|خرائط جوجل/i.test(x))return "Google Maps";if(/bezeq|b144|\b144\b|בזק|بيزك/i.test(x))return "Bezeq 144";if(/dapei zahav|דפי זהב|دפי זהב|دبي ذهب/i.test(x))return "Dapei Zahav";if(/\bzap\b|זאפ/i.test(x))return "Zap";if(/whats[ _-]*app|וואטסאפ|واتساب|واتس اب/i.test(x))return "WhatsApp";if(/website|amrodent\.co\.il|אתר|موقع/i.test(x))return "موقع AmroDent";if(/\bmeta\b|_meta_|ميتا/i.test(x))return "Meta (غير محدد)";if(/manual|ידני|يدوي/i.test(x))return "يدوي";if(/referral|recommendation|המלצה|إحالة|توصية/i.test(x))return "إحالة / توصية";return "مصدر غير محدد"}
 function sourceListOptions(){return LEAD_SOURCES.map(v=>'<option value="'+esc(v)+'"></option>').join("")}
 function sourceStats(){let rows=filtered(),all=rows.length;return '<div class="summary"><div><h2>أداء مصادر الليدز</h2><p>سجّل المصدر عند إضافة ليد، وقارن التحويل إلى حجز وحضور.</p></div><span class="pill closed">حسب سجلات العيادة</span></div><section class="card"><div class="sectionHead"><h2>المصادر والحملات</h2><small>'+all+' ليد ضمن الفلاتر</small></div>'+filters()+'<div class="tableWrap"><table><thead><tr><th>المصدر</th><th>الليدز</th><th>تم التواصل</th><th>الحجوزات</th><th>الحضور</th><th>حجز / ليدز</th><th>حضور / حجوزات</th><th>الإجراء</th></tr></thead><tbody>'+LEAD_SOURCES.map(k=>{let m=metrics(rows.filter(x=>sourceGroup(x.source)===k));return '<tr><td><b>'+esc(k)+'</b></td><td>'+m.total+'</td><td>'+m.contact+'</td><td>'+m.book+'</td><td>'+m.arr+'</td><td>'+ (m.total?pct(m.book,m.total)+"%":"—")+'</td><td>'+(m.book?pct(m.arr,m.book)+"%":"—")+'</td><td><button class="outline" data-source-filter="'+esc(k)+'">عرض الليدز</button></td></tr>'}).join("")+'</tbody></table></div><p class="hint">الليدز القديمة التي لا يحدد مصدرها منصة واضحة تظهر ضمن مصدر غير محدد؛ تبقى بياناتها الأصلية محفوظة.</p></section><section class="card" style="margin-top:16px"><h2>حالة الربط</h2><div class="formGrid">'+["Meta Lead Ads","Google Ads","Bezeq 144","Zap","Dapei Zahav","موقع AmroDent","Google Maps","WhatsApp Business"].map(k=>k==="WhatsApp Business"?'<div class="field"><label>WhatsApp Business</label><button class="outline" type="button" data-go="settings">'+tr("فحص حالة الربط","בדיקת מצב החיבור")+'</button></div>':'<div class="field"><label>'+esc(k)+'</label><span class="pill closed">غير مربوط مباشرةً</span></div>').join("")+'</div><p class="hint">Google Sheets هو مسار الاستيراد الحالي. تسجيل مصدر يدوي لا يعني تفعيل حساب أو تكامل خارجي.</p><button class="outline" data-go="data">إدارة Google Sheets</button></section>'}
-document.addEventListener("click",e=>{let b=e.target.closest("[data-source-filter]");if(!b)return;filter.source=b.dataset.sourceFilter;go("leads")});
+document.addEventListener("click",e=>{let b=e.target.closest("[data-source-filter]");if(!b)return;workScope="all";filter.source=b.dataset.sourceFilter;go("leads")});
 const unique=k=>[...new Set(db.leads.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-function filtered(){return db.leads.filter(x=>{let q=filter.q.toLowerCase().trim();return (!q||[x.name,x.phone,x.notes,x.campaign,x.area,x.websiteRef].join(" ").toLowerCase().includes(q))&&["area","source","campaign","status"].every(k=>!filter[k]||(k==="source"?sourceGroup(x.source)===filter[k]:x[k]===filter[k]))&&(!filter.from||(x.date||"").slice(0,10)>=filter.from)&&(!filter.to||(x.date||"").slice(0,10)<=filter.to)}).sort((a,b)=>(b.date||"").localeCompare(a.date||""))}
+// Rebuild this private index from the intake sheet on each read. Never save
+// receipts in the editable contact state or overwrite the first-touch source.
+let smileReceipts=[], smileByLead=new Map();
+function indexSmiles(rows){
+ smileReceipts=rows;
+ smileByLead=new Map();
+ for(const r of rows){
+  const key=String(r.leadId);
+  if(!smileByLead.has(key))smileByLead.set(key,[]);
+  smileByLead.get(key).push(r);
+ }
+}
+const smilesFor=x=>smileByLead.get(String(x.id))||[];
+function smilePlatform(source){
+ switch(source){
+  case "fb": case "facebook": return "Facebook";
+  case "ig": case "instagram": return "Instagram";
+  case "th": case "threads": return "Threads";
+  case "msg": case "messenger": return "Messenger";
+  case "an": case "audience_network": return "Audience Network";
+  case "meta": return "Meta";
+  case "share": return tr("رابط مشاركة","קישור ששותף");
+  case "story": return tr("قصة","סטורי");
+  default: return tr("الموقع","אתר");
+ }
+}
+function smileMatch(r,q){
+ return ["smile_jerusalem_"+r.source,"محاكاة الابتسامة","הדמיית חיוך",r.ref,r.submittedName,r.ad,r.adName,r.campaign,r.campaignName,r.adset,smilePlatform(r.source)].join(" ").toLowerCase().includes(q);
+}
+const inSmileList=()=>page()==="leads"&&workScope==="smile";
+function inDateRange(d){
+ return (!filter.from||d>=filter.from)&&(!filter.to||d<=filter.to);
+}
+function smileMatches(x){
+ const q=filter.q.toLowerCase().trim();
+ const contact=!q||[x.name,x.phone,x.notes,x.area].join(" ").toLowerCase().includes(q);
+ return smilesFor(x).filter(r=>inDateRange(r.day)&&(!filter.smileSource||r.source===filter.smileSource)&&
+  (!filter.smileAd||r.ad===filter.smileAd)&&(contact||smileMatch(r,q)));
+}
+function filtered(){
+ const q=filter.q.toLowerCase().trim(),smile=inSmileList();
+ return db.leads.filter(x=>{
+  if((filter.area&&x.area!==filter.area)||(filter.status&&x.status!==filter.status))return false;
+  // Apply the period, ad and platform to a single receipt. A contact from
+  // December may have several new smile requests on different days.
+  if(smile)return smileMatches(x).length>0;
+  return (!q||[x.name,x.phone,x.notes,x.campaign,x.area,x.websiteRef].join(" ").toLowerCase().includes(q)||smilesFor(x).some(r=>smileMatch(r,q)))&&
+   (!filter.source||sourceGroup(x.source)===filter.source)&&(!filter.campaign||x.campaign===filter.campaign)&&inDateRange((x.date||"").slice(0,10));
+ }).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+}
+function smileSelect(key,title,all,items){
+ const choices=new Map(items.filter(([value])=>value));
+ return field(title,'<select data-filter="'+key+'" aria-label="'+esc(title)+'"><option value="">'+all+'</option>'+
+  [...choices].map(([value,name])=>'<option value="'+esc(value)+'" '+(filter[key]===value?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select>');
+}
+function smileFilters(){
+ return smileSelect('smileSource',tr('المنصة','פלטפורמה'),tr('كل المنصات','כל הפלטפורמות'),smileReceipts.map(r=>[r.source,smilePlatform(r.source)]))+
+  smileSelect('smileAd',tr('الإعلان','מודעה'),tr('كل الإعلانات','כל המודעות'),smileReceipts.map(r=>[r.ad,[r.adName,r.ad].filter(Boolean).join(' · ')]));
+}
+function smileAd(r){
+ const platform='<bdi>'+esc(smilePlatform(r.source))+'</bdi>';
+ if(!r.ad)return platform+' · '+tr('الإعلان غير محدد','המודעה לא זוהתה');
+ const name=r.adName?'<bdi>'+esc(r.adName)+'</bdi>':tr('إعلان','מודעה');
+ return platform+' · '+name+' <bdi dir="ltr">'+esc(r.ad)+'</bdi>';
+}
+function smileSummary(x){
+ const all=smilesFor(x);
+ if(!all.length)return '';
+ const r=inSmileList()?smileMatches(x)[0]:all[0];
+ if(!r)return '';
+ return '<div class="smileSummary"><b>'+tr('محاكاة الابتسامة','הדמיית חיוך')+' ('+all.length+')</b>'+
+  '<span>'+smileAd(r)+'</span><time dir="ltr">'+esc(r.day)+'</time></div>';
+}
+function smileHistory(x){
+ const rows=smilesFor(x);
+ if(!rows.length)return '';
+ const item=(label,value)=>value?'<div><dt>'+label+'</dt><dd><bdi>'+esc(value)+'</bdi></dd></div>':'';
+ return '<section class="card smileHistory"><h2>'+tr('طلبات محاكاة الابتسامة','פניות להדמיית חיוך')+' ('+rows.length+')</h2><ol>'+
+  rows.map(r=>'<li><div class="smileHeading"><strong>'+smileAd(r)+'</strong><time dir="ltr">'+esc(r.day)+'</time></div><dl>'+
+   item(tr('الاسم في الطلب','שם בפנייה'),r.submittedName)+
+   item(tr('الحملة','קמפיין'),[r.campaignName,r.campaign].filter(Boolean).join(' · '))+
+   item(tr('المجموعة الإعلانية','סדרת מודעות'),r.adset)+item(tr('مرجع الطلب','מספר הפנייה'),r.ref)+'</dl></li>').join('')+
+  '</ol></section>';
+}
 function field(k,html){return '<div class="field"><label>'+esc(label(k))+'</label>'+html+'</div>'}
-function filters(){return '<div class="filters">'+field("بحث",'<input id="fq" placeholder="'+tr("الاسم أو الهاتف أو مرجع الموقع","שם, טלפון או מספר פנייה")+'" value="'+esc(filter.q)+'">')+field("area",'<select data-filter="area">'+opt(unique("area"),filter.area,"كل المناطق")+'</select>')+field("source",'<select data-filter="source">'+opt(LEAD_SOURCES,filter.source,"كل المصادر")+'</select>')+field("campaign",'<select data-filter="campaign">'+opt(unique("campaign"),filter.campaign,"كل الحملات")+'</select>')+field("status",'<select data-filter="status">'+statusOptions(filter.status,true)+'</select>')+field("من تاريخ",'<input type="date" data-filter="from" value="'+esc(filter.from)+'">')+field("إلى تاريخ",'<input type="date" data-filter="to" value="'+esc(filter.to)+'">')+'<div class="field"><label>&nbsp;</label><button class="plain" data-action="resetFilter">مسح الفلاتر</button></div></div>'}
+function filters(){return '<div class="filters">'+field(tr("بحث","חיפוש"),'<input id="fq" placeholder="'+tr("اسم، هاتف، إعلان أو مرجع الطلب","שם, טלפון, מודעה או מספר פנייה")+'" value="'+esc(filter.q)+'">')+field("area",'<select data-filter="area">'+opt(unique("area"),filter.area,"كل المناطق")+'</select>')+(inSmileList()?smileFilters():field("source",'<select data-filter="source">'+opt(LEAD_SOURCES,filter.source,"كل المصادر")+'</select>')+field("campaign",'<select data-filter="campaign">'+opt(unique("campaign"),filter.campaign,"كل الحملات")+'</select>'))+field("status",'<select data-filter="status">'+statusOptions(filter.status,true)+'</select>')+field(tr("من تاريخ","מתאריך"),'<input type="date" data-filter="from" value="'+esc(filter.from)+'">')+field(tr("إلى تاريخ","עד תאריך"),'<input type="date" data-filter="to" value="'+esc(filter.to)+'">')+'<div class="field"><label>&nbsp;</label><button class="plain" data-action="resetFilter">'+tr("مسح الفلاتر","איפוס מסננים")+'</button></div></div>'}
 function table(rows){if(!rows.length)return '<div class="empty"><div class="emptyIcon">♧</div><h3>لا توجد ليدز هنا</h3><p>تصل الليدز تلقائيًا من Google Sheets، أو أضف ليدًا يدويًا عند الحاجة.</p><button class="primary" data-go="data">استيراد البيانات</button></div>';return '<div class="tableWrap"><table><thead><tr>'+["name","area","source","status","date","next"].map(k=>'<th>'+esc(label(k))+'</th>').join("")+'<th>الإجراء</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><button class="nameButton" data-detail="'+esc(x.id)+'">'+esc(x.name||"بدون اسم")+'<small>'+esc(x.phone)+'</small></button></td><td>'+esc(x.area||"—")+'</td><td>'+esc(x.source||"—")+'</td><td>'+pill(x.status)+'</td><td>'+fmt(x.date)+'</td><td>'+fmt(x.next)+'</td><td><button class="outline" data-detail="'+esc(x.id)+'">فتح</button></td></tr>').join("")+'</tbody></table></div>'}
 function metrics(rows){let total=rows.length,book=rows.filter(x=>x.everBooked||["booked","arrived","no_show"].includes(x.status)).length,arr=rows.filter(x=>x.everArrived||x.status==="arrived").length,contact=rows.filter(x=>x.everContacted||["contacted","booked","arrived","no_show"].includes(x.status)).length;return {total,book,arr,contact}}
 const pct=(n,d)=>d?Math.round(n/d*100):0;
 function dashboard(){let rows=filtered(),m=metrics(rows),count=s=>rows.filter(x=>x.status===s).length, due=db.leads.filter(x=>x.next&&new Date(x.next)<=new Date()&&x.status!=="closed").length;return '<div class="summary"><div><h2>متابعة حملات العيادة</h2><p>راقب أداء الليدز من أول تواصل حتى حضور الموعد.</p></div><div class="actions"><button class="outline" data-go="sources">أداء المصادر</button><button class="outline" data-go="data">مصدر البيانات</button></div></div><div class="stats">'+[[m.total,"إجمالي الليدز","◎","كل الرسائل المسجّلة"],[count("new"),"ليدز جديدة","＋","بانتظار التواصل"],[m.book,"حجوزات","▣",pct(m.book,m.total)+"% من إجمالي الليدز"],[m.arr,"حضور","✓",pct(m.arr,m.book)+"% من الحجوزات"]].map(([n,t,i,s])=>'<div class="card stat"><div class="miniIcon">'+i+'</div><span>'+t+'</span><strong>'+n+'</strong><small>'+s+'</small></div>').join("")+'</div><div class="split"><section class="card"><div class="sectionHead"><h2>مسار التحويل</h2><small>من الرسالة إلى الحضور</small></div><div class="funnel">'+[[m.total,"الرسائل"],[m.book,"الحجوزات"],[m.arr,"الحضور"]].map(([n,t])=>'<div><div class="funnelLabel"><b>'+t+'</b><span>'+n+' / '+m.total+'</span></div><div class="track"><div class="fill" style="width:'+pct(n,m.total)+'%"></div></div></div>').join("")+'</div><div class="rate"><div><b>'+pct(m.book,m.total)+'%</b><small>رسالة إلى حجز</small></div><div><b>'+pct(m.arr,m.book)+'%</b><small>حجز إلى حضور</small></div><div><b>'+pct(m.arr,m.total)+'%</b><small>التحويل الكلي</small></div></div></section><section class="card"><div class="sectionHead"><h2>توزيع الحالات</h2><small>'+m.total+' ليد</small></div><div class="statusGrid">'+Object.keys(STATUS).map(s=>'<div class="statusRow">'+pill(s)+'<div class="track"><div class="fill" style="width:'+pct(count(s),m.total)+'%"></div></div><b>'+count(s)+'</b></div>').join("")+'</div><div class="hint">متابعات مستحقة: <b>'+due+'</b> <button class="plain" data-go="follow">عرض المتابعات</button></div></section></div><section class="card"><div class="sectionHead"><h2>أحدث الليدز</h2><button class="outline" data-go="leads">عرض الكل</button></div>'+table(rows.slice(0,6))+'</section><section class="card" style="margin-top:16px"><div class="sectionHead"><h2>فلترة مؤشرات الأداء</h2></div>'+filters()+'</section>'}
 function leadList(){let rows=filtered();return '<section class="card"><div class="sectionHead"><h2>قائمة الليدز <span class="count">('+rows.length+')</span></h2><button class="outline" data-action="exportFiltered">تصدير النتائج</button></div>'+filters()+'<div id="results">'+table(rows)+'</div></section>'}
 function leadForm(x={}){const input=(k,type="text",req=false)=>'<input name="'+k+'" type="'+type+'" value="'+esc(x[k]||"")+'" '+(req?'required':'')+'>';return '<form id="leadForm" data-id="'+esc(x.id||"")+'"><div class="formGrid">'+field("name",input("name","text",true))+field("phone",input("phone","tel",true))+field("area",input("area"))+field("source",'<input list="sources" name="source" value="'+esc(x.source||"")+'"><datalist id="sources">'+sourceListOptions()+'</datalist>')+field("campaign",input("campaign"))+field("date",'<input name="date" type="date" required value="'+esc((x.date||day()).slice(0,10))+'">')+field("status",'<select name="status">'+statusOptions(x.status||"new")+'</select>')+field("owner",input("owner"))+field("last",input("last","datetime-local"))+field("next",input("next",x.next?.length===10?"date":"datetime-local"))+field("appointment",input("appointment",x.appointment?.length===10?"date":"datetime-local"))+'<div class="field wide"><label>'+label("notes")+'</label><textarea name="notes">'+esc(x.notes||"")+'</textarea></div></div><div class="actions" style="margin-top:18px"><button class="primary" type="submit">حفظ البيانات</button>'+(x.id?'':'<button class="outline" type="button" data-action="closeDialog">إلغاء</button>')+'</div></form>'}
-function leadDetail(){let x=db.leads.find(l=>l.id===decodeURIComponent(location.hash.split("/")[1]||""));if(!x)return '<div class="card empty">الليد غير موجود. <button data-go="leads">العودة</button></div>';let msg=db.template.replaceAll("{name}",x.name||"").replaceAll("{phone}",x.phone||"");return '<div class="detailTitle"><div class="avatar">'+esc((x.name||"؟")[0])+'</div><div><h2>'+esc(x.name)+'</h2><p>'+esc(x.phone)+'</p>'+pill(x.status)+'</div></div>' +qualityCard(x)+sheetChoices(x.id)+'<div class="detailGrid"><section class="card"><div class="sectionHead"><h2>بيانات الليد</h2><button class="outline" data-go="leads">عودة للقائمة</button></div>'+leadForm(x)+'</section><div><section class="card"><div class="sectionHead"><h2>التواصل</h2></div><div class="actions"><a class="primary" style="text-decoration:none;padding:12px;border-radius:10px" href="tel:'+esc(x.phone)+'">اتصال هاتفي</a><button class="outline" data-action="contacted" data-id="'+esc(x.id)+'">تسجيل تواصل الآن</button></div><p style="color:var(--muted);font-size:14px">رسالة ترحيبية</p><textarea id="welcomeText" dir="auto">'+esc(msg)+'</textarea><div class="actions" style="margin-top:10px"><button class="primary" data-action="whatsapp" data-id="'+esc(x.id)+'">فتح WhatsApp</button><button class="outline" data-action="copyWelcome">نسخ الرسالة</button></div></section><section class="card" style="margin-top:16px"><h2>سجل المتابعات</h2><form id="noteForm" data-id="'+esc(x.id)+'" style="margin-top:15px"><textarea required name="note" placeholder="اكتب تفاصيل المتابعة..."></textarea><button class="primary" style="margin-top:9px">تسجيل المتابعة</button></form><div class="noteList">'+(x.history||[]).slice().reverse().map(n=>'<div class="note"><small>'+fmt(n.at)+'</small>'+esc(n.text)+'</div>').join("")+'</div>'+(!(x.history||[]).length?'<p class="count">لم يتم تسجيل متابعات بعد.</p>':'')+'</section><button class="danger" style="margin-top:15px" data-action="delete" data-id="'+esc(x.id)+'">إغلاق الليد</button></div></div>'}
+function leadDetail(){let x=db.leads.find(l=>l.id===decodeURIComponent(location.hash.split("/")[1]||""));if(!x)return '<div class="card empty">الليد غير موجود. <button data-go="leads">العودة</button></div>';let msg=db.template.replaceAll("{name}",x.name||"").replaceAll("{phone}",x.phone||"");return '<div class="detailTitle"><div class="avatar">'+esc((x.name||"؟")[0])+'</div><div><h2>'+esc(x.name)+'</h2><p>'+esc(x.phone)+'</p>'+pill(x.status)+'</div></div>' +smileHistory(x)+qualityCard(x)+sheetChoices(x.id)+'<div class="detailGrid"><section class="card"><div class="sectionHead"><h2>بيانات الليد</h2><button class="outline" data-go="leads">عودة للقائمة</button></div>'+leadForm(x)+'</section><div><section class="card"><div class="sectionHead"><h2>التواصل</h2></div><div class="actions"><a class="primary" style="text-decoration:none;padding:12px;border-radius:10px" href="tel:'+esc(x.phone)+'">اتصال هاتفي</a><button class="outline" data-action="contacted" data-id="'+esc(x.id)+'">تسجيل تواصل الآن</button></div><p style="color:var(--muted);font-size:14px">رسالة ترحيبية</p><textarea id="welcomeText" dir="auto">'+esc(msg)+'</textarea><div class="actions" style="margin-top:10px"><button class="primary" data-action="whatsapp" data-id="'+esc(x.id)+'">فتح WhatsApp</button><button class="outline" data-action="copyWelcome">نسخ الرسالة</button></div></section><section class="card" style="margin-top:16px"><h2>سجل المتابعات</h2><form id="noteForm" data-id="'+esc(x.id)+'" style="margin-top:15px"><textarea required name="note" placeholder="اكتب تفاصيل المتابعة..."></textarea><button class="primary" style="margin-top:9px">تسجيل المتابعة</button></form><div class="noteList">'+(x.history||[]).slice().reverse().map(n=>'<div class="note"><small>'+fmt(n.at)+'</small>'+esc(n.text)+'</div>').join("")+'</div>'+(!(x.history||[]).length?'<p class="count">لم يتم تسجيل متابعات بعد.</p>':'')+'</section><button class="danger" style="margin-top:15px" data-action="delete" data-id="'+esc(x.id)+'">إغلاق الليد</button></div></div>'}
 function follow(){let ls=db.leads.filter(x=>x.next&&x.status!=="closed").sort((a,b)=>a.next.localeCompare(b.next));return '<section class="card"><div class="sectionHead"><h2>مواعيد الاتصال القادمة</h2><span class="count">'+ls.length+' متابعة</span></div>'+(!ls.length?'<div class="empty"><div class="emptyIcon">◷</div><h3>لا توجد مواعيد متابعة</h3><p>حدد موعد الاتصال القادم داخل صفحة أي ليد.</p><button class="outline" data-go="leads">فتح الليدز</button></div>':ls.map(x=>'<div class="calendarItem"><div><button class="nameButton" data-detail="'+esc(x.id)+'">'+esc(x.name)+'</button><small>'+esc(x.phone)+' · '+esc(x.area||"")+'</small></div><div><span class="'+(new Date(x.next)<=new Date()?"overdue":"")+'">'+fmt(x.next)+'</span><small>'+pill(x.status)+'</small></div><button class="outline" data-detail="'+esc(x.id)+'">فتح</button></div>').join(""))+'</section>'}
 function dataPage(){return sheetPanel()+'<div class="dataGrid"><section class="card"><h2>تصدير البيانات</h2><p>الليدز والمتابعات تحفظ في الشيت الخاص تلقائيًا.</p><div class="actions"><button class="primary" data-action="export">تصدير CSV</button><button class="outline" data-action="backup">نسخة احتياطية JSON</button></div></section><section class="card"><h2>دمج بيانات سابقة</h2><p>اختياري: دمج نسخة سابقة بدون استبدال سجلات المتابعة الحالية. <a href="https://amrodent-crm-leads.spiffymile1024.chatgpt.site" target="_blank" rel="noopener noreferrer">النسخة الأصلية المحفوظة</a></p><div class="drop"><label for="restore"><b>دمج نسخة JSON</b></label><input id="restore" type="file" accept=".json,application/json"></div><div class="drop"><label for="csv"><b>دمج CSV</b></label><input id="csv" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></div><button class="outline" data-action="template">تنزيل قالب متوافق</button></section></div>'}
 function settings(){return '<section class="card"><h2>اللغة ورسالة الترحيب</h2><div class="hint">يمكنك عرض الحقول والحالات بالعبرية مع الاحتفاظ بالتنقل العربي.</div><form id="settingsForm"><div class="field"><label>لغة الحقول</label><select name="he"><option value="0" '+(!db.he?"selected":"")+'>العربية</option><option value="1" '+(db.he?"selected":"")+'>עברית</option></select></div><div class="field" style="margin-top:18px"><label>قالب الرسالة الترحيبية</label><textarea name="template" dir="auto">'+esc(db.template)+'</textarea><small class="count">استخدم {name} لاسم الليد و{phone} لرقم الهاتف.</small></div><button class="primary" style="margin-top:14px">حفظ الإعدادات</button></form></section>'}
@@ -58,7 +141,7 @@ document.addEventListener("click",async e=>{let b=e.target.closest("[data-go],[d
 document.addEventListener("submit",e=>{const f=e.target;if(!["leadForm","noteForm","sheetForm","settingsForm"].includes(f.id))return;e.preventDefault();let data=Object.fromEntries(new FormData(f)),x=db.leads.find(l=>l.id===f.dataset.id);if(f.id==="leadForm"){if(!validContact(data.name,data.phone)){toast("أدخل اسمًا ورقم هاتف صالحًا");return}data.phone=phoneKey(data.phone);let duplicate=db.leads.find(l=>l.id!==f.dataset.id&&phoneKey(data.phone).length>5&&phoneKey(l.phone)===phoneKey(data.phone));if(duplicate){toast("رقم الهاتف مسجل مسبقًا");return}if(!x){x={id:id(),history:[],...data};db.leads.push(x);log(x,"تم إضافة الليد")}else{let old=x.status;Object.assign(x,data);if(old!==x.status)log(x,"تغيير الحالة: "+STATUS[old]?.[0]+" ← "+STATUS[x.status][0])}mark(x,x.status);save();if($("#dialog").open)$("#dialog").close();detail(x.id);toast("تم حفظ الليد")}else if(f.id==="noteForm"&&x){log(x,data.note);x.last=localTime();save();render();toast("تم تسجيل المتابعة")}else if(f.id==="sheetForm"){if(data.sheet&&!/^https:\/\/docs\.google\.com\/spreadsheets\/d\//.test(data.sheet)){toast("أدخل رابط Google Sheets صالحًا");return}db.sheet=data.sheet;save();render();toast("تم حفظ الرابط")}else if(f.id==="settingsForm"){db.he=data.he==="1";db.template=data.template;save();render();toast("تم حفظ الإعدادات")}});
 document.addEventListener("change",async e=>{let el=e.target;if(el.dataset.filter){filter[el.dataset.filter]=el.value;render()}else if(el.id==="csv"&&el.files[0]){try{importCSV(await el.files[0].text())}catch(err){toast(err.message)}}else if(el.id==="restore"&&el.files[0]){try{let v=JSON.parse(await el.files[0].text());if(!Array.isArray(v.leads)||v.leads.some(x=>!x||typeof x.id!=="string"||!STATUS[x.status]))throw Error("ملف النسخة الاحتياطية غير صالح");if(confirm("دمج سجلات النسخة الاحتياطية بدون استبدال المتابعات الحالية؟")){for(const x of v.leads){const p=phoneKey(x.phone);if(validContact(x.name,x.phone)&&!db.leads.some(l=>phoneKey(l.phone)===p))db.leads.push(x)}save();render();toast("تم دمج السجلات الجديدة")}}catch(err){toast(err.message)}}});
 document.addEventListener("input",e=>{if(e.target.id==="fq"){filter.q=e.target.value;if(page()==="leads"){$("#results").innerHTML=table(filtered());$(".count").textContent="("+filtered().length+")"}else{clearTimeout(window.searchDelay);window.searchDelay=setTimeout(()=>{let pos=e.target.selectionStart;render();$("#fq").focus();$("#fq").setSelectionRange(pos,pos)},400)}}});
-$("#newLead").onclick=newLead;$("#lang").onclick=()=>{db.he=!db.he;save();render()};window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+$("#newLead").onclick=newLead;$("#lang").onclick=()=>{db.he=!db.he;save();render()};window.addEventListener("hashchange",()=>{if(location.hash==="#leads/smile")workScope="smile";render();window.scrollTo(0,0)});
 // Durable owner-scoped cloud storage with revision checks.
 let revision=0,cloudReady=false,cloudBusy=false,pending=false,conflict=false,cloudTimer,cloudStatus="جارٍ الاتصال",sheetReady=false,sheetEndpoint="",sheetBusy=false;
 function banner(){let el=$("#syncStatus");if(el){el.textContent=cloudStatus;el.className="syncLabel "+(cloudReady&&!conflict?"online":"offline")}}
@@ -79,15 +162,18 @@ async function pushCloud(){
 }
 async function loadCloud(force=false,background=false){
  if(pullBusy||cloudBusy||pending&&!force&&cloudReady)return;
- pullBusy=true;const version=editVersion;try{const v=await api("/api/state");if(version!==editVersion||pending&&!force)return;
+ pullBusy=true;const version=editVersion,sessionEpoch=qualityEpoch;try{const v=await api("/api/state");if(sessionEpoch!==qualityEpoch||version!==editVersion||pending&&!force)return;
  if(background&&(!hubAllowed()||$("#dialog").open||document.activeElement?.matches("input,textarea,select,[contenteditable=true]")))return;
  const next=v.state?{...db,...v.state}:db;
+ const incomingSmiles=Array.isArray(v.smileReceipts)?v.smileReceipts:[];
  // Keep the open contact and the list in place when the poll brought no changes.
  const unchanged=background&&["detail","leads","pipeline"].includes(page())&&revision===v.revision&&
+  JSON.stringify(smileReceipts)===JSON.stringify(incomingSmiles)&&
   JSON.stringify(db)===JSON.stringify(next)&&JSON.stringify(sheetForm)===JSON.stringify(v.sheetForm||null)&&JSON.stringify(qualityInbox)===JSON.stringify(v.quality||null);
  qualityInbox=v.quality||null;
  sheetForm=v.sheetForm||null;intakeStats=v.tracking||null;metaReads=Array.isArray(v.metaReads)?v.metaReads:[];directFormState=v.metaFormState||"not_configured";
  if(unchanged){cloudMessage("Google Sheets · متصل تلقائيًا");refreshBell();return true}
+ indexSmiles(incomingSmiles);
  db=next;
  revision=v.revision;cloudReady=true;conflict=false;pending=false;sheetReady=true;
  cloudMessage("Google Sheets · متصل تلقائيًا");render();banner();return true
@@ -465,19 +551,20 @@ function refreshBell(){const count=unreadCount(),b=$("#alertBell");if(b)b.textCo
 const beforeAlertsRender=render;render=function(){beforeAlertsRender();if(page()==="alerts")$("#app").innerHTML=alertsPage();else if(page()==="market")$("#app").innerHTML=marketPage();refreshBell()};
 document.addEventListener("click",e=>{let b=e.target.closest("[data-alert],[data-market-refresh]");if(!b)return;if(b.hasAttribute("data-market-refresh")){getMarket();return}const key=b.dataset.alert;if(key==="all"){for(const r of alertRows())readAlerts[r.key]=true}else readAlerts[key]=true;if(key!=="all"){const r=alertRows().find(r=>r.key===key);if(r?.lead){detail(r.lead);return}if(r?.route){go(r.route);return}}render()});
 setInterval(()=>{if(document.visibilityState==="visible")getMarket()},120000);
-function lockGate(message){resetManagedAds();intakeStats=null;intakeCampaign='';document.body.classList.add("locked");$("#gateStatus").textContent=message;$("#googleLogin").disabled=false;cloudReady=false;if($("#dialog").open)$("#dialog").close()}
+function lockGate(message){resetManagedAds();indexSmiles([]);$("#app").replaceChildren();filter.q="";filter.smileSource="";filter.smileAd="";intakeStats=null;intakeCampaign='';document.body.classList.add("locked");$("#gateStatus").textContent=message;$("#googleLogin").disabled=false;cloudReady=false;if($("#dialog").open)$("#dialog").close()}
 $("#googleLogin").onclick=()=>location.assign("/api/crm?action=login&view=full");
 $("#signOut").onclick=async()=>{if((pending||cloudBusy)&&!confirm("هناك تعديلات قيد الحفظ. هل تريد الخروج؟"))return;try{await api("logout",{});db.leads=[];lockGate("تم تسجيل الخروج")}catch(e){toast(e.message)}};
 async function init(){try{let x=await api("session");if(!x.configured){lockGate("إعدادات النظام غير مكتملة");return}if(!x.authenticated){lockGate("الدخول متاح لحساب إدارة العيادة فقط");return}if(await loadCloud()){document.body.classList.remove("locked");if(["campaigns","detail"].includes(page()))render();$("#newLead").disabled=false;waStatus();getCatalog();if(page()==="campaigns")refreshManagedAds();getMarket();startManagedTools()}else lockGate("تعذر تحميل بيانات الإدارة. أعد تسجيل الدخول.")}catch(e){lockGate("تعذر التحقق من الاتصال")}}
 // AmroDent operational workspace — uses the existing private state and revision-safe save path.
 const tr=(ar,he)=>db.he?he:ar;
-const workLabels={all:["الكل","הכל"],new:["جديد بلا متابعة","חדש ללא מעקב"],overdue:["متابعة متأخرة","מעקב באיחור"],today:["متابعة اليوم","מעקב היום"],appointment:["مواعيد اليوم","תורים היום"],unscheduled:["بدون موعد متابعة","ללא מעקב מתוכנן"],no_show:["لم يحضر","לא הגיע"]};
-let workScope="all",workSort="priority";
+const workLabels={all:["الكل","הכל"],smile:["محاكاة الابتسامة","הדמיית חיוך"],new:["جديد بلا متابعة","חדש ללא מעקב"],overdue:["متابعة متأخرة","מעקב באיחור"],today:["متابعة اليوم","מעקב היום"],appointment:["مواعيد اليوم","תורים היום"],unscheduled:["بدون موعد متابعة","ללא מעקב מתוכנן"],no_show:["لم يحضر","לא הגיע"]};
+let workScope=location.hash==="#leads/smile"?"smile":"all",workSort="priority";
 const activeLead=x=>!["closed","arrived"].includes(x.status);
 const dueDate=x=>String(x.next||"").slice(0,10);
 const apptDate=x=>String(x.appointment||"").slice(0,10);
 function workBucket(x,k,t=day()){
  if(k==="all")return true;
+ if(k==="smile")return smilesFor(x).length>0;
  if(k==="appointment")return x.status==="booked"&&apptDate(x)===t;
  if(!activeLead(x))return false;
  if(k==="new")return x.status==="new";
@@ -488,12 +575,19 @@ function workBucket(x,k,t=day()){
  return false;
 }
 function workPriority(x){return ["overdue","appointment","today","new","no_show","unscheduled"].findIndex(k=>workBucket(x,k))+1||99}
-function workRows(rows){return rows.filter(x=>workBucket(x,workScope)).sort((a,b)=>workSort==="recent"?String(b.date||"").localeCompare(String(a.date||"")):workPriority(a)-workPriority(b)||String(a.next||a.appointment||"9999").localeCompare(String(b.next||b.appointment||"9999"))||String(b.date||"").localeCompare(String(a.date||"")))}
+function workRows(rows){
+ if(inSmileList()){
+  const latest=new Map(rows.map(x=>[x,smileMatches(x)[0]?.day||""]));
+  return rows.sort((a,b)=>(workSort==="priority"?workPriority(a)-workPriority(b):0)||latest.get(b).localeCompare(latest.get(a)));
+ }
+ return rows.filter(x=>workBucket(x,workScope)).sort((a,b)=>workSort==="recent"?String(b.date||"").localeCompare(String(a.date||"")):workPriority(a)-workPriority(b)||String(a.next||a.appointment||"9999").localeCompare(String(b.next||b.appointment||"9999"))||String(b.date||"").localeCompare(String(a.date||"")))}
 function workTitle(k){return tr(...workLabels[k])}
 function workAction(x){return '<button class="outline compact" data-work-schedule="'+esc(x.id)+'">'+tr("متابعة","מעקב")+'</button>'}
-function workRow(x){return '<article class="workRow"><div class="workAvatar">'+esc((x.name||"?").trim().slice(0,1))+'</div><div class="workIdentity"><button class="nameButton" data-detail="'+esc(x.id)+'">'+esc(x.name||"—")+'</button><small>'+esc(x.area||"—")+' · '+esc(sourceGroup(x.source))+'</small><small dir="ltr">'+esc(x.phone||"")+'</small></div><div class="workTiming">'+pill(x.status)+'<small>'+esc(x.next?fmt(x.next):x.appointment?fmt(x.appointment):tr("لم يحدد اتصال","ללא מועד מעקב"))+'</small></div><div class="workActions">'+(callNumber(x.phone)?'<a class="outline compact" href="tel:+'+esc(callNumber(x.phone))+'">'+tr("اتصال","חיוג")+'</a>':'')+workAction(x)+'<button class="plain compact" data-detail="'+esc(x.id)+'">'+tr("ملف","פרטים")+'</button></div></article>'}
+function workRow(x){return '<article class="workRow"><div class="workAvatar">'+esc((x.name||"?").trim().slice(0,1))+'</div><div class="workIdentity"><button class="nameButton" data-detail="'+esc(x.id)+'">'+esc(x.name||"—")+'</button><small>'+esc(x.area||"—")+' · '+esc(sourceGroup(x.source))+'</small><small dir="ltr">'+esc(x.phone||"")+'</small></div><div class="workTiming">'+pill(x.status)+'<small>'+esc(x.next?fmt(x.next):x.appointment?fmt(x.appointment):tr("لم يحدد اتصال","ללא מועד מעקב"))+'</small></div><div class="workActions">'+(callNumber(x.phone)?'<a class="outline compact" href="tel:+'+esc(callNumber(x.phone))+'">'+tr("اتصال","חיוג")+'</a>':'')+workAction(x)+'<button class="plain compact" data-detail="'+esc(x.id)+'">'+tr("ملف","פרטים")+'</button></div>'+smileSummary(x)+'</article>'}
 function workTabs(scope){return '<div class="workTabs" role="group" aria-label="'+tr("فلترة الأولويات","סינון משימות")+'">'+Object.keys(workLabels).map(k=>'<button aria-pressed="'+(scope===k)+'" class="workTab '+(scope===k?'on':'')+'" data-work-scope="'+k+'">'+workTitle(k)+' <b>'+db.leads.filter(x=>workBucket(x,k)).length+'</b></button>').join("")+'</div>'}
-function workList(rows){return rows.length?rows.map(workRow).join(""):'<div class="empty">'+tr("لا توجد نتائج في هذا العرض.","אין תוצאות בתצוגה זו.")+'</div>'}
+function workList(rows){
+ const stats=inSmileList()&&rows.length?'<p class="smileCount" role="status">'+tr('طلبات المحاكاة','פניות להדמיה')+' <b>'+rows.reduce((n,x)=>n+smileMatches(x).length,0)+'</b> · '+tr('أرقام مختلفة','מספרים שונים')+' <b>'+rows.length+'</b></p>':'';
+ return rows.length?stats+rows.map(workRow).join(""):'<div class="empty">'+tr("لا توجد نتائج في هذا العرض.","אין תוצאות בתצוגה זו.")+'</div>'}
 function workMetric(n,title,caption,key){return '<button class="workMetric" data-work-scope="'+key+'"><span>'+title+'</span><strong>'+n+'</strong><small>'+caption+'</small></button>'}
 const originalFiltered=filtered;
 filtered=function(){let rows=originalFiltered();return page()==="leads"?workRows(rows):rows};
@@ -524,8 +618,8 @@ nav=function(){
 const renderBeforeWorkspace=render;
 render=function(){renderBeforeWorkspace();if(page()==="more"){$("#heading").textContent=tr("المزيد","עוד");$("#crumb").textContent=tr("المزيد","עוד");$("#app").innerHTML='<section class="card workMenu">'+NAV.filter(([k])=>!["dashboard","leads","pipeline","follow"].includes(k)).map(([k,t])=>'<button class="outline workMenuItem" data-go="'+k+'"><svg viewBox="0 0 24 24">'+icons[k]+'</svg>'+tr(...(menuLabels[k]||[t,t]))+'</button>').join("")+'</section>'}else if(db.he&&menuLabels[page()]){$("#heading").textContent=menuLabels[page()][1];$("#crumb").textContent=menuLabels[page()][1]}};
 function scheduleDialog(x){if(!cloudReady||conflict){toast(tr("الاتصال غير جاهز للحفظ","החיבור אינו מוכן לשמירה"));return}$("#dialogBody").innerHTML='<div class="sectionHead"><h2>'+tr("متابعة سريعة","מעקב מהיר")+' — '+esc(x.name)+'</h2><button class="outline" data-action="closeDialog">✕</button></div><form id="workSchedule" data-id="'+esc(x.id)+'"><div class="field"><label>'+tr("الحالة","סטטוס")+'</label><select name="status">'+statusOptions(x.status)+'</select></div><div class="field"><label>'+tr("موعد الاتصال القادم","מועד המעקב הבא")+'</label><input type="datetime-local" name="next" value="'+esc(x.next?.length===10?x.next+"T09:00":x.next||"")+'"></div><div class="field"><label>'+tr("ملاحظة جديدة (اختياري)","הערה חדשה (לא חובה)")+'</label><textarea name="note"></textarea></div><div class="actions"><button type="submit" class="primary">'+tr("حفظ المتابعة","שמירת מעקב")+'</button><button type="button" class="outline" data-action="closeDialog">'+tr("إلغاء","ביטול")+'</button></div></form>';$("#dialog").showModal()}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-work-scope],[data-work-schedule]");if(!b)return;if(b.dataset.workSchedule){const x=db.leads.find(l=>l.id===b.dataset.workSchedule);if(x)scheduleDialog(x);return}if(workLabels[b.dataset.workScope]){workScope=b.dataset.workScope;filter={q:"",area:"",source:"",campaign:"",status:"",from:"",to:""};go("leads");render()}});
-document.addEventListener("click",e=>{if(e.target.closest('[data-action="resetFilter"]'))workScope="all"},true);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-work-scope],[data-work-schedule]");if(!b)return;if(b.dataset.workSchedule){const x=db.leads.find(l=>l.id===b.dataset.workSchedule);if(x)scheduleDialog(x);return}if(workLabels[b.dataset.workScope]){workScope=b.dataset.workScope;filter={q:"",area:"",source:"",campaign:"",status:"",from:"",to:""};go(workScope==="smile"?"leads/smile":"leads");render()}});
+document.addEventListener("click",e=>{if(e.target.closest('[data-action="resetFilter"]')){workScope="all";if(location.hash==="#leads/smile")history.replaceState(null,"","#leads")}},true);
 document.addEventListener("change",e=>{if(e.target.id==="workSort"){workSort=e.target.value;render()}});
 document.addEventListener("submit",e=>{if(e.target.id!=="workSchedule")return;e.preventDefault();if(!cloudReady||conflict){toast(tr("تعذر الحفظ حاليًا","לא ניתן לשמור כרגע"));return}const x=db.leads.find(l=>l.id===e.target.dataset.id),v=Object.fromEntries(new FormData(e.target));if(!x||!STATUS[v.status])return;const old=x.status;if(old!==v.status){x.status=v.status;mark(x,x.status);log(x,"تغيير الحالة: "+statusLabel(old)+" → "+statusLabel(x.status))}if(x.next!==(v.next||"")){x.next=v.next||"";log(x,x.next?"موعد متابعة: "+x.next:"إزالة موعد المتابعة")}if(v.note?.trim()){log(x,v.note.trim());x.last=localTime()}save();$("#dialog").close();render();toast(tr("تم تسجيل المتابعة — جارٍ الحفظ","המעקב נרשם — שומר"))});
 
