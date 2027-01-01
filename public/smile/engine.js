@@ -1,5 +1,6 @@
 // All inference runs in this browser. The only assets requested are versioned files
 // on this site's origin. Keep the source and intermediate canvases off the DOM.
+import {portrait,enamel as polishEnamel} from './finish.js?v=4';
 const base = '/smile-ai/mp-0.10.21-v1';
 const innerLip = [78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95];
 const needSmile = 'לא רואים את השיניים בבירור. נסו סלפי מקרוב, עם חיוך פתוח ובאור טבעי.';
@@ -23,7 +24,8 @@ function quantile(hist, n) {
   for (let i = 0; i < 256; i++) if ((n -= hist[i]) <= 0) return i;
   return 255;
 }
-function mouth(canvas, points) {
+function mouth(canvas, face) {
+  const points=face.dense?innerLip.map(i=>face.points[i]):face.points.slice(60,68);
   const quarter = points.length / 4;
   const [x0,y0] = points[0], [x1,y1] = points[2*quarter];
   const span = Math.hypot(x1-x0, y1-y0);
@@ -43,13 +45,13 @@ function mouth(canvas, points) {
   ctx.fill();
   const mask = ctx.getImageData(0,0,w,h).data;
   shape.width = shape.height = 0;
-  return tint(canvas,x,y,w,h,mask,span,false);
+  return tint(canvas,x,y,w,h,mask,span,false,face);
 }
 export function fromSelection(canvas,[x,y,w,h],brush){
   const mask=brush.getImageData(x,y,w,h).data;
   return tint(canvas,x,y,w,h,mask,w*.45,true);
 }
-function tint(canvas,x,y,w,h,mask,span,manual){
+function tint(canvas,x,y,w,h,mask,span,manual,face=null){
   const area = canvas.getContext('2d').getImageData(x,y,w,h);
   const rgb = area.data, weights = new Float32Array(w*h), hist = new Uint32Array(256);
   let total = 0;
@@ -104,9 +106,10 @@ function tint(canvas,x,y,w,h,mask,span,manual){
     alpha[j] *= .4 + .6*sum/((2*radius+1)**2);
   }
   const result = new ImageData(w,h);
+  let softened;
   return {
-    manual,
-    render(ctx, level=2) {
+    manual,face:!!face,
+    render(ctx, level=2, polish=false) {
       const gain = [0,.39,.70,.95][level] ?? .74;
       result.data.set(rgb);
       for (let j=0; j<alpha.length; j++) {
@@ -121,6 +124,13 @@ function tint(canvas,x,y,w,h,mask,span,manual){
         result.data[k+2] += t*lift + neutral*(light-4-rgb[k+2]);
       }
       ctx.drawImage(canvas,0,0);
+      if(polish){
+        if(face){
+          if(softened===undefined)softened=portrait(canvas,face);
+          if(softened)ctx.putImageData(softened.pixels,softened.x,softened.y);
+        }
+        polishEnamel(result.data,alpha,w,h,span,peak+(251-peak)*gain*.55);
+      }
       ctx.putImageData(result,x,y);
     }
   };
@@ -141,7 +151,7 @@ async function cpuDetect(canvas) {
     const f = await (cpuReady ??= loadCpu());
     const opts = new f.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.42});
     const list = await f.detectAllFaces(canvas,opts).withFaceLandmarks();
-    return list.map(entry=>entry.landmarks.positions.slice(60,68).map(p=>[p.x,p.y]));
+    return list.map(entry=>({dense:false,points:entry.landmarks.positions.map(p=>[p.x,p.y])}));
   } catch(e) {
     cpuReady=undefined;
     throw e;
@@ -161,7 +171,7 @@ async function locate(canvas) {
       loading ??= loadDetector();
       const detector = await loading;
       const faces = detector.detect(canvas).faceLandmarks;
-      return faces.map(face => innerLip.map(k=>[face[k].x*canvas.width,face[k].y*canvas.height]));
+      return faces.map(face=>({dense:true,points:face.map(p=>[p.x*canvas.width,p.y*canvas.height])}));
     } catch {
       loading = undefined;
       preferCpu = true;

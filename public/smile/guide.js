@@ -1,6 +1,6 @@
 // No network, no photo uploads. Users can trace visible enamel when automatic
 // positioning fails. The highlighted mask never displays the simulation.
-import {fromSelection} from './engine.js?v=3';
+import {fromSelection} from './engine.js?v=4';
 const el = id => document.getElementById(id);
 const view=el('mark'),ctx=view.getContext('2d'),next=el('next'),hint=el('how'),size=el('size');
 let clean;

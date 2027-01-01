@@ -1,10 +1,11 @@
-import {analyze} from './engine.js?v=3';
-import {guide,cleanGuide} from './guide.js?v=3';
+import {analyze} from './engine.js?v=4';
+import {guide,cleanGuide} from './guide.js?v=4';
 
 const el = id => document.getElementById(id);
 const form=el('lead'), picture=el('picture'), logo=el('logo'), file=el('file');
 const upload=el('select'), save=el('save'), compare=el('compare');
 const tones=el('tones'), thumb=el('thumb'), send=el('submit');
+const polish=el('polish');
 const shareURL='https://www.amrodent.co.il/smile/?utm_source=share';
 const shade=()=>Number(tones.querySelector(':checked').value);
 let original, simulation, confirmed=false, busy=false, generation=0, exported='', frame=0;
@@ -30,6 +31,7 @@ function clearExport(){
 }
 function reset(){
   generation++;
+  polish.checked=false;
   cleanGuide();
   signal?.abort();
   clearIssues();
@@ -81,6 +83,8 @@ file.onchange=async()=>{
     const ready=prepared=>{
       if(run!==generation)return;
       simulation=prepared;
+      polish.checked=false;
+      el('polishText').textContent=prepared.face?'ריכוך עדין של העור ואיזון גוון השיניים':'איזון גוון השיניים באזור שסומן';
       const d=Math.min(original.width,original.height);
       thumb.getContext('2d').drawImage(original,(original.width-d)/2,(original.height-d)/2,d,d,0,0,104,104);
       el('recognized').textContent=simulation.manual?'אזור ההבהרה סומן':'זיהינו את החיוך שלכם';
@@ -216,7 +220,15 @@ function draw(showOriginal){
   picture.height=h+bar;
   const c=picture.getContext('2d',{alpha:false});
   if(showOriginal)c.drawImage(original,0,0);
-  else simulation.render(c,shade());
+  else {
+    try{simulation.render(c,shade(),polish.checked);}
+    catch(error){
+      if(!polish.checked)throw error;
+      polish.checked=false;
+      simulation.render(c,shade(),false);
+      announce('הטאץ׳ העדין אינו זמין כרגע. הדמיית גוון השיניים נשמרה.');
+    }
+  }
   // Composite a real logo into the image pixels and a separate disclosure strip.
   c.save();
   c.translate(22*u,h-108*u);
@@ -237,7 +249,7 @@ function draw(showOriginal){
   c.fillText('ללא הבטחה לתוצאה טיפולית',w-30*u,h+94*u);
   compare.textContent=showOriginal?'חזרה להדמיה':'השוואה למקור';
   compare.setAttribute('aria-pressed',String(showOriginal));
-  picture.setAttribute('aria-label',showOriginal?'הצילום המקורי':'הדמיית החיוך עם סמל AmroDent');
+  picture.setAttribute('aria-label',showOriginal?'הצילום המקורי':polish.checked?'הדמיית חיוך עם טאץ׳ עדין וסמל AmroDent':'הדמיית החיוך עם סמל AmroDent');
   el('saving').textContent='';
   if(showOriginal)return;
   picture.toBlob(blob=>{
@@ -249,6 +261,7 @@ function draw(showOriginal){
   },'image/jpeg',.94);
 }
 compare.onclick=()=>draw(compare.getAttribute('aria-pressed')!=='true');
+polish.onchange=()=>{if(confirmed)draw(false)};
 tones.onchange=()=>{
   document.body.dataset.tone=String(shade());
   if(confirmed)draw(false);
