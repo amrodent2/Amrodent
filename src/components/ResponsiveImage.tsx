@@ -15,7 +15,6 @@ export function ResponsiveImage({src, sizes, width, height, decoding, onError, .
   return (
     <picture>
       {avifSrcSet && <source type="image/avif" srcSet={avifSrcSet} sizes={intrinsicSizes} />}
-      <source type="image/webp" srcSet={webpSrcSet} sizes={intrinsicSizes} />
       <img
         {...rest}
         src={defaultVariant.url}

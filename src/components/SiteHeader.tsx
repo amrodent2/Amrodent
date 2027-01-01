@@ -53,6 +53,8 @@ export function SiteHeader({currentSlug, onNavigate, onBookClick}: SiteHeaderPro
     if (slug === '/#insurance-section') {
       if (en && currentSlug !== '/') {onNavigate(slug);return;}
       if (currentSlug === '/') {
+        const home = document.querySelector<HTMLElement>('.clinic-home');
+        if (home) home.dataset.measured = 'true';
         document.getElementById('insurance-section')?.scrollIntoView({behavior: 'smooth', block: 'start'});
       } else {
         onNavigate('/');
@@ -80,7 +82,6 @@ export function SiteHeader({currentSlug, onNavigate, onBookClick}: SiteHeaderPro
             href={href('/')}
             onClick={(e) => handleNav(e, '/')}
             className="flex items-center shrink-0"
-            aria-label={t('חזרה לדף הבית של AmroDent', 'Back to AmroDent home')}
           >
             <OfficialLogo tone={isHomeTop ? 'light' : 'dark'} />
           </a>

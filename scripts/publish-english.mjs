@@ -90,10 +90,10 @@ function htmlFor(p,assets){
     '<script id="amrodent-json-ld" type="application/ld+json">'+structured(p)+'</script>',
     '</head><body class="bg-[#F5F0E8] text-[#161412] antialiased selection:bg-[#A6532F]/20 selection:text-[#161412]">',
     '<a href="#main-content" class="skip-to-content">Skip to main content</a>',
-    '<div id="root">',body,'</div></body></html>'
+    '<div id="root">'+body+'</div></body></html>'
   ].join('\n');
 }
-export async function publishEnglish(dist,baseHtml){
+export async function publishEnglish(dist,baseHtml,homeHtml=baseHtml){
   // Reuse the Vite entry, visual styles and typography. Per-language metadata stays local.
   const styles=(baseHtml.match(/<link\b[^>]*>/gi)||[]).filter(tag=>
     /href="\/assets\/[^"]+\.css"/.test(tag)||/rel="modulepreload"/.test(tag)||
@@ -101,6 +101,8 @@ export async function publishEnglish(dist,baseHtml){
   const client=baseHtml.match(/<script\b[^>]*src="\/assets\/[^"]+\.js"[^>]*><\/script>/i)?.[0];
   if(!client || !styles.some(x=>x.includes('.css"')))throw Error('Shared site assets missing from Vite output');
   const assets=[...styles,client].join('\n');
+  const inlineStyle=homeHtml.match(/<style data-site-css>[\s\S]*?<\/style>/)?.[0];
+  const homeAssets=inlineStyle ? assets.replace(/<link\b[^>]*href="\/assets\/[^"]+\.css"[^>]*>/,()=>inlineStyle) : assets;
   const titles=new Set(), descriptions=new Set(),headings=new Set();
   const paths=new Set(EN_PAGES.map(p=>englishPath(p.slug)));
   if(enGroups.flatMap(group=>group.pages).length!==new Set(enGroups.flatMap(group=>group.pages.map(p=>p.slug))).size)
@@ -109,7 +111,7 @@ export async function publishEnglish(dist,baseHtml){
   const localAssets=new Set();
   for(const p of EN_PAGES){
     const slug=englishPath(p.slug);
-    const html=htmlFor(p,assets);
+    const html=htmlFor(p,p.slug==='/' ? homeAssets : assets);
     const hebrew=fs.readFileSync(path.join(dist,p.slug.slice(1),'index.html'),'utf8');
     if(!hebrew.includes(langTags(p.slug))||!hebrew.includes('href="'+slug+'"')||
        !html.includes('href="'+p.slug+'"')||!html.includes(langTags(p.slug)))throw Error('Unpaired language link '+slug);

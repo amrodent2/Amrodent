@@ -2,7 +2,7 @@ import {EnglishBannerText} from './EnglishBannerText';
 import {StartingPoints} from './PatientTools';
 import {ConsentBanner} from './ConsentBanner';
 import {ResponsiveImage} from './ResponsiveImage';
-import {useState} from 'react';
+import {Suspense, useState} from 'react';
 import {
   ArrowLeft,
   Calendar,
@@ -238,7 +238,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
   }
 
   return (
-    <div className="bg-[#F5F0E8] text-[#161412]">
+    <div className="clinic-home bg-[#F5F0E8] text-[#161412]">
       {/* 1. EXACT LITERAL HERO BANNER REQUESTED BY USER */}
       <section className="relative bg-gradient-to-b from-[#2A221D] via-[#1B1511] to-[#EFE3D4] overflow-hidden">
         {/* Accessible semantic H1 for Jerusalem SEO */}
@@ -364,6 +364,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
         </div>
       </section>
 
+      <Suspense fallback={null}>
       <section className="bg-gradient-to-b from-[#211914] to-[#EFE3D4]">
         {/* FLOATING FROSTED GLASS 4-METRIC TRUST BAR (100% Verified Facts) */}
         <div className="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-6 md:pt-5 md:pb-8">
@@ -672,6 +673,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       </section>
 
       {/* 4. REAL BEFORE & AFTER TRANSFORMATIONS (OBSIDIAN BRONZE GLASS GALLERY) */}
+      </Suspense>
+      <Suspense fallback={null}>
       <section className="relative surface-obsidian-luxury text-[#F5F0E8] py-16 md:py-28 border-t border-[#E5B08B]/14 overflow-hidden">
         <div
           aria-hidden="true"
@@ -745,7 +748,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     onClick={() => setActiveDoctorVideo('interview')}
                     className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
                       activeDoctorVideo === 'interview'
-                        ? 'bg-[#C8764B] text-[#FFFFFF]'
+                        ? 'bg-[#994824] text-[#FFFFFF]'
                         : 'text-[#F5F0E8]/80 hover:text-[#FFFFFF]'
                     }`}
                   >
@@ -758,7 +761,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     onClick={() => setActiveDoctorVideo('talk')}
                     className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
                       activeDoctorVideo === 'talk'
-                        ? 'bg-[#C8764B] text-[#FFFFFF]'
+                        ? 'bg-[#994824] text-[#FFFFFF]'
                         : 'text-[#F5F0E8]/80 hover:text-[#FFFFFF]'
                     }`}
                   >
@@ -796,6 +799,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       </section>
 
       {/* 5. TREATMENTS SHOWCASE — 9 MATCHED VISUAL GLASS CARDS (MOBILE & DESKTOP) */}
+      </Suspense>
+      <Suspense fallback={null}>
       <section className="surface-alabaster-glow py-16 md:py-28 relative overflow-hidden">
         <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-12 md:space-y-14">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
@@ -974,6 +979,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       </section>
 
       {/* 7. OBSIDIAN GLASS 5-STEP JOURNEY OVER SUBTLE WIREFRAME SMILE TEXTURE */}
+      </Suspense>
+      <Suspense fallback={null}>
       <section className="relative surface-obsidian-luxury text-[#F5F0E8] py-16 md:py-28 overflow-hidden">
         <ResponsiveImage
           src={BRAND_VISUALS.wireframeSmile}
@@ -1018,6 +1025,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       </section>
 
       {/* 8. SERENE 3x2 CLINIC GALLERY */}
+      </Suspense>
+      <Suspense fallback={null}>
       <section className="surface-ivory-blend py-16 md:py-28">
         <div className="max-w-[1400px] mx-auto px-5 sm:px-6 md:px-12 space-y-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
@@ -1142,6 +1151,8 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       </section>
 
       {/* 10. PRIVATE CONSULTATION CONCIERGE & JERUSALEM LOCATION */}
+      </Suspense>
+      <Suspense fallback={null}>
       <section id="appointment-section" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 items-stretch">
         <div className="lg:col-span-5 relative min-h-[460px] lg:min-h-[660px] bg-[#161412] text-[#F5F0E8] flex flex-col justify-end p-5 sm:p-8 md:p-12 overflow-hidden">
           <ClinicMediaImage
@@ -1211,7 +1222,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           </div>
         </div>
 
-        <div id={en ? 'request' : undefined} className="lg:col-span-7 scroll-mt-24 bg-gradient-to-br from-[#F3ECE2] via-[#ECE1D3] to-[#E6D9C9] flex items-center px-5 sm:px-6 md:px-16 lg:px-24 py-16 md:py-24 pb-24 lg:pb-24">
+        <div data-booking-panel="" id={en ? 'request' : undefined} className="lg:col-span-7 scroll-mt-24 bg-gradient-to-br from-[#F3ECE2] via-[#ECE1D3] to-[#E6D9C9] flex items-center px-5 sm:px-6 md:px-16 lg:px-24 py-16 md:py-24 pb-24 lg:pb-24">
           <div className="w-full max-w-xl glass-light rounded-3xl p-6 sm:p-9 md:p-10 space-y-8">
             <div className="space-y-2.5">
               <p className="text-xs text-[#7F3E22] tracking-wide font-medium">{t('פגישת ייעוץ אישית', 'Personal consultation')}</p>
@@ -1226,6 +1237,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
           </div>
         </div>
       </section>
+      </Suspense>
     </div>
   );
 }

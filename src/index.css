@@ -380,3 +380,13 @@
   .hero-doctor-quote { animation: none !important; opacity: 1; transform: none; }
   .amro-ivory-submit, .amro-ivory-card, .amrodent-crm-button { animation: none !important; }
 }
+
+/* Keep offscreen content in the document, but defer its layout and paint.
+   A fixed gallery dialog must retain the viewport as its containing block. */
+@media screen {
+  .clinic-home:not([data-measured]):not(:has(:target)) > section:nth-of-type(n+4):not(:has([role="dialog"], .fixed)),
+  footer {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 900px;
+  }
+}

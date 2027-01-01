@@ -103,13 +103,13 @@ export default function App({initialPath, englishPages}: {initialPath?: string; 
   }, [en, href]);
 
   const handleBookClick = useCallback(() => {
-    const target = document.getElementById('appointment-section');
+    const target = document.querySelector<HTMLElement>('#appointment-section [data-booking-panel]') || document.getElementById('appointment-section');
 
     if (target) {
-      target.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
+      // Resolve offscreen section heights before jumping past them.
+      const home = target.closest<HTMLElement>('.clinic-home');
+      if (home) home.dataset.measured = 'true';
+      target.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start'});
     } else {
       setBookingModalOpen(true);
     }
@@ -205,7 +205,7 @@ export default function App({initialPath, englishPages}: {initialPath?: string; 
           href="/crm-full/"
           target="_blank"
           rel="noopener noreferrer nofollow"
-          aria-label={t("כניסת מנהלים למערכת AmroDent CRM","Open AmroDent CRM for staff")}
+          aria-label={t("כניסת מנהלים | CRM AmroDent","Staff sign-in | CRM AmroDent")}
           className="amrodent-crm-button inline-flex items-center justify-center gap-3 border border-[#A6532F] text-[#E8B68D] px-7 py-3 rounded-lg text-sm font-medium cursor-pointer"
         >
           <Lock

@@ -132,7 +132,6 @@ export function GalleryLightbox({
                       type="button"
                       onClick={() => openItem(idx)}
                       className="w-full aspect-[4/3] overflow-hidden bg-[#EAE2D3] relative block cursor-pointer group"
-                      aria-label={`${t('הגדלת תמונה','Enlarge image')}: ${item.titleHe}`}
                     >
                       <ClinicMediaImage
                         authenticSrc={item.localAuthenticSrc}
@@ -182,7 +181,7 @@ export function GalleryLightbox({
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-1">
-            <div className="flex items-center gap-2" role="tablist" aria-label={t("בחירת תמונת מרפאה","Select a clinic photo")}>
+            <div className="flex items-center gap-0.5 flex-wrap justify-center" role="tablist" aria-label={t("בחירת תמונת מרפאה","Select a clinic photo")}>
               {visibleItems.map((item, idx) => (
                 <button
                   key={item.id}
@@ -191,12 +190,14 @@ export function GalleryLightbox({
                   aria-selected={idx === activeSlide}
                   aria-label={`${t('תמונה','Image')} ${idx + 1}: ${item.titleHe}`}
                   onClick={() => scrollToSlide(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                    idx === activeSlide
-                      ? 'w-7 bg-[#A6532F]'
-                      : 'w-2 bg-[#161412]/20 hover:bg-[#A6532F]/50'
-                  }`}
-                />
+                  className="grid place-items-center min-w-7 min-h-9 cursor-pointer rounded-full"
+                  >
+                    <span aria-hidden="true" className={`block h-2 rounded-full transition-all duration-300 ${
+                      idx === activeSlide
+                        ? 'w-7 bg-[#A6532F]'
+                        : 'w-2 bg-[#161412]/20 hover:bg-[#A6532F]/50'
+                    }`} />
+                  </button>
               ))}
             </div>
             <p className="text-[11px] text-[#7F3E22] inline-flex items-center gap-1.5">

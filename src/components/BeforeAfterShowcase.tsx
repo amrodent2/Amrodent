@@ -178,7 +178,7 @@ export function BeforeAfterShowcase() {
 
       {/* Animated Dots + Swipe Hint */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-1">
-        <div className="flex items-center gap-2" role="tablist" aria-label={t("בחירת מקרה לפני ואחרי","Select a treatment example")}>
+        <div className="flex items-center gap-0.5 flex-wrap justify-center" role="tablist" aria-label={t("בחירת מקרה לפני ואחרי","Select a treatment example")}>
           {cases.map((item, idx) => (
             <button
               key={item.id}
@@ -187,12 +187,14 @@ export function BeforeAfterShowcase() {
               aria-selected={idx === activeSlide}
               aria-label={`${t('מקרה','Case')} ${idx + 1}: ${item.titleHe}`}
               onClick={() => scrollToSlide(idx)}
-              className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                idx === activeSlide
-                  ? 'w-8 bg-gradient-to-l from-[#F6D9BE] to-[#C8764B]'
-                  : 'w-2 bg-[#F5F0E8]/28 hover:bg-[#F5F0E8]/55'
-              }`}
-            />
+              className="grid place-items-center min-w-7 min-h-9 cursor-pointer rounded-full"
+              >
+                <span aria-hidden="true" className={`block h-2 rounded-full transition-all duration-300 ${
+                  idx === activeSlide
+                    ? 'w-8 bg-gradient-to-l from-[#F6D9BE] to-[#C8764B]'
+                    : 'w-2 bg-[#F5F0E8]/28 hover:bg-[#F5F0E8]/55'
+                }`} />
+              </button>
           ))}
         </div>
 
