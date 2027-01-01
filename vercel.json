@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/smile",
+      "destination": "/smile/index.html"
+    },
+    {
+      "source": "/smile/",
+      "destination": "/smile/index.html"
+    },
+    {
       "source": "/.well-known/oauth-protected-resource/api/ads-mcp",
       "destination": "/api/crm?action=ads-bridge-resource"
     },
@@ -46,6 +54,15 @@
     }
   ],
   "headers": [
+    {
+      "source": "/smile-ai/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
     {
       "source": "/",
       "headers": [
