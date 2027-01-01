@@ -12,8 +12,9 @@ const films = [
   ['veneers','ציפויי חרסינה','Porcelain veneers',19],
   ['visit','ביקור ראשון','Your first visit',18],
   ['opinion','חוות דעת שנייה','A second opinion',18],
+  ['plan','מה כלול במחיר ההשתלה?','What’s in an implant quote?',19],
 ] as const;
-const folder = '/media/shorts/';
+const folder = '/media/maya/';
 const at = (i:number) => (i + films.length) % films.length;
 const clip = (i:number) => folder + films[i][0];
 const still = (i:number) => clip(i) + '-thumb.webp';
@@ -28,7 +29,7 @@ export function ShortsLink() {
     target.focus({preventScroll:true});
   }}>
     <span className="ad-reels-ring"><img src={still(0)} width="52" height="52" alt="" decoding="async" fetchPriority="low"/><Play size={16} fill="currentColor" aria-hidden="true"/></span>
-    <span>{t('סרטונים קצרים','Short videos')}<small>{t('9 סרטונים מהמרפאה','9 clips in Hebrew')}</small></span>
+    <span>{t('סרטונים קצרים','Short videos')}<small>{films.length} {t('סרטונים מהמרפאה','clips in Hebrew')}</small></span>
   </a>;
 }
 

@@ -72,19 +72,19 @@
 .ad-reels-controls button:last-child {margin-left:auto}
 .ad-reels-center {position:absolute; top:45%; left:50%; transform:translate(-50%,-50%); width:62px; height:62px; padding-left:3px}
 .ad-reels-alert {position:absolute; background:#261910ed; padding:8px; bottom:66px; width:100%; text-align:center}
-.ad-reels-list {grid-area:topics; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6rem; position:relative;}
+.ad-reels-list {grid-area:topics; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; position:relative;}
 .ad-reels-list button {
   position:relative; display:flex; align-items:center; text-align:start;
-  gap:.75rem; padding:.84rem .65rem; border-radius:.8rem; color:#fff6ed; line-height:1.33;
+  gap:.75rem; padding:.54rem .65rem; border-radius:.8rem; color:#fff6ed; line-height:1.33;
   border:1px solid #eac49936; background:#fae5d108; font-size:clamp(.92rem,1.25vw,1.12rem); font-weight:500;
   transition:background .22s, border-color .22s;
 }
-.ad-reels-list img {flex:none; border-radius:50%; width:clamp(2.4rem,3.6vw,3.4rem); aspect-ratio:1; object-fit:cover}
+.ad-reels-list img {flex:none; border-radius:50%; width:clamp(2.4rem,min(3.6vw,5.8svh),3.2rem); aspect-ratio:1; object-fit:cover}
 .ad-reels-list small {display:block; font-size:.76rem; font-variant-numeric:tabular-nums; margin-top:.23rem; color:#dfc4aa; font-weight:400}
 .ad-reels-list[dir="rtl"] small {text-align:right}
 .ad-reels-list button[aria-pressed=true] {border-color:#e6b386; background:linear-gradient(114deg,#c38b6247,#ffc2821c)}
 .ad-reels-list button[aria-pressed=true] img {outline:2px solid #ffcf9f; outline-offset:2px}
-.ad-reels-list svg {position:absolute; inset-inline-start:.65rem; width:clamp(2.4rem,3.6vw,3.4rem); filter:drop-shadow(0 1px 2px #000); color:white}
+.ad-reels-list svg {position:absolute; inset-inline-start:.65rem; width:clamp(2.4rem,min(3.6vw,5.8svh),3.2rem); filter:drop-shadow(0 1px 2px #000); color:white}
 .ad-reels-nav {grid-area:nav; display:flex; align-items:center; justify-content:space-between; line-height:1.2; text-align:center; z-index:1}
 .ad-reels-nav small {display:block; color:#e2b897; font-size:.8rem; letter-spacing:.12em; margin-top:.24rem; font-variant-numeric:tabular-nums}
 .ad-reels-nav b {font-size:1.06rem; font-weight:500}
@@ -96,12 +96,12 @@
 .ad-reels-book[dir=ltr] {justify-self:start}
 .ad-reels-dialog {
   position:fixed; inset:0; margin:auto; border:none; padding:0; background:#130e0a;
-  width:min(96vw,52dvh); max-width:none; max-height:none; overflow:hidden; border-radius:1rem;
+  width:min(100vw,56.25dvh); max-width:none; max-height:none; overflow:hidden;
 }
 .ad-reels-dialog[open] {animation:ad-reels-open .28s ease-out}
 .ad-reels-dialog::backdrop {background:#0d0a08ed}
 .ad-reels-dialog video {width:100%; aspect-ratio:9/16; display:block; object-fit:contain}
-.ad-reels-dialog button {position:absolute; top:.75rem; right:.75rem; z-index:1}
+.ad-reels-dialog button {position:absolute; top:max(.75rem,env(safe-area-inset-top)); right:max(.75rem,env(safe-area-inset-right)); z-index:1}
 html:has(.ad-reels-dialog[open]) {overflow:hidden}
 @keyframes ad-reels-open {from{opacity:.2;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @media(hover:hover) {
@@ -111,7 +111,7 @@ html:has(.ad-reels-dialog[open]) {overflow:hidden}
 }
 @media(min-width:721px) and (max-width:1050px){
   .ad-reels-grid {--player:clamp(16.5rem,33vw,21rem); column-gap:1.75rem; row-gap:.75rem}
-  .ad-reels-list {grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem}
+  .ad-reels-list {gap:.4rem}
   .ad-reels-list button {padding:.45rem .5rem; gap:.62rem}
   .ad-reels-list svg {inset-inline-start:.5rem}
   .ad-reels-grid header,.ad-reels-book {margin:0; padding-block:.45rem}
@@ -122,7 +122,7 @@ html:has(.ad-reels-dialog[open]) {overflow:hidden}
   .ad-reels-grid {
     max-width:min(100%,calc(5rem + 35svh)); gap:.8rem .68rem;
     grid-template-areas:"intro intro" "topics stage" "nav nav" "cta cta";
-    grid-template-columns:3.55rem minmax(0,1fr); grid-template-rows:auto auto auto auto;
+    grid-template-columns:3.25rem minmax(0,1fr); grid-template-rows:auto auto auto auto;
   }
   .ad-reels-grid header {padding:0 0 .4rem}
   .ad-reels-grid h2 {font-size:2rem; margin:.3rem 0 .15rem}
