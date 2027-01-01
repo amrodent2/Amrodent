@@ -6,6 +6,7 @@ const form=el('lead'), picture=el('picture'), logo=el('logo'), file=el('file');
 const upload=el('select'), save=el('save'), compare=el('compare');
 const tones=el('tones'), thumb=el('thumb'), send=el('submit');
 const polish=el('polish');
+const introHint=el('hint').textContent;
 const shareURL='https://www.amrodent.co.il/smile/?utm_source=share';
 const shade=()=>Number(tones.querySelector(':checked').value);
 let original, simulation, confirmed=false, busy=false, generation=0, exported='', frame=0;
@@ -29,9 +30,15 @@ function clearExport(){
   save.hidden=true;
   save.removeAttribute('href');
 }
+// The intro shades preview only the illustration. Each new selfie opens
+// in the natural finish, then all adjustments belong to the visitor.
+function setDefaults(){
+  tones.querySelector('input[value="2"]').checked=true;
+  document.body.dataset.tone='2';
+  polish.checked=true;
+}
 function reset(){
   generation++;
-  polish.checked=false;
   cleanGuide();
   signal?.abort();
   clearIssues();
@@ -47,7 +54,8 @@ function reset(){
   send.disabled=upload.disabled=el('details').querySelector('.reset').disabled=false;
   el('copy').hidden=true;
   el('mount').append(tones);
-  el('hint').textContent='בחרו גוון להתחלה';
+  setDefaults();
+  el('hint').textContent=introHint;
   step('intro');
 }
 for(const b of document.querySelectorAll('.reset')) b.onclick=reset;
@@ -83,7 +91,6 @@ file.onchange=async()=>{
     const ready=prepared=>{
       if(run!==generation)return;
       simulation=prepared;
-      polish.checked=false;
       el('polishText').textContent=prepared.face?'ריכוך עדין של העור ואיזון גוון השיניים':'איזון גוון השיניים באזור שסומן';
       const d=Math.min(original.width,original.height);
       thumb.getContext('2d').drawImage(original,(original.width-d)/2,(original.height-d)/2,d,d,0,0,104,104);
@@ -205,6 +212,7 @@ form.onsubmit=async event=>{
   }
   form.reset();
   el('choices').append(tones);
+  setDefaults();
   el('hint').textContent='נסו דרגת הבהרה אחרת';
   step('result');
   draw(false);
