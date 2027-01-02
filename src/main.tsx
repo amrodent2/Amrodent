@@ -3,12 +3,9 @@ import {initTrackingScriptsIfConfigured} from './lib/analytics';
 import App from './App';
 import './index.css';
 
-// Enable the non-blocking font sheet without inline script handlers.
-const fonts = document.querySelector<HTMLLinkElement>('link[media="print"][href^="https://fonts.googleapis.com/"]');
-if (fonts) {
-  if (fonts.sheet) fonts.media = 'all';
-  else fonts.addEventListener('load', () => { fonts.media = 'all'; }, {once: true});
-}
+// Resolve optional brand fonts only after the static first frame.
+const fonts = document.querySelector<HTMLStyleElement>('style[data-site-fonts]');
+if (fonts) requestAnimationFrame(() => requestAnimationFrame(() => { fonts.media = 'all'; }));
 
 const root = document.getElementById('root')!;
 if (document.documentElement.lang === 'en' || /^\/en(?:\/|$)/.test(location.pathname)) {

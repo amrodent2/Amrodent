@@ -9,8 +9,13 @@ export function ResponsiveImage({src, sizes, width, height, decoding, onError, .
   }
   const fixedWidth = sizes?.match(/^(\d+)px$/)?.[1];
   const defaultVariant = image.variants.find(v=>v.width>=Number(fixedWidth || 640))||image.variants[image.variants.length-1];
-  const avifSrcSet=image.avifVariants?.map(v=>v.url+' '+v.width+'w').join(', ');
-  const webpSrcSet=image.variants.map(v=>v.url+' '+v.width+'w').join(', ');
+  // A fixed-size mark or signature needs only the variants up to 4x its CSS width.
+  // Retain the first larger candidate for screens between two encoded sizes.
+  const srcSet = (variants: {width:number; url:string}[]) => variants
+    .filter((_, i) => !fixedWidth || !i || variants[i-1].width < Number(fixedWidth)*4)
+    .map(v=>v.url+' '+v.width+'w').join(', ');
+  const avifSrcSet=image.avifVariants && srcSet(image.avifVariants);
+  const webpSrcSet=srcSet(image.variants);
   const intrinsicSizes=rest.loading === 'lazy' ? 'auto, ' + (sizes || '(max-width: 767px) 100vw, 50vw') : (sizes || '(max-width: 767px) 100vw, 50vw');
   return (
     <picture>
@@ -23,7 +28,7 @@ export function ResponsiveImage({src, sizes, width, height, decoding, onError, .
         sizes={intrinsicSizes}
         width={image.width}
         height={image.height}
-        decoding={decoding==='sync'?'async':decoding||'async'}
+        decoding={rest.fetchPriority==='high' ? 'sync' : decoding || 'async'}
         onError={()=>setFailedSrc(src)}
       />
     </picture>

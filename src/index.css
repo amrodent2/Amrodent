@@ -1,7 +1,12 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./");
+@import "@fontsource-variable/heebo/index.css";
+@import "@fontsource-variable/frank-ruhl-libre/index.css";
+@import "@fontsource-variable/cinzel/index.css";
+@import "@fontsource/gveret-levin/index.css";
 @import "../scripts/english-site.css";
 @import "./components/clinic-shorts.css";
 @import "./components/video-guide.css";
+@source "../index.html";
 
 @theme {
   --color-ivory: #f5f0e8;
@@ -18,8 +23,8 @@
   --color-pure-white: #ffffff;
   --color-hairline: #dbc6b7;
   --color-muted: #5a4f46;
-  --font-display: "Frank Ruhl Libre", Georgia, serif;
-  --font-body: "Heebo", system-ui, -apple-system, sans-serif;
+  --font-display: "Frank Ruhl Libre Variable", "Frank Ruhl Libre", Georgia, serif;
+  --font-body: "Heebo Variable", "Heebo", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -86,7 +91,7 @@
 }
 
 .font-handwritten {
-  font-family: "Gveret Levin", "Frank Ruhl Libre", Georgia, serif;
+  font-family: "Gveret Levin", "Frank Ruhl Libre Variable", "Frank Ruhl Libre", Georgia, serif;
 }
 
 .surface-obsidian-luxury {

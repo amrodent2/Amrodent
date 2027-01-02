@@ -2,7 +2,7 @@ import {guideSchema} from "../data/videoGuides";
 import {languageUrls} from '../data/languages';
 import {pageEvidence, guideList} from '../data/patientGuides';
 import {treatmentCatalog, treatmentEntity, clinicDirectoryProfiles} from '../data/allPages';
-import {useEffect} from 'react';
+import {useEffect, useRef} from 'react';
 import {SitePage} from '../data/types';
 import {SITE_CONFIG} from '../config/siteConfig';
 import {CLINIC_VIDEOS} from '../config/mediaManifest';
@@ -39,7 +39,13 @@ function setLinkTag(selector: string, rel: string, href: string, extra?: Record<
 }
 
 export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
+  const firstRender = useRef(true);
   useEffect(() => {
+    const hydrating = firstRender.current;
+    firstRender.current = false;
+    // Retain the complete server-rendered graph on initial hydration.
+    if (hydrating && !isNotFound && document.getElementById('amrodent-json-ld') &&
+        document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href === SITE_CONFIG.siteUrl + page.slug) return;
     const pageTitle = isNotFound ? 'הדף לא נמצא (404) | AmroDent ירושלים' : page.title;
     const description = isNotFound
       ? 'העמוד שחיפשתם אינו זמין. חזרו לדף הבית של מרפאת AmroDent במושבה הגרמנית בירושלים.'

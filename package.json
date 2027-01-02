@@ -12,6 +12,10 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/cinzel": "6.0.1",
+    "@fontsource-variable/frank-ruhl-libre": "6.0.1",
+    "@fontsource-variable/heebo": "6.0.1",
+    "@fontsource/gveret-levin": "6.0.0",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vercel/blob": "^2.9.0",

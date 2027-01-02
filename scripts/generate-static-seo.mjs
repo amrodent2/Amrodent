@@ -1,5 +1,4 @@
 import {guideSchema, videoGuides, videoFiles} from "../src/data/videoGuides";
-import {optimizedImages} from '../src/config/optimizedImages';
 import {languageUrls} from '../src/data/languages';
 import {publishEnglish, langTags, EN_DATE} from './publish-english.mjs';
 import {pageEvidence, guideList, modifiedOn} from '../src/data/patientGuides';
@@ -26,14 +25,25 @@ if (!fs.existsSync(baseHtmlPath)) {
 const SITE_URL = SITE_CONFIG.siteUrl.replace(/\/+$/, '');
 
 const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
-// Keep the hashed stylesheet for internal routes. On first visit to the
-// homepage, ship the same CSS with the HTML to avoid a blocking request.
+for (const pkg of ['@fontsource-variable/heebo','@fontsource-variable/frank-ruhl-libre','@fontsource-variable/cinzel','@fontsource/gveret-levin']) {
+  fs.copyFileSync(path.join('node_modules',pkg,'LICENSE'),path.join(distDir,'assets',path.basename(pkg)+'-LICENSE.txt'));
+}
+// Avoid a render-blocking CSS round trip on every landing page, in both languages.
+let fontStyles = '';
 const homeHtml = baseHtml.replace(/<link\b[^>]*\brel="stylesheet"[^>]*>/gi, tag => {
   const file = tag.match(/\bhref="\/assets\/([\w.-]+\.css)"/)?.[1];
   if (!file) return tag;
   const css = fs.readFileSync(path.join(distDir, 'assets', file), 'utf8');
   if (!css || css.length > 180000 || /<\/style|@import|url\(\s*['"]?(?!['"/])(?!(?:data:|https?:|#))/i.test(css)) return tag;
-  return '<style data-site-css>' + css + '</style>';
+  // Serve the Hebrew and Latin subsets locally. Keep fonts out of the first paint.
+  const styles = css.replace(/@font-face\s*\{[^{}]*\}/gi, rule => {
+    if (!/font-family:\s*['"]?(?:Heebo Variable|Cinzel Variable|Frank Ruhl Libre Variable|Gveret Levin)/i.test(rule)) return rule;
+    if (/-(?:hebrew|latin)-(?:wght|400)-normal-/.test(rule)) {
+      fontStyles += rule.replace(/font-display:\s*swap/g, 'font-display:optional');
+    }
+    return '';
+  });
+  return '<style data-site-css>' + styles + '</style>';
 });
 
 const esc = (s) =>
@@ -250,7 +260,7 @@ for (const page of ALL_PAGES) {
   const ogAlt = `${page.h1} — מרפאת השיניים AmroDent במושבה הגרמנית, ירושלים`;
   const jsonLdScript = `<script id="amrodent-json-ld" type="application/ld+json">${buildStaticJsonLd(page, canonical, ogImg)}</script>`;
 
-  const cleanedBase = (page.slug === '/' ? homeHtml : baseHtml)
+  const cleanedBase = homeHtml
     .replace(/\s*<script id="amrodent-json-ld"[^>]*>[\s\S]*?<\/script>/g, '')
     ;
 
@@ -300,23 +310,32 @@ const notFoundHtml = baseHtml
 fs.writeFileSync(path.resolve(distDir, '404.html'), notFoundHtml, 'utf8');
 
 await publishEnglish(distDir,baseHtml,homeHtml);
-// Discover the responsive hero before inline CSS, JSON-LD and scripts.
-// Match the picture's AVIF candidates exactly, with no extra fallback download.
-const heroVariants = optimizedImages['/media/brand/hero-banner-fixed.jpg']?.avifVariants;
-if (heroVariants?.length) {
-  const candidates = heroVariants.map(v => v.url+' '+v.width+'w').join(', ');
-  for (const dir of ['', 'en']) {
-    const target = path.join(distDir, dir, 'index.html');
-    const html = fs.readFileSync(target, 'utf8');
-    const firstPicture = html.match(/<picture>[\s\S]*?fetchPriority="high"/i)?.[0];
-    const source = firstPicture?.split('<picture>').pop()?.match(/<source[^>]+type="image\/avif"[^>]+>/i)?.[0];
-    const heroSizes = source?.match(/sizes="([^"]+)"/i)?.[1];
-    if (!heroSizes || !source.includes(candidates)) continue;
-    const link = '<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="'+candidates+'" imagesizes="'+heroSizes+'">';
-    fs.writeFileSync(target,html.replace(/<meta[^>]*name="viewport"[^>]*>/i, tag => tag+'\n'+link));
+// Preload exactly the responsive candidate set that the browser will use.
+// Put hydration after the static markup so it cannot crowd out the main image.
+for (const page of ALL_PAGES) {
+  for (const lang of ['', 'en']) {
+    const target = path.join(distDir, lang, page.slug.slice(1), 'index.html');
+    let html = fs.readFileSync(target, 'utf8');
+    const hero = [...html.matchAll(/<picture>[\s\S]*?<\/picture>/gi)]
+      .map(m=>m[0]).find(pic => /<img\b[^>]*fetchpriority="high"/i.test(pic));
+    const source = hero?.match(/<source\b[^>]*type="image\/avif"[^>]*>/i)?.[0];
+    const candidates = source?.match(/\bsrcset="([^"]+)"/i)?.[1];
+    const sizes = source?.match(/\bsizes="([^"]+)"/i)?.[1];
+    if (candidates && sizes) {
+      const policy = /referrerpolicy="no-referrer"/i.test(hero) ? ' referrerpolicy="no-referrer"' : '';
+      const link = '<link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="'+candidates+'" imagesizes="'+sizes+'"'+policy+'>';
+      html = html.replace(/<meta[^>]*name="viewport"[^>]*>/i, tag => tag+'\n'+link);
+    }
+    const client = html.match(/<script\b[^>]*src="\/assets\/[^"]+\.js"[^>]*><\/script>/i)?.[0];
+    if (!client) throw new Error('Missing client module in '+target);
+    const schema = html.match(/<script id="amrodent-json-ld"[^>]*>[\s\S]*?<\/script>/i)?.[0];
+    if (!schema) throw new Error('Missing structured data in '+target);
+    const fonts = fontStyles ? '<style media="print" data-site-fonts>'+fontStyles+'</style>' : '';
+    html = html.replace(client, '').replace(schema, '').replace('</head>', () => fonts+'</head>')
+      .replace('</body>', () => client+schema+'</body>');
+    fs.writeFileSync(target, html);
   }
 }
-
 
 // Enriched sitemap.xml with image namespace (100% live assets)
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>

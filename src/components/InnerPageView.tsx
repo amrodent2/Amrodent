@@ -382,9 +382,11 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
                   }`}
                 >
                   <ClinicMediaImage
+                    key={heroFallback}
                     fallbackSrc={heroFallback}
                     alt={page.h1 + t(' — מרפאת AmroDent ירושלים', ' · AmroDent Jerusalem')}
                     priority
+                    sizes="(max-width: 608px) calc(100vw - 48px), (max-width: 1023px) 560px, (max-width: 1440px) 39vw, 560px"
                     className={
                       isFullPhotoDiagram
                         ? 'w-full h-full object-cover object-center'
@@ -399,9 +401,11 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
             ) : (
               <div className="arch-frame overflow-hidden aspect-[4/5] max-w-[440px] mx-auto lg:ms-auto lg:me-0 bg-[#E8DFD0] luxury-shadow">
                 <ClinicMediaImage
+                  key={heroFallback}
                   fallbackSrc={heroFallback}
                   alt={page.h1 + t(' — מרפאת AmroDent ירושלים', ' · AmroDent Jerusalem')}
                   priority
+                  sizes="(max-width: 488px) calc(100vw - 48px), (max-width: 1023px) 440px, (max-width: 1150px) 39vw, 440px"
                   className="w-full h-full object-cover"
                 />
               </div>

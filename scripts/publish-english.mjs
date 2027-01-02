@@ -80,8 +80,8 @@ function htmlFor(p,assets){
     '<meta name="description" content="'+description+'">',
     '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">',
     '<meta name="theme-color" content="#161412">',
-    '<link rel="icon" href="/media/amrodent-logo.png?v=2">',
-    '<link rel="apple-touch-icon" href="/media/amrodent-logo.png?v=2">',
+    '<link rel="icon" href="/media/amrodent-icon-48.png" sizes="48x48">',
+    '<link rel="apple-touch-icon" href="/media/amrodent-icon-180.png" sizes="180x180">',
     '<link rel="canonical" href="'+url+'" />',langTags(p.slug),
     ...Object.entries({'og:site_name':'AmroDent','og:type':'website','og:locale':'en_US','og:locale:alternate':'he_IL',
       'og:url':url,'og:title':title,'og:description':description,'og:image':safe(base+image),'og:image:alt':safe(alt)})
@@ -98,8 +98,7 @@ function htmlFor(p,assets){
 export async function publishEnglish(dist,baseHtml,homeHtml=baseHtml){
   // Reuse the Vite entry, visual styles and typography. Per-language metadata stays local.
   const styles=(baseHtml.match(/<link\b[^>]*>/gi)||[]).filter(tag=>
-    /href="\/assets\/[^"]+\.css"/.test(tag)||/rel="modulepreload"/.test(tag)||
-    /rel="preconnect".*fonts\./.test(tag)||(/fonts\.googleapis\.com\/css/.test(tag)&&/media="print"/.test(tag)));
+    /href="\/assets\/[^"]+\.css"/.test(tag)||/rel="modulepreload"/.test(tag));
   const client=baseHtml.match(/<script\b[^>]*src="\/assets\/[^"]+\.js"[^>]*><\/script>/i)?.[0];
   if(!client || !styles.some(x=>x.includes('.css"')))throw Error('Shared site assets missing from Vite output');
   const assets=[...styles,client].join('\n');
@@ -113,7 +112,7 @@ export async function publishEnglish(dist,baseHtml,homeHtml=baseHtml){
   const localAssets=new Set();
   for(const p of EN_PAGES){
     const slug=englishPath(p.slug);
-    const html=htmlFor(p,p.slug==='/' ? homeAssets : assets);
+    const html=htmlFor(p,homeAssets);
     const hebrew=fs.readFileSync(path.join(dist,p.slug.slice(1),'index.html'),'utf8');
     if(!hebrew.includes(langTags(p.slug))||!hebrew.includes('href="'+slug+'"')||
        !html.includes('href="'+p.slug+'"')||!html.includes(langTags(p.slug)))throw Error('Unpaired language link '+slug);

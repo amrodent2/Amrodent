@@ -36,6 +36,7 @@ export function ShortsLink() {
 export function ClinicShorts({onBookClick}:{onBookClick:()=>void}) {
   const {en,t}=useSiteLanguage();
   const [index,setIndex]=useState(0);
+  const [near,setNear]=useState(false);
   const [playing,setPlaying]=useState(false);
   const [muted,setMuted]=useState(true);
   const [failed,setFailed]=useState(false);
@@ -83,6 +84,16 @@ export function ClinicShorts({onBookClick}:{onBookClick:()=>void}) {
     else {intent.current='pause';v.pause()}
   }
   useEffect(()=>{
+    const observer=new IntersectionObserver(([entry])=>{
+      if (entry.isIntersecting) {
+        setNear(true);
+        observer.disconnect();
+      }
+    },{rootMargin:'250px'});
+    observer.observe(video.current!);
+    return ()=>observer.disconnect();
+  },[]);
+  useEffect(()=>{
     const v=video.current!;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const saver=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
@@ -116,6 +127,7 @@ export function ClinicShorts({onBookClick}:{onBookClick:()=>void}) {
     v.pause();
     dialog.current!.showModal();
     quietOthers();
+    big.poster=clip(index)+'.webp';
     big.src=clip(index)+'.mp4';
     big.currentTime=v.ended?0:v.currentTime;
     big.muted=v.muted;
@@ -148,7 +160,7 @@ export function ClinicShorts({onBookClick}:{onBookClick:()=>void}) {
           if(Math.abs(delta)>60 && Math.abs(delta)>Math.abs(dy))select(index+(delta<0?1:-1));
           touched.current=null;
         }}>
-        <video key="short" ref={video} playsInline muted={muted} preload="none" poster={clip(index)+'.webp'}
+        <video key="short" ref={video} playsInline muted={muted} preload="none" poster={near ? clip(index)+'.webp' : undefined}
           className="ad-reels-video" aria-label={name(index)} onClick={toggle}
           onPlay={()=>{if(!video.current?.muted)quietOthers();setPlaying(true)}} onPause={()=>setPlaying(false)}
           onError={()=>{setFailed(true);setPlaying(false)}}
@@ -181,7 +193,7 @@ export function ClinicShorts({onBookClick}:{onBookClick:()=>void}) {
       </div>
       <div className="ad-reels-list" ref={rail} dir={en?'ltr':'rtl'} role="group" aria-label={t('בחירת סרטון','Choose a video')}>
         {films.map(([slug,,,duration],n)=><button key={slug} type="button" onClick={()=>select(n)} aria-pressed={n===index} aria-label={name(n)} title={name(n)}>
-          <img src={still(n)} width="48" height="48" alt="" loading="lazy" decoding="async"/>
+          <img src={still(n)} width="48" height="48" alt="" loading="lazy" decoding="async" fetchPriority="low"/>
           <span>{name(n)}<small dir="ltr">0:{duration}</small></span>
           {n===index&&<Play size={14} fill="currentColor" aria-hidden="true"/>}
         </button>)}
@@ -198,7 +210,7 @@ export function ClinicShorts({onBookClick}:{onBookClick:()=>void}) {
     <dialog className="ad-reels-dialog" ref={dialog} onClose={dismiss} aria-label={name(index)}
       onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
       <button type="button" aria-label={t('סגירה','Close')} onClick={()=>dialog.current?.close()}><X/></button>
-      <video ref={enlarged} controls playsInline preload="none" aria-label={name(index)} poster={clip(index)+'.webp'} />
+      <video ref={enlarged} controls playsInline preload="none" aria-label={name(index)} />
     </dialog>
   </section>;
 }

@@ -1,5 +1,5 @@
 
-import {useCallback, useEffect, useState, useMemo} from 'react';
+import {Suspense, useCallback, useEffect, useState, useMemo} from 'react';
 import {X, Lock} from 'lucide-react';
 import {SiteLanguageContext, siteLanguage} from './siteLanguage';
 import type {SitePage} from './data/types';
@@ -23,7 +23,7 @@ function normalizePathname(raw: string): string {
   return clean.startsWith('/') ? clean : `/${clean}`;
 }
 
-export default function App({initialPath, englishPages}: {initialPath?: string; englishPages?: Record<string,SitePage>} = {}) {
+export default function App({initialPath, englishPages}: {initialPath?: string; englishPages?: Record<string,SitePage>}) {
   const lang=useMemo(()=>siteLanguage(englishPages),[englishPages]);
   const {en,t,pages,href}=lang;
   const [pathname, setPathname] = useState<string>(() =>
@@ -184,19 +184,20 @@ export default function App({initialPath, englishPages}: {initialPath?: string; 
             onBookClick={handleBookClick}
           />
         ) : (
-          <InnerPageView
-            page={page}
-            onNavigate={navigate}
-            onBookClick={handleBookClick}
-          />
+          <Suspense fallback={null}>
+            <InnerPageView
+              page={page}
+              onNavigate={navigate}
+              onBookClick={handleBookClick}
+            />
+          </Suspense>
         )}
 
       </main>
 
-      <SiteFooter
-        currentSlug={pathname}
-        onNavigate={navigate}
-      />
+      <Suspense fallback={null}>
+        <SiteFooter currentSlug={pathname} onNavigate={navigate} />
+      </Suspense>
 
       {/* AmroDent CRM - Management Entrance */}
       <div className="bg-[#161412] text-center px-4 pt-6 pb-28 md:pb-6">

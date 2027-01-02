@@ -7,6 +7,7 @@ interface ClinicMediaImageProps {
   alt: string;
   className?: string;
   priority?: boolean;
+  sizes?: string;
   onAssetStatusChange?: (isAuthentic: boolean) => void;
 }
 
@@ -21,6 +22,7 @@ export function ClinicMediaImage({
   alt,
   className = '',
   priority = false,
+  sizes,
   onAssetStatusChange,
 }: ClinicMediaImageProps) {
   const [src, setSrc] = useState<string>(authenticSrc || fallbackSrc);
@@ -43,7 +45,9 @@ export function ClinicMediaImage({
       src={src}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
-      decoding={priority ? 'sync' : 'async'}
+      sizes={sizes}
+      fetchPriority={priority ? 'high' : undefined}
+      decoding="async"
       referrerPolicy="no-referrer"
       onLoad={() => {
         if (onAssetStatusChange) {

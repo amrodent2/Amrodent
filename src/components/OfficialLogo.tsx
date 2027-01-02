@@ -31,6 +31,7 @@ export function OfficialLogo({
       <ResponsiveImage
         src={fullSrc}
         sizes="224px"
+        loading="lazy"
         alt={t(OFFICIAL_LOGO.altHe, 'AmroDent Dental Clinic, Jerusalem')}
         className={`w-52 md:w-56 max-w-full h-auto object-contain select-none ${className}`}
       />
@@ -45,6 +46,7 @@ export function OfficialLogo({
       <ResponsiveImage
         src={markSrc}
         sizes="44px"
+        fetchPriority="low"
         alt={t('סמל מרפאת השיניים AmroDent', 'AmroDent Dental Clinic logo')}
         aria-hidden="true"
         className="w-10 h-10 md:w-11 md:h-11 object-contain shrink-0"
@@ -52,7 +54,7 @@ export function OfficialLogo({
       <div className="flex flex-col leading-none">
         <span
           dir="ltr"
-          style={{fontFamily: "'Cinzel', Georgia, serif"}}
+          style={{fontFamily: "'Cinzel Variable', 'Cinzel', Georgia, serif"}}
           className="tracking-[0.12em] uppercase whitespace-nowrap"
         >
           <span className={`${primaryText} text-[1.22rem] md:text-[1.35rem]`}>A</span>

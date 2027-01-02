@@ -244,7 +244,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
       {/* 1. EXACT LITERAL HERO BANNER REQUESTED BY USER */}
       <section className="relative bg-gradient-to-b from-[#2A221D] via-[#1B1511] to-[#EFE3D4] overflow-hidden">
         {/* Accessible semantic H1 for Jerusalem SEO */}
-        <h1 className="font-display text-center text-lg sm:text-2xl font-medium text-[#F7F4EE] px-4 py-3">{homeData.h1}</h1>
+        <h1 className="font-display text-center text-[clamp(1rem,4vw,1.125rem)] leading-[1.5] sm:text-2xl font-medium text-[#F7F4EE] px-4 py-3">{homeData.h1}</h1>
 
         {/* Full-bleed exact visual stage */}
         <div className="relative w-full max-w-[1672px] mx-auto bg-[#2B231E]">
@@ -298,6 +298,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                 <ResponsiveImage
                   src={BRAND_VISUALS.signature}
                   sizes="100px"
+                  fetchPriority="low"
                   alt={t('חתימת ד״ר עמרו', 'Dr. Amro’s signature')}
                   className="hero-doctor-quote-ink w-auto h-12 sm:h-14 object-contain"
                 />
@@ -347,7 +348,9 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
 
       <ConsentBanner />
 
-      <ClinicShorts onBookClick={onBookClick} />
+      <Suspense fallback={null}>
+        <ClinicShorts onBookClick={onBookClick} />
+      </Suspense>
 
       <StartingPoints />
 
@@ -510,6 +513,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
                     <ResponsiveImage
                       src={BRAND_VISUALS.signature}
                       sizes="90px"
+                      loading="lazy"
                       alt={t('חתימת ד״ר סעדאללה עמרו', 'Dr. Saadallah Amro’s signature')}
                       className="h-12 sm:h-14 w-auto object-contain opacity-90 mix-blend-multiply"
                     />
