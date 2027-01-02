@@ -1,3 +1,4 @@
+import {guideSchema} from "../data/videoGuides";
 import {languageUrls} from '../data/languages';
 import {pageEvidence, guideList} from '../data/patientGuides';
 import {treatmentCatalog, treatmentEntity, clinicDirectoryProfiles} from '../data/allPages';
@@ -236,6 +237,7 @@ export function SeoHead({page, isNotFound = false}: SeoHeadProps) {
         itemListElement: breadcrumbItems,
       });
 
+      graph.push(...guideSchema(page.slug, SITE_CONFIG.siteUrl, canonicalUrl));
       if (page.slug === '/' || page.videoKey) {
     const videoList = page.slug !== '/' && page.videoKey ? [CLINIC_VIDEOS[page.videoKey]] : [
           CLINIC_VIDEOS.clinicPromo,

@@ -1,3 +1,4 @@
+import {guideSchema, videoGuides, videoFiles} from "../src/data/videoGuides";
 import {optimizedImages} from '../src/config/optimizedImages';
 import {languageUrls} from '../src/data/languages';
 import {publishEnglish, langTags, EN_DATE} from './publish-english.mjs';
@@ -193,6 +194,7 @@ function buildStaticJsonLd(page, canonical, ogImg) {
     itemListElement: breadcrumbItems,
   });
 
+  graph.push(...guideSchema(page.slug, SITE_URL, canonical));
   if (page.slug === '/' || page.videoKey) {
     const videoList = page.slug !== '/' && page.videoKey ? [CLINIC_VIDEOS[page.videoKey]] : [
       CLINIC_VIDEOS.clinicPromo,
@@ -327,7 +329,7 @@ ${ALL_PAGES.flatMap(p => ['he','en'].map(code => {
   const imgUrl = `${SITE_URL}${getRouteOgImagePath(p.slug)}`;
   return `  <url>
     <loc>${esc(loc)}</loc>
-    <lastmod>${code === 'en' ? EN_DATE : modifiedOn(p.slug)}</lastmod>
+    <lastmod>${code === 'en' && !videoGuides[p.slug] ? EN_DATE : modifiedOn(p.slug)}</lastmod>
     ${Object.entries(urls).map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${esc(href)}"/>`).join('\n    ')}
     <priority>${esc(String(p.priority || 0.5))}</priority>
     <image:image>
@@ -425,3 +427,21 @@ for (const {slug} of ALL_PAGES) {
   }
 }
 console.log('Public asset checks', checkedAssets.size, 'favicon', fs.existsSync(iconPath));
+
+// The player defers MP4 and caption requests, so verify those files at build time.
+for (const [slug, guide] of Object.entries(videoGuides)) {
+  const files = videoFiles(guide);
+  for (const src of Object.values(files)) {
+    const file = path.join(distDir, src);
+    if (!fs.statSync(file).size) throw Error('Empty video asset ' + src);
+    if (src.endsWith('.vtt') && !fs.readFileSync(file, 'utf8').startsWith('WEBVTT')) throw Error('Invalid captions ' + src);
+  }
+  for (const lang of ['', 'en']) {
+    const html = fs.readFileSync(path.join(distDir, lang, slug, 'index.html'), 'utf8');
+    if (!html.includes('data-video-guide="' + guide.id + '"') ||
+        !html.includes('src="' + files.poster + '"') ||
+        !html.includes('"contentUrl":"' + SITE_URL + files.src + '"') ||
+        html.includes('src="' + files.src + '"')) throw Error('Invalid video guide on ' + lang + slug);
+  }
+}
+console.log('Checked video assets and deferred players for', Object.keys(videoGuides).length, 'pairs of pages');

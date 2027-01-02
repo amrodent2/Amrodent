@@ -1,0 +1,71 @@
+.guide-film {
+  container-type: inline-size;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+.guide-film-card {
+  display: grid;
+  grid-template-columns: min(33%, 16rem) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  text-align: start;
+  color: #211914;
+  background: #faf7f2;
+  border: 1px solid #dfcfc1;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  cursor: pointer;
+}
+.guide-film-card:focus-visible { outline: 3px solid #874126; outline-offset: 4px; }
+.guide-film-still { position: relative; align-self: stretch; overflow: hidden; }
+.guide-film-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.guide-film-copy { display: grid; justify-items: start; gap: .6rem; padding: clamp(1.25rem, 4cqi, 2.25rem); }
+.guide-film-label { display: flex; align-items: center; gap: .6rem; font-size: .82rem; font-weight: 600; color: #864324; }
+.guide-film-label::before { content: ''; width: 1.6rem; height: 1px; background-color: #bc8558; }
+.guide-film-title { font-size: clamp(1.5rem, 3.8cqi, 2rem); line-height: 1.18; text-wrap: balance; }
+.guide-film-summary { color: #554c46; line-height: 1.6; font-size: 1rem; text-wrap: pretty; }
+.guide-film-action { display: inline-flex; align-items: center; gap: .65rem; margin-top: .25rem; font-weight: 600; font-size: .95rem; color: #793a20; }
+.guide-film-action > span { display: grid; place-items: center; width: 2.45rem; height: 2.45rem; padding-left: 2px; border-radius: 50%; color: white; background: #944424; }
+.guide-film-action bdi { font-variant-numeric: tabular-nums; font-weight: 400; font-size: .86rem; color: #635145; }
+.guide-film-language { font-size: .8rem; color: #675a50; }
+@media (hover: hover) {
+  .guide-film-card:hover { border-color: #a66443; }
+  .guide-film-card:hover .guide-film-action > span { background: #6c301c; }
+}
+@container (max-width: 35rem) {
+  .guide-film-card { grid-template-columns: 6rem minmax(0, 1fr); padding: 1rem; gap: 1rem; align-items: start; }
+  .guide-film-still { align-self: start; aspect-ratio: 1; border-radius: .85rem; }
+  .guide-film-copy { padding: 0; gap: .5rem; }
+  .guide-film-title { font-size: 1.35rem; }
+  .guide-film-summary { display: none; }
+  .guide-film-action { font-size: .87rem; gap: .4rem; flex-wrap: wrap; }
+  .guide-film-action > span { width: 2rem; height: 2rem; }
+}
+@container (max-width: 20rem) {
+  .guide-film-card { padding: .8rem; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .65rem; }
+  .guide-film-label::before { display: none; }
+}
+html:has(.guide-film-modal[open]) { overflow: hidden; }
+.guide-film-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(96vw, 28rem);
+  max-width: 96vw;
+  max-height: 96vh;
+  max-height: 96dvh;
+  border: 0;
+  border-radius: 1rem;
+  padding: 0;
+  color: #fff;
+  background: #161412;
+  overscroll-behavior: contain;
+}
+.guide-film-modal::backdrop { background-color: rgb(14 10 7 / .84); }
+.guide-film-bar { display: flex; gap: .75rem; align-items: center; justify-content: space-between; padding: .4rem .5rem .4rem 1rem; padding-inline: 1rem .5rem; font-size: .94rem; line-height: 1.3; }
+.guide-film-bar button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; background: #39322d; border-radius: 50%; cursor: pointer; }
+.guide-film-modal button:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+.guide-film-modal video { width: 100%; aspect-ratio: 9 / 16; object-fit: contain; background: #000; max-height: calc(96vh - 5rem); max-height: calc(96dvh - 5rem); }
+.guide-film-modal video::cue { font-family: Arial, sans-serif; background: rgb(0 0 0 / .88); }
+.guide-film-error { position: absolute; inset: 45% 0 auto; padding: 1rem; text-align: center; background: #211914; }
+.guide-film-error button { margin-inline-start: 1rem; text-decoration: underline; cursor: pointer; }

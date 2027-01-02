@@ -1,3 +1,4 @@
+import {VideoGuide} from "./VideoGuide";
 import {Directions, GuideDirectory, PatientSources, QuoteReview, SingleToothOptions} from './PatientTools';
 import {ConsentBanner} from './ConsentBanner';
 import {ResponsiveImage} from './ResponsiveImage';
@@ -424,6 +425,7 @@ export function InnerPageView({page, onNavigate, onBookClick}: InnerPageViewProp
             {page.slug === '/articles' && <GuideDirectory />}
             {page.slug === '/single-tooth-implant' && <SingleToothOptions />}
             {page.slug === '/contact' && <Directions />}
+            <VideoGuide key={page.slug} slug={page.slug} />
             {page.slug === '/dental-implant-prices' && <QuoteReview onBookClick={onBookClick} />}
             {visitGuides[page.slug] && <ConsultationGuide key={page.slug} guide={visitGuides[page.slug]} />}
 

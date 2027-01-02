@@ -1,3 +1,4 @@
+import {VideoGuide} from "./VideoGuide";
 import {ClinicShorts, ShortsLink} from './ClinicShorts';
 import {EnglishBannerText} from './EnglishBannerText';
 import {StartingPoints} from './PatientTools';
@@ -1053,6 +1054,7 @@ export function HomePage({onNavigate, onBookClick}: HomePageProps) {
             items={CLINIC_GALLERY.filter((item) => item.category !== 'doctor')}
             mode="carousel"
           />
+          <VideoGuide slug="/" />
         </div>
       </section>
 

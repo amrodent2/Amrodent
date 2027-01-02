@@ -1,3 +1,4 @@
+import {videoGuides} from './videoGuides';
 // Visible reading lists and metadata share the same sources. These dates
 // refer to edits to the patient information, not clinical sign-off.
 const fda = ['FDA · בחירת מערכת השתלים, סיכונים ומעקב', 'https://www.fda.gov/medical-devices/dental-devices/dental-implants-what-you-should-know'];
@@ -60,6 +61,7 @@ const visitCitations: Record<string,string[]> = {
 };
 const revised = new Set(['/', '/contact', '/articles', '/faq', '/editorial-policy', ...Object.keys(patientSources)]);
 export function modifiedOn(slug: string) {
+  if (videoGuides[slug]) return '2027-01-02';
   if (revised.has(slug)) return '2027-01-01';
   return ['/about-dr-amro','/insurance-jerusalem','/deep-sedation','/clear-aligners','/wisdom-tooth-extraction'].includes(slug) ? '2026-12-29' : '2026-12-27';
 }

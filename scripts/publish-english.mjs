@@ -1,3 +1,4 @@
+import {guideSchema, videoGuides} from "../src/data/videoGuides";
 import fs from 'node:fs';
 import path from 'node:path';
 import {createElement} from 'react';
@@ -22,7 +23,7 @@ function structured(p){
   const id=url+'#webpage';
   const page={
     '@type':p.schemaType,'@id':id,url,inLanguage:'en',name:p.title,description:p.metaDescription,
-    dateModified:EN_DATE,image:base+visual(p)[0],isPartOf:web,publisher:clinic,
+    dateModified:videoGuides[p.slug] ? '2027-01-02' : EN_DATE,image:base+visual(p)[0],isPartOf:web,publisher:clinic,
     about:p.slug==='/about-dr-amro'?doctor:clinic,
     translationOfWork:{'@id':languageUrls(p.slug).he+'#webpage'},
   };
@@ -41,6 +42,7 @@ function structured(p){
     url:base+'/en/about-dr-amro',sameAs:[c.idaProfileUrl],
     identifier:{'@type':'PropertyValue',propertyID:'Israeli dental license',value:c.dentalLicense}
   },{'@type':'WebSite',...web,name:'AmroDent',url:base+'/',inLanguage:['he-IL','en'],publisher:clinic},page];
+  graph.push(...guideSchema(p.slug, base, url, true));
   if(p.slug==='/')page.mainEntity=clinic;
   if(p.slug==='/about-dr-amro')page.mainEntity=doctor;
   if(p.slug!=='/'){

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "../scripts/english-site.css";
 @import "./components/clinic-shorts.css";
+@import "./components/video-guide.css";
 
 @theme {
   --color-ivory: #f5f0e8;
